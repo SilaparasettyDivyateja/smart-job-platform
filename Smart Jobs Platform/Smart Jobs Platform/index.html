@@ -1,0 +1,1386 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hexinone - Job & Exam Platform</title>
+
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+<div class="container">
+
+<div class="logo">
+<img src="Hexinonee1_logo.jpeg" alt="Hexinone Logo" width="120">
+<span class="logo-text"></span>
+</div>
+
+<div class="nav-links" style="align-items:center;gap:20px;">
+<a href="index.html" style="font-size:14px;">Home</a>
+<a href="jobs.html" style="font-size:14px;">Job Explore</a>
+<a href="results.html" style="font-size:14px;">My Assessment</a>
+<a href="interview.html" style="font-size:14px;"><i class="fas fa-calendar-check" style="margin-right:4px;"></i>My Interviews</a>
+<div class="nav-dropdown" style="position:relative;display:inline-block;">
+  <a href="#" onclick="var m=document.getElementById('practiceDropdown');if(m){m.classList.toggle('open');}return false;" style="font-size:14px;display:flex;align-items:center;gap:4px;"><i class="fas fa-book-open" style="margin-right:2px;"></i>Practice <i class="fas fa-chevron-down" style="font-size:10px;margin-left:2px;"></i></a>
+  <div class="nav-dropdown-menu" id="practiceDropdown">
+    <a href="practice.html"><i class="fas fa-building" style="margin-right:7px;color:#16a34a;"></i>Practice Tests</a>
+    <a href="learning-hub.html"><i class="fas fa-graduation-cap" style="margin-right:7px;color:#16a34a;"></i>Learning Hub</a>
+  </div>
+</div>
+<a href="#" onclick="openResultPanel();return false;" style="display:none;color:var(--primary-blue);font-weight:600;font-size:14px;"><i class="fas fa-poll"></i> Result</a>
+
+<a href="role-select.html" class="btn-login" style="text-decoration:none;padding:0.5rem 1.5rem;">Login</a>
+<a href="role-select.html?mode=signup" class="btn-signup" style="text-decoration:none;padding:0.5rem 1.5rem;">Sign Up</a>
+</div>
+
+<div class="hamburger" id="mvHamburger">
+<i class="fas fa-bars"></i>
+</div>
+
+<script>
+(function() {
+  var open = false;
+
+  function getNav() { return document.querySelector('.nav-links'); }
+  function getHam() { return document.getElementById('mvHamburger'); }
+
+  function openNav() {
+    open = true;
+    var nav = getNav(), ham = getHam();
+    if (!nav) return;
+    nav.setAttribute('style',
+      'display:flex!important;' +
+      'flex-direction:column!important;' +
+      'align-items:stretch!important;' +
+      'gap:2px!important;' +
+      'position:absolute;top:64px;left:0;right:0;width:100%;' +
+      'background:#fff;padding:8px 12px 14px;' +
+      'border-bottom:2px solid #e5e7eb;' +
+      'box-shadow:0 8px 24px rgba(0,0,0,.12);' +
+      'z-index:99999;box-sizing:border-box;');
+    nav.querySelectorAll('a').forEach(function(a) {
+      a.style.cssText =
+        'display:flex!important;align-items:center;width:100%;' +
+        'padding:10px 12px;font-size:14px;font-weight:500;' +
+        'color:#374151;border-radius:8px;text-decoration:none;' +
+        'box-sizing:border-box;';
+    });
+    var dd = nav.querySelector('.nav-dropdown');
+    if (dd) dd.style.cssText = 'display:block;width:100%;position:relative;';
+    if (ham) ham.innerHTML = '<i class="fas fa-times"></i>';
+  }
+
+  function closeNav() {
+    open = false;
+    var nav = getNav(), ham = getHam();
+    if (!nav) return;
+    nav.setAttribute('style', 'align-items:center;gap:20px;');
+    nav.querySelectorAll('a').forEach(function(a) { a.removeAttribute('style'); });
+    var dd = nav.querySelector('.nav-dropdown');
+    if (dd) dd.removeAttribute('style');
+    if (ham) ham.innerHTML = '<i class="fas fa-bars"></i>';
+  }
+
+  /* expose globally for onclick="toggleMenu()" */
+  window.toggleMenu = function() { open ? closeNav() : openNav(); };
+
+  /* direct listener on hamburger element — most reliable */
+  document.addEventListener('DOMContentLoaded', function() {
+    var ham = getHam();
+    if (ham) {
+      ham.style.cursor = 'pointer';
+      ham.addEventListener('click', function(e) {
+        e.stopPropagation();
+        window.toggleMenu();
+      });
+    }
+  });
+
+  /* close on outside click */
+  document.addEventListener('click', function(e) {
+    if (!open) return;
+    var nav = getNav(), ham = getHam();
+    if (nav && ham && !nav.contains(e.target) && !ham.contains(e.target)) {
+      closeNav();
+    }
+  });
+})();
+</script>
+</script>
+
+</div>
+</nav>
+
+<style>/* Intro Splash */#introLoader{position:relative;width:100%;height:480px;overflow:hidden;background:#fff;z-index:1;}#introLoader .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;opacity:0;transition:opacity 0.7s ease;}#introLoader .scene.active{opacity:1;}#introLoader .scene h1{font-size:40px;font-weight:900;color:#111;opacity:0;transform:translateY(20px);font-family:'Segoe UI',sans-serif;margin:0;}#introLoader .scene.active h1{animation:sTextUp 0.4s 0.1s forwards;}#introLoader .scene p{font-size:16px;color:#555;margin-top:8px;opacity:0;font-family:'Segoe UI',sans-serif;}#introLoader .scene.active p{animation:sFadeIn 0.4s 0.2s forwards;}.s-black{color:#000;}.s-green{color:#00a651;}@keyframes sTextUp{to{opacity:1;transform:translateY(0);}}@keyframes sFadeIn{to{opacity:1;}}#introScene0{background:#fff !important;overflow:hidden;}#introScene0Inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;width:100%;padding:0 6%;}#introImgRow{display:flex;align-items:center;gap:10px;justify-content:center;}#introTagline{font-size:18px;font-weight:600;color:#555;letter-spacing:3px;text-transform:uppercase;opacity:0;}#introTagline.show{animation:taglineFadeIn 0.6s ease 0.2s forwards;}@keyframes taglineFadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}.intro-img-slot{height:115px;width:auto;flex-shrink:0;opacity:0;transform:translateY(-28px) scale(0.6);transition:none;}.intro-img-slot.pop{animation:imgLetterIn 0.55s cubic-bezier(0.23,1,0.32,1) forwards;}@keyframes imgLetterIn{0%{opacity:0;transform:translateY(-28px) scale(0.6);}60%{opacity:1;transform:translateY(4px) scale(1.05);}100%{opacity:1;transform:translateY(0) scale(1);}}/* Hero Slider */#heroSlider{position:relative;width:100%;height:480px;overflow:hidden;background:#0a0a0a;}.hs-track{display:flex;height:100%;}.hs-slide{min-width:100%;height:100%;position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 6%;}.hs-bg-pattern{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 50%,rgba(255,255,255,0.03) 0%,transparent 60%),radial-gradient(circle at 80% 20%,rgba(255,255,255,0.04) 0%,transparent 50%);}.hs-content{position:relative;z-index:2;max-width:600px;}.hs-content h1{font-size:2.6rem;font-weight:900;color:#fff;line-height:1.2;margin-bottom:14px;font-family:'Segoe UI',sans-serif;}.hs-accent{color:#00e676;}.hs-content p{font-size:15px;color:rgba(255,255,255,0.75);margin-bottom:24px;line-height:1.6;}.hs-btns{display:flex;gap:12px;flex-wrap:wrap;}.hs-btn-primary{padding:12px 28px;background:#00e676;color:#000;border-radius:30px;font-weight:700;font-size:14px;text-decoration:none;transition:transform 0.2s,box-shadow 0.2s;}.hs-btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.4);}.hs-btn-outline{padding:12px 28px;border:2px solid rgba(255,255,255,0.5);color:#fff;border-radius:30px;font-weight:700;font-size:14px;text-decoration:none;transition:all 0.2s;}.hs-btn-outline:hover{background:rgba(255,255,255,0.1);}.hs-stat-row{position:absolute;bottom:28px;left:6%;right:6%;display:flex;gap:32px;z-index:2;}.hs-stat span{font-size:1.6rem;font-weight:900;color:#00e676;display:block;}.hs-stat p{font-size:12px;color:rgba(255,255,255,0.6);margin:0;}.hs-icon-row{position:absolute;bottom:28px;left:6%;right:6%;display:flex;gap:16px;z-index:2;}.hs-icon-card{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 18px;text-align:center;min-width:80px;}.hs-icon-card i{font-size:1.4rem;color:#00e676;display:block;margin-bottom:4px;}.hs-icon-card span{font-size:11px;color:rgba(255,255,255,0.7);}.hs-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.12);border:none;color:#fff;width:42px;height:42px;border-radius:50%;font-size:16px;cursor:pointer;z-index:10;transition:background 0.2s;}.hs-arrow:hover{background:rgba(255,255,255,0.25);}.hs-prev{left:16px;}.hs-next{right:16px;}.hs-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;}.hs-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.35);cursor:pointer;transition:background 0.2s,transform 0.2s;}.hs-dot.active{background:#00e676;transform:scale(1.3);}.hs-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,0.1);z-index:10;}.hs-progress-bar{height:100%;background:#00e676;width:0;transition:width 4s linear;}</style>
+<!-- Intro Splash -->
+<div id="introLoader"><div class="scene active" id="introScene0"><div id="introScene0Inner"><div id="introImgRow"><img class="intro-img-slot" src="Hexinone_he letters.jpeg"  alt="H"><img class="intro-img-slot" src="Hexinone_X letter.jpeg"         alt="e"><img class="intro-img-slot" src="Hexinone_i letter.jpeg"         alt="x"><img class="intro-img-slot" src="Hexinone_N letter.jpeg"         alt="i"><img class="intro-img-slot" src="Hexinone_O letter.jpeg"         alt="n"><img class="intro-img-slot" src="Hexinone_n letter (2).jpeg"        alt="o"><img class="intro-img-slot" src="Hexinone_E letter.jpeg"         alt="n"></div><div id="introTagline">Next Gen Jobs Platform</div></div></div><div class="scene"><h1><span class="s-black">Find Your</span> <span class="s-green">Dream Job</span></h1><p>Thousands of opportunities await</p></div><div class="scene"><h1><span class="s-black">IT</span> <span class="s-green">Careers</span></h1><p>Software, Cloud, Data &amp; AI</p></div><div class="scene"><h1><span class="s-black">Non-IT</span> <span class="s-green">Careers</span></h1><p>Finance, HR, Marketing &amp; more</p></div><div class="scene"><h1><span class="s-black">Top</span> <span class="s-green">Companies</span></h1><p>Google, TCS, Accenture &amp; more</p></div><div class="scene"><h1><span class="s-black">Smart</span> <span class="s-green">Assessments</span></h1><p>Prove your skills &amp; get certified</p></div><div class="scene"><h1><span class="s-black">AI</span> <span class="s-green">Powered</span></h1><p>Next Gen Hiring Platform</p></div><div class="scene"><h1><span class="s-black">Fast</span> <span class="s-green">Hiring</span></h1><p>Apply in minutes</p></div><div class="scene"><h1><span class="s-black">Get</span> <span class="s-green">Started</span></h1><p>Your career journey begins here</p></div></div>
+<!-- Hero Slider -->
+<section id="heroSlider"><div class="hs-track" id="hsTrack"><div class="hs-slide" style="background:linear-gradient(120deg,#0a0a0a 0%,#1a2a1a 50%,#0d1f0d 100%);"><div class="hs-bg-pattern"></div><div class="hs-content"><h1>Find Your <span class="hs-accent">Dream Job</span></h1><p>India's smart job &amp; assessment platform built for the next generation of professionals.</p><div class="hs-btns"><a href="jobs.html" class="hs-btn-primary">Explore Jobs</a><a href="signup.html" class="hs-btn-outline">Get Started</a></div></div><div class="hs-stat-row"><div class="hs-stat"><span>500+</span><p>Jobs Listed</p></div><div class="hs-stat"><span>50+</span><p>Top Companies</p></div><div class="hs-stat"><span>10K+</span><p>Candidates</p></div></div></div><div class="hs-slide" style="background:linear-gradient(120deg,#0d1b2a 0%,#1b3a5c 50%,#0a1628 100%);"><div class="hs-bg-pattern"></div><div class="hs-content"><h1>IT Careers <span class="hs-accent">Are Booming.</span><br>Are You <span class="hs-accent">Ready?</span></h1><p>Software, Cloud, Data, AI &amp; more thousands of IT roles from top MNCs waiting for you.</p><div class="hs-btns"><a href="jobs.html" class="hs-btn-primary">Browse IT Jobs</a></div></div><div class="hs-icon-row"><div class="hs-icon-card"><i class="fas fa-laptop-code"></i><span>Software</span></div><div class="hs-icon-card"><i class="fas fa-cloud"></i><span>Cloud</span></div><div class="hs-icon-card"><i class="fas fa-database"></i><span>Data</span></div><div class="hs-icon-card"><i class="fas fa-robot"></i><span>AI / ML</span></div></div></div><div class="hs-slide" style="background:linear-gradient(120deg,#1a0a00 0%,#3d1f00 50%,#1a0d00 100%);"><div class="hs-bg-pattern"></div><div class="hs-content"><h1>Beyond IT <span class="hs-accent">Endless</span><br><span class="hs-accent">Possibilities.</span></h1><p>Finance, HR, Marketing, Operations &amp; more  your skills have a place in every industry.</p><div class="hs-btns"><a href="jobs.html" class="hs-btn-primary">Browse Non-IT Jobs</a></div></div><div class="hs-icon-row"><div class="hs-icon-card"><i class="fas fa-chart-line"></i><span>Finance</span></div><div class="hs-icon-card"><i class="fas fa-users"></i><span>HR</span></div><div class="hs-icon-card"><i class="fas fa-bullhorn"></i><span>Marketing</span></div><div class="hs-icon-card"><i class="fas fa-cogs"></i><span>Operations</span></div></div></div><div class="hs-slide" style="background:linear-gradient(120deg,#0a0a1a 0%,#1a1a3a 50%,#0d0d2a 100%);"><div class="hs-bg-pattern"></div><div class="hs-content"><h1>Prove Your <span class="hs-accent">Skills.</span><br>Get <span class="hs-accent">Certified.</span></h1><p>Take smart assessments, earn certificates, and stand out to top recruiters across India.</p><div class="hs-btns"><a href="assessment.html" class="hs-btn-primary">Take Assessment</a><a href="results.html" class="hs-btn-outline">My Results</a></div></div><div class="hs-icon-row"><div class="hs-icon-card"><i class="fas fa-medal"></i><span>Certified</span></div><div class="hs-icon-card"><i class="fas fa-graduation-cap"></i><span>Skilled</span></div><div class="hs-icon-card"><i class="fas fa-trophy"></i><span>Top Talent</span></div><div class="hs-icon-card"><i class="fas fa-star"></i><span>Stand Out</span></div></div></div><div class="hs-slide" style="background:linear-gradient(160deg,#071a0e 0%,#0d2818 50%,#0a1f14 100%);display:flex;align-items:center;justify-content:center;"><div class="hs-bg-pattern"></div><div style="position:relative;z-index:2;text-align:center;width:100%;max-width:720px;margin:0 auto;padding:0 24px;"><h1 style="font-size:2.8rem;font-weight:900;color:#fff;margin-bottom:14px;">Land Your <span class="hs-accent">Dream Job</span></h1><p style="font-size:15px;color:rgba(255,255,255,0.65);margin-bottom:24px;line-height:1.7;">Connect with 500+ top companies, ace smart assessments, and land your perfect role — all in one place.</p><div style="max-width:600px;margin:0 auto 18px;background:#fff;border-radius:50px;padding:6px 6px 6px 20px;display:flex;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,0.25);"><i class="fas fa-search" style="color:#9ca3af;font-size:15px;margin-right:10px;flex-shrink:0;"></i><input type="text" placeholder="Job title, keywords, or company" style="flex:1;border:none;outline:none;font-size:15px;color:#1f2937;background:transparent;padding:10px 0;" oninput="showSearchSuggestions(this.value)" onkeydown="handleSearchKey(event)" autocomplete="off"><button onclick="runHeroSearch()" style="padding:11px 28px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:44px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">Search Jobs</button></div><div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:13px;"><span style="color:rgba(255,255,255,0.45);font-weight:500;">Popular:</span><a href="jobs.html" style="color:rgba(255,255,255,0.7);text-decoration:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);padding:4px 12px;border-radius:20px;font-size:12px;">Software Developer</a><a href="jobs.html" style="color:rgba(255,255,255,0.7);text-decoration:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);padding:4px 12px;border-radius:20px;font-size:12px;">Data Analyst</a><a href="jobs.html" style="color:rgba(255,255,255,0.7);text-decoration:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);padding:4px 12px;border-radius:20px;font-size:12px;">Cloud Engineer</a><a href="jobs.html" style="color:rgba(255,255,255,0.7);text-decoration:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);padding:4px 12px;border-radius:20px;font-size:12px;">HR Manager</a><a href="jobs.html" style="color:rgba(255,255,255,0.7);text-decoration:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);padding:4px 12px;border-radius:20px;font-size:12px;">Finance Analyst</a></div></div></div></div><button class="hs-arrow hs-prev" onclick="hsMove(-1)"><i class="fas fa-chevron-left"></i></button><button class="hs-arrow hs-next" onclick="hsMove(1)"><i class="fas fa-chevron-right"></i></button><div class="hs-dots" id="hsDots"></div><div class="hs-progress"><div class="hs-progress-bar" id="hsProgressBar"></div></div></section>
+<script>// Intro Splash
+(function() {var imgs = document.querySelectorAll('#introImgRow .intro-img-slot');var i = 0;var iv = setInterval(function() {if (i < imgs.length) { imgs[i].classList.add('pop'); i++; }else {clearInterval(iv);document.getElementById('introTagline').classList.add('show');setTimeout(startScenes, 1400);}}, 280);function startScenes() {var scenes = document.querySelectorAll('#introLoader .scene');var idx = 0;setInterval(function() {scenes[idx].classList.remove('active');idx = (idx + 1 < scenes.length) ? idx + 1 : 1;scenes[idx].classList.add('active');}, 1400);}})();// Hero Slider
+var hsIdx = 0;var hsSlides, hsDots, hsBar, hsTimer;function hsBuild() {hsDots.innerHTML = '';hsSlides.forEach(function(_, i) {var d = document.createElement('div');d.className = 'hs-dot' + (i === 0 ? ' active' : '');d.onclick = (function(idx){ return function(){ hsGo(idx); }; })(i);hsDots.appendChild(d);});}function hsGo(n) {hsSlides[hsIdx].style.opacity = '0';hsSlides[hsIdx].style.zIndex = '0';document.querySelectorAll('.hs-dot')[hsIdx].classList.remove('active');hsIdx = (n + hsSlides.length) % hsSlides.length;hsSlides[hsIdx].style.opacity = '1';hsSlides[hsIdx].style.zIndex = '1';document.querySelectorAll('.hs-dot')[hsIdx].classList.add('active');var isLast = hsIdx === hsSlides.length - 1;var delay = isLast ? 60000 : 4000;hsBar.style.transition = 'none';hsBar.style.width = '0';setTimeout(function() { hsBar.style.transition = 'width ' + (delay/1000) + 's linear'; hsBar.style.width = '100%'; }, 50);clearTimeout(hsTimer);hsTimer = setTimeout(function() { hsGo(isLast ? 0 : hsIdx + 1); }, delay);}function hsMove(dir) { hsGo(hsIdx + dir); }document.addEventListener('DOMContentLoaded', function() {hsSlides = document.querySelectorAll('.hs-slide');hsDots   = document.getElementById('hsDots');hsBar    = document.getElementById('hsProgressBar');var track = document.getElementById('hsTrack');if (!track || !hsSlides.length) return;track.style.position = 'relative';hsSlides.forEach(function(s, i) {s.style.position   = 'absolute';s.style.inset      = '0';s.style.minWidth   = 'unset';s.style.width      = '100%';s.style.opacity    = i === 0 ? '1' : '0';s.style.zIndex     = i === 0 ? '1' : '0';s.style.transition = 'opacity 0.6s ease';});hsBuild();setTimeout(function() { hsBar.style.transition = 'width 4s linear'; hsBar.style.width = '100%'; }, 50);hsTimer = setTimeout(function() { hsGo(1); }, 4000);});</script>
+
+<!-- ═══════════════════════════════════════════════
+     COMPANY LOGOS STRIP
+════════════════════════════════════════════════ -->
+<section class="companies-strip">
+  <div class="container">
+    <p class="strip-label">Trusted by leading companies</p>
+    <div class="logos-track">
+      <div class="logos-inner">
+        <a href="company.html?name=Infosys&type=IT&from=All"   title="Infosys jobs"   style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="infosys.png"   alt="Infosys"   onerror="this.style.display='none'"></a>
+        <a href="company.html?name=TCS&type=IT&from=All"       title="TCS jobs"       style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="Tcs.png"       alt="TCS"       onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Wipro&type=IT&from=All"     title="Wipro jobs"     style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="wipro.png"     alt="Wipro"     onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Accenture&type=IT&from=All" title="Accenture jobs" style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="Accenture .png"     alt="Accenture" onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Cognizant&type=IT&from=All" title="Cognizant jobs" style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="cognizant .png"     alt="Cognizant" onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Capgemini&type=IT&from=All" title="Capgemini jobs" style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="capgemini.png"      alt="Capgemini" onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Amazon&type=IT&from=All"    title="Amazon jobs"    style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="amazon .png"        alt="Amazon"    onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Deloitte&type=Non-IT&from=All" title="Deloitte jobs" style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="deloitte.png"     alt="Deloitte"  onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Bosch&type=IT&from=All"     title="Bosch jobs"     style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="Bosch logo.png"     alt="Bosch"     onerror="this.style.display='none'"></a>
+        <a href="company.html?name=ABB&type=IT&from=All"       title="ABB jobs"       style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="ABB_logo.png"       alt="ABB"       onerror="this.style.display='none'"></a>
+        <!-- duplicate for seamless loop -->
+        <a href="company.html?name=Infosys&type=IT&from=All"   title="Infosys jobs"   style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="infosys.png"   alt="Infosys"   onerror="this.style.display='none'"></a>
+        <a href="company.html?name=TCS&type=IT&from=All"       title="TCS jobs"       style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="Tcs.png"       alt="TCS"       onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Wipro&type=IT&from=All"     title="Wipro jobs"     style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="wipro.png"     alt="Wipro"     onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Accenture&type=IT&from=All" title="Accenture jobs" style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="Accenture .png"     alt="Accenture" onerror="this.style.display='none'"></a>
+        <a href="company.html?name=Cognizant&type=IT&from=All" title="Cognizant jobs" style="display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer;"><img src="cognizant .png"     alt="Cognizant" onerror="this.style.display='none'"></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     JOB CATEGORIES
+════════════════════════════════════════════════ -->
+<section class="categories">
+<div class="container">
+  <div class="section-header">
+    <h2>Explore Opportunities</h2>
+    <p>Browse jobs by category and find the right fit for your skills</p>
+  </div>
+
+  <div class="category-grid" style="grid-template-columns:repeat(3,1fr);gap:20px;">
+    <div class="category-card" id="card-it" onclick="window.location.href='jobs.html'" style="cursor:pointer;">
+      <div class="cat-icon-wrap" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-laptop-code"></i></div>
+      <h3>IT Jobs</h3>
+      <p>Software, Data, Cloud &amp; more</p>
+      <span id="itCount" class="cat-badge" style="background:#dcfce7;color:#166534;">36 Openings</span>
+    </div>
+    <div class="category-card" id="card-nonit" onclick="window.location.href='jobs.html'" style="cursor:pointer;">
+      <div class="cat-icon-wrap" style="background:#bbf7d0;color:#15803d;"><i class="fas fa-briefcase"></i></div>
+      <h3>Non-IT Jobs</h3>
+      <p>Finance, HR, Marketing &amp; more</p>
+      <span id="nonItCount" class="cat-badge" style="background:#bbf7d0;color:#14532d;">24 Openings</span>
+    </div>
+    <div class="category-card" id="card-all" onclick="window.location.href='jobs.html'" style="cursor:pointer;">
+      <div class="cat-icon-wrap" style="background:#f0fdf4;color:#166534;"><i class="fas fa-th-large"></i></div>
+      <h3>Explore All Jobs</h3>
+      <p>Browse every opening at once</p>
+      <span class="cat-badge" style="background:#f0fdf4;color:#166534;border:1.5px solid #bbf7d0;">60 Openings</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ── Branch-based Recommended Jobs ── -->
+<section id="recommendedSection" style="display:none;padding:2.5rem 0;background:#f0fdf4;border-top:2px solid #bbf7d0;">
+<div class="container">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+    <i class="fas fa-star" style="color:#f59e0b;font-size:1.4rem;"></i>
+    <h2 style="margin:0;font-size:1.4rem;color:#1f2937;">Recommended for You</h2>
+    <span id="recBranchBadge" style="padding:3px 12px;background:#dcfce7;color:#166534;border-radius:20px;font-size:13px;font-weight:700;"></span>
+  </div>
+  <div class="jobs-grid" id="recJobsGrid"></div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FEATURED JOBS PREVIEW
+════════════════════════════════════════════════ -->
+<section class="featured-jobs-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Featured Jobs</h2>
+      <p>Hand-picked opportunities from top companies — updated daily</p>
+    </div>
+    <div class="fj-grid">
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#dcfce7;"><i class="fas fa-building" style="color:#16a34a;"></i></div>
+          <span class="fj-type it">IT</span>
+        </div>
+        <h4>Software Developer</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> Infosys</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Bangalore</span>
+          <span><i class="fas fa-briefcase"></i> 2–5 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 6–10 LPA</span>
+        </div>
+        <div class="fj-skills"><span>JavaScript</span><span>Java</span><span>Node.js</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#f0fdf4;"><i class="fas fa-building" style="color:#15803d;"></i></div>
+          <span class="fj-type it">IT</span>
+        </div>
+        <h4>Data Analyst</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> TCS</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Mumbai</span>
+          <span><i class="fas fa-briefcase"></i> 1–3 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 5–8 LPA</span>
+        </div>
+        <div class="fj-skills"><span>SQL</span><span>Python</span><span>Power BI</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#bbf7d0;"><i class="fas fa-building" style="color:#166534;"></i></div>
+          <span class="fj-type it">IT</span>
+        </div>
+        <h4>Full Stack Developer</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> Cognizant</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Chennai</span>
+          <span><i class="fas fa-briefcase"></i> 3–7 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 8–15 LPA</span>
+        </div>
+        <div class="fj-skills"><span>React</span><span>Node.js</span><span>SQL</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#dcfce7;"><i class="fas fa-building" style="color:#16a34a;"></i></div>
+          <span class="fj-type it">IT</span>
+        </div>
+        <h4>Cloud Engineer</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> Wipro</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Hyderabad</span>
+          <span><i class="fas fa-briefcase"></i> 2–4 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 7–12 LPA</span>
+        </div>
+        <div class="fj-skills"><span>AWS</span><span>DevOps</span><span>Python</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#f0fdf4;"><i class="fas fa-building" style="color:#15803d;"></i></div>
+          <span class="fj-type it">IT</span>
+        </div>
+        <h4>DevOps Engineer</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> Accenture</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Pune</span>
+          <span><i class="fas fa-briefcase"></i> 3–6 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 9–14 LPA</span>
+        </div>
+        <div class="fj-skills"><span>Docker</span><span>Kubernetes</span><span>CI/CD</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#bbf7d0;"><i class="fas fa-building" style="color:#166534;"></i></div>
+          <span class="fj-type it">IT</span>
+        </div>
+        <h4>AI/ML Engineer</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> IBM</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Bangalore</span>
+          <span><i class="fas fa-briefcase"></i> 2–5 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 10–18 LPA</span>
+        </div>
+        <div class="fj-skills"><span>Python</span><span>TensorFlow</span><span>ML</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#dcfce7;"><i class="fas fa-building" style="color:#16a34a;"></i></div>
+          <span class="fj-type non-it">Non-IT</span>
+        </div>
+        <h4>HR Manager</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> Cognizant</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Chennai</span>
+          <span><i class="fas fa-briefcase"></i> 3–6 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 7–12 LPA</span>
+        </div>
+        <div class="fj-skills"><span>Recruitment</span><span>HR Policy</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card">
+        <div class="fj-top">
+          <div class="fj-logo-wrap" style="background:#f0fdf4;"><i class="fas fa-building" style="color:#15803d;"></i></div>
+          <span class="fj-type non-it">Non-IT</span>
+        </div>
+        <h4>Finance Analyst</h4>
+        <p class="fj-company"><i class="fas fa-building"></i> Deloitte</p>
+        <div class="fj-meta">
+          <span><i class="fas fa-map-marker-alt"></i> Mumbai</span>
+          <span><i class="fas fa-briefcase"></i> 2–5 years</span>
+          <span><i class="fas fa-rupee-sign"></i> 7–12 LPA</span>
+        </div>
+        <div class="fj-skills"><span>Finance</span><span>Excel</span><span>Accounting</span></div>
+        <a href="jobs.html" class="fj-btn"><i class="fas fa-briefcase"></i> View Job</a>
+      </div>
+
+      <div class="fj-card fj-cta-card">
+        <div class="fj-cta-inner">
+          <i class="fas fa-briefcase fj-cta-icon"></i>
+          <h4>500+ More Jobs</h4>
+          <p>Explore all IT &amp; Non-IT openings from top companies across India.</p>
+          <a href="jobs.html" class="fj-cta-btn">Browse All Jobs <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     HOW IT WORKS — BOTTOM CTA VERSION
+════════════════════════════════════════════════ -->
+<section class="hiw-bottom">
+  <div class="container">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>Get hired in 4 simple steps</p>
+    </div>
+    <div class="hiw-steps">
+
+      <div class="hiw-step">
+        <div class="hiw-num">01</div>
+        <div class="hiw-icon"><i class="fas fa-user-plus"></i></div>
+        <h4>Create Profile</h4>
+        <p>Sign up and build your professional profile with skills, education &amp; resume.</p>
+      </div>
+
+      <div class="hiw-connector"><i class="fas fa-chevron-right"></i></div>
+
+      <div class="hiw-step">
+        <div class="hiw-num">02</div>
+        <div class="hiw-icon"><i class="fas fa-search"></i></div>
+        <h4>Explore Jobs</h4>
+        <p>Browse hundreds of IT &amp; Non-IT openings from top companies across India.</p>
+      </div>
+
+      <div class="hiw-connector"><i class="fas fa-chevron-right"></i></div>
+
+      <div class="hiw-step">
+        <div class="hiw-num">03</div>
+        <div class="hiw-icon"><i class="fas fa-clipboard-check"></i></div>
+        <h4>Take Assessment</h4>
+        <p>Prove your skills with smart AI-powered assessments and earn certificates.</p>
+      </div>
+
+      <div class="hiw-connector"><i class="fas fa-chevron-right"></i></div>
+
+      <div class="hiw-step">
+        <div class="hiw-num">04</div>
+        <div class="hiw-icon"><i class="fas fa-handshake"></i></div>
+        <h4>Get Hired</h4>
+        <p>Get interview invites from top recruiters and land your dream job.</p>
+      </div>
+
+    </div>
+
+    <div class="hiw-cta">
+      <a href="role-select.html?mode=signup" class="hiw-cta-btn">Get Started Free <i class="fas fa-arrow-right"></i></a>
+      <a href="jobs.html" class="hiw-cta-outline">Browse Jobs</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PLATFORM FEATURES
+════════════════════════════════════════════════ -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Why Choose Hexinone?</h2>
+      <p>Everything you need to accelerate your career</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-robot"></i></div>
+        <h4>AI-Powered Matching</h4>
+        <p>Smart algorithms match your skills to the most relevant job openings automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon" style="background:#f0fdf4;color:#16a34a;"><i class="fas fa-medal"></i></div>
+        <h4>Skill Assessments</h4>
+        <p>Take role-specific tests, earn verified certificates, and stand out to recruiters.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-video"></i></div>
+        <h4>Interview Scheduling</h4>
+        <p>Get interview invites with meet links, dates, and reminders — all in one dashboard.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon" style="background:#fdf2f8;color:#9333ea;"><i class="fas fa-chart-line"></i></div>
+        <h4>Career Analytics</h4>
+        <p>Track your applications, assessment scores, and career progress in real time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon" style="background:#fff1f2;color:#e11d48;"><i class="fas fa-shield-alt"></i></div>
+        <h4>Secure &amp; Verified</h4>
+        <p>Aadhaar &amp; PAN verified profiles ensure trust between candidates and employers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon" style="background:#ecfdf5;color:#059669;"><i class="fas fa-headset"></i></div>
+        <h4>24/7 AI Support</h4>
+        <p>Our AI chatbot is always available to help with jobs, exams, and platform queries.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Inline Job Sections ── -->
+<section id="jobSection" style="display:none;padding:2.5rem 0;background:var(--gray-50);">
+<div class="container">
+
+  <!-- Section header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+    <h2 id="sectionTitle" style="margin:0;font-size:1.5rem;color:#1f2937;"></h2>
+    <button onclick="closeSection()" style="padding:7px 18px;border:1.5px solid #d1d5db;border-radius:20px;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">
+      <i class="fas fa-times"></i> Close
+    </button>
+  </div>
+
+  <!-- Filter bar (shown for All) -->
+  <div id="filterBar" style="display:none;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <select id="filterRole" onchange="renderInlineJobs()" style="padding:9px 14px;border-radius:20px;border:1.5px solid #d1d5db;font-size:13px;font-weight:600;color:#374151;outline:none;background:#fff;min-width:160px;">
+      <option value="">All Roles</option>
+    </select>
+    <select id="filterBranch" onchange="renderInlineJobs()" style="padding:9px 14px;border-radius:20px;border:1.5px solid #d1d5db;font-size:13px;font-weight:600;color:#374151;outline:none;background:#fff;min-width:160px;">
+      <option value="">All Types</option>
+      <option value="IT">IT</option>
+      <option value="Non-IT">Non-IT</option>
+    </select>
+    <button onclick="clearInlineFilters()" style="padding:9px 16px;border-radius:20px;border:1.5px solid #d1d5db;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">
+      <i class="fas fa-times"></i> Clear
+    </button>
+  </div>
+
+  <div class="jobs-grid" id="inlineJobsGrid"></div>
+
+</div>
+</section>
+
+<!-- Job Listings (dynamic grid for inline section) -->
+<section class="job-listings" id="jobs" style="display:none;">
+<div class="container">
+<div class="jobs-grid" id="jobsGrid"></div>
+<div class="login-prompt">
+<p><i class="fas fa-lock"></i> Create an account to apply for jobs and take assessments</p>
+<a href="role-select.html?mode=signup" class="btn-primary" style="text-decoration:none;display:inline-block;">Get Started</a>
+</div>
+</div>
+</section>
+
+<style>
+/* Active card highlight */
+.category-card.active-card {
+  border: 2px solid var(--primary-blue);
+  box-shadow: 0 8px 24px rgba(22,163,74,.18);
+  transform: translateY(-4px);
+}
+/* Inline job card skill tags */
+.sk-tag { display:inline-block;padding:2px 9px;background:#dcfce7;color:#166534;border-radius:12px;font-size:11px;font-weight:600;margin:2px 2px 0 0; }
+@media(max-width:640px){
+  #card-it, #card-nonit, #card-all { grid-column: span 1; }
+  .category-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+
+<script>
+// ── Job data (subset for home page) ──────────────────────────────
+const homeJobs = [
+  { id:1,  title:'Software Developer',      company:'Infosys',   location:'Bangalore', experience:'2-5 years', salary:'6-10 LPA',  type:'IT',     skills:['JavaScript','Java','Python','Node.js'] },
+  { id:2,  title:'Data Analyst',            company:'TCS',       location:'Mumbai',    experience:'1-3 years', salary:'5-8 LPA',   type:'IT',     skills:['Data Analysis','SQL','Python','Machine Learning'] },
+  { id:3,  title:'Full Stack Developer',    company:'Cognizant', location:'Chennai',   experience:'3-7 years', salary:'8-15 LPA',  type:'IT',     skills:['React','Node.js','JavaScript','SQL'] },
+  { id:4,  title:'Cloud Engineer',          company:'Wipro',     location:'Hyderabad', experience:'2-4 years', salary:'7-12 LPA',  type:'IT',     skills:['Cloud (AWS/Azure/GCP)','DevOps','Python'] },
+  { id:5,  title:'DevOps Engineer',         company:'Accenture', location:'Pune',      experience:'3-6 years', salary:'9-14 LPA',  type:'IT',     skills:['DevOps','Cloud (AWS/Azure/GCP)','Python'] },
+  { id:6,  title:'AI/ML Engineer',          company:'IBM',       location:'Bangalore', experience:'2-5 years', salary:'10-18 LPA', type:'IT',     skills:['Machine Learning','Python','Data Analysis'] },
+  { id:7,  title:'Backend Developer',       company:'Capgemini', location:'Delhi',     experience:'2-4 years', salary:'7-11 LPA',  type:'IT',     skills:['Java','Python','Node.js','SQL'] },
+  { id:8,  title:'Database Administrator',  company:'Oracle',    location:'Hyderabad', experience:'3-6 years', salary:'8-13 LPA',  type:'IT',     skills:['SQL','Java','Python'] },
+  { id:9,  title:'Software Engineer',       company:'Google',    location:'Bangalore', experience:'2-6 years', salary:'20-40 LPA', type:'IT',     skills:['Python','Java','JavaScript','Machine Learning'] },
+  { id:10, title:'Product Manager',         company:'Microsoft', location:'Hyderabad', experience:'4-8 years', salary:'18-30 LPA', type:'IT',     skills:['Project Management','Business Analysis','UI/UX Design'] },
+  { id:11, title:'Security Analyst',        company:'Deloitte',  location:'Mumbai',    experience:'2-5 years', salary:'8-14 LPA',  type:'IT',     skills:['Cybersecurity','Python','SQL'] },
+  { id:12, title:'Systems Analyst',         company:'Amazon',    location:'Bangalore', experience:'3-5 years', salary:'12-20 LPA', type:'IT',     skills:['Business Analysis','SQL','Java','Cloud (AWS/Azure/GCP)'] },
+  { id:13, title:'React Developer',         company:'Infosys',   location:'Pune',      experience:'1-4 years', salary:'5-9 LPA',   type:'IT',     skills:['React','JavaScript','Node.js'] },
+  { id:14, title:'Python Developer',        company:'Wipro',     location:'Bangalore', experience:'1-4 years', salary:'5-10 LPA',  type:'IT',     skills:['Python','Machine Learning','SQL'] },
+  { id:15, title:'UI/UX Designer',          company:'Wipro',     location:'Mumbai',    experience:'2-5 years', salary:'6-11 LPA',  type:'IT',     skills:['UI/UX Design','JavaScript','React'] },
+  { id:16, title:'Android Developer',       company:'Cognizant', location:'Bangalore', experience:'2-5 years', salary:'7-13 LPA',  type:'IT',     skills:['Android Development','iOS Development','JavaScript'] },
+  { id:17, title:'Cybersecurity Engineer',  company:'Accenture', location:'Delhi',     experience:'2-5 years', salary:'9-15 LPA',  type:'IT',     skills:['Cybersecurity','Python','SQL'] },
+  { id:18, title:'Data Scientist',          company:'Capgemini', location:'Bangalore', experience:'3-6 years', salary:'12-20 LPA', type:'IT',     skills:['Machine Learning','Python','Data Analysis','SQL'] },
+  { id:19, title:'Customer Support Exec',   company:'Infosys',   location:'Bangalore', experience:'0-2 years', salary:'3-5 LPA',   type:'Non-IT', skills:['Customer Support','Sales'] },
+  { id:20, title:'Business Analyst',        company:'TCS',       location:'Mumbai',    experience:'2-4 years', salary:'6-10 LPA',  type:'Non-IT', skills:['Business Analysis','Finance','Project Management'] },
+  { id:21, title:'HR Manager',              company:'Cognizant', location:'Chennai',   experience:'3-6 years', salary:'7-12 LPA',  type:'Non-IT', skills:['Human Resources','Operations Management'] },
+  { id:22, title:'Sales Executive',         company:'Wipro',     location:'Hyderabad', experience:'1-3 years', salary:'4-7 LPA',   type:'Non-IT', skills:['Sales','Customer Support','Marketing'] },
+  { id:23, title:'Marketing Manager',       company:'Accenture', location:'Pune',      experience:'3-6 years', salary:'8-14 LPA',  type:'Non-IT', skills:['Marketing','Business Analysis','Content Writing'] },
+  { id:24, title:'Finance Analyst',         company:'Deloitte',  location:'Mumbai',    experience:'2-5 years', salary:'7-12 LPA',  type:'Non-IT', skills:['Finance','Accounting','Business Analysis'] },
+  { id:25, title:'Operations Manager',      company:'Amazon',    location:'Bangalore', experience:'4-8 years', salary:'12-20 LPA', type:'Non-IT', skills:['Operations Management','Project Management','Business Analysis'] },
+  { id:26, title:'Content Writer',          company:'IBM',       location:'Delhi',     experience:'1-3 years', salary:'3-6 LPA',   type:'Non-IT', skills:['Content Writing','Marketing'] },
+  { id:27, title:'Accountant',              company:'Oracle',    location:'Hyderabad', experience:'2-5 years', salary:'5-9 LPA',   type:'Non-IT', skills:['Accounting','Finance'] },
+  { id:28, title:'Project Manager',         company:'Capgemini', location:'Bangalore', experience:'5-9 years', salary:'14-22 LPA', type:'Non-IT', skills:['Project Management','Operations Management','Business Analysis'] },
+  { id:29, title:'HR Recruiter',            company:'Infosys',   location:'Pune',      experience:'1-3 years', salary:'4-7 LPA',   type:'Non-IT', skills:['Human Resources','Customer Support'] },
+  { id:30, title:'Finance Executive',       company:'Infosys',   location:'Chennai',   experience:'1-4 years', salary:'4-8 LPA',   type:'Non-IT', skills:['Finance','Accounting','Business Analysis'] },
+];
+
+// Branch → relevant skills/roles mapping
+const branchJobMap = {
+  'CSE':  ['JavaScript','Python','Java','React','Node.js','Machine Learning','SQL','DevOps','Cloud (AWS/Azure/GCP)','Cybersecurity','UI/UX Design','Android Development'],
+  'ECE':  ['Python','Java','Cybersecurity','Cloud (AWS/Azure/GCP)','DevOps','Machine Learning'],
+  'EEE':  ['Python','Java','DevOps','Cloud (AWS/Azure/GCP)'],
+  'MECH': ['Operations Management','Project Management','Business Analysis'],
+  'CIVIL':['Operations Management','Project Management'],
+  'MBA':  ['Business Analysis','Finance','Marketing','Human Resources','Project Management','Operations Management','Sales'],
+  'BBA':  ['Business Analysis','Finance','Marketing','Human Resources','Sales','Customer Support'],
+  'BCOM': ['Finance','Accounting','Business Analysis'],
+  'BSC':  ['Data Analysis','Python','Machine Learning','SQL'],
+  'IT':   ['JavaScript','Python','Java','React','Node.js','SQL','DevOps','Cloud (AWS/Azure/GCP)','UI/UX Design'],
+};
+
+let currentSection = null;
+
+function showSection(type) {
+  currentSection = type;
+  // Highlight active card
+  document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active-card'));
+  const cardMap = { IT: 'card-it', 'Non-IT': 'card-nonit', All: 'card-all' };
+  document.getElementById(cardMap[type]).classList.add('active-card');
+
+  // Show/hide filter bar
+  const fb = document.getElementById('filterBar');
+  fb.style.display = type === 'All' ? 'flex' : 'none';
+
+  // Populate role filter
+  if (type === 'All') {
+    const roles = [...new Set(homeJobs.map(j => j.title))].sort();
+    const sel = document.getElementById('filterRole');
+    sel.innerHTML = '<option value="">All Roles</option>' + roles.map(r => `<option>${r}</option>`).join('');
+  }
+
+  const titles = { IT: 'IT Jobs', 'Non-IT': 'Non-IT Jobs', All: 'Explore All Jobs' };
+  document.getElementById('sectionTitle').textContent = titles[type];
+  document.getElementById('jobSection').style.display = 'block';
+  document.getElementById('jobSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  renderInlineJobs();
+}
+
+function closeSection() {
+  document.getElementById('jobSection').style.display = 'none';
+  document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active-card'));
+  currentSection = null;
+}
+
+function clearInlineFilters() {
+  document.getElementById('filterRole').value = '';
+  document.getElementById('filterBranch').value = '';
+  renderInlineJobs();
+}
+
+function renderInlineJobs() {
+  const role   = (document.getElementById('filterRole')?.value   || '').toLowerCase();
+  const branch = (document.getElementById('filterBranch')?.value || '');
+  let jobs = homeJobs;
+  if (currentSection !== 'All') jobs = jobs.filter(j => j.type === currentSection);
+  if (branch) jobs = jobs.filter(j => j.type === branch);
+  if (role)   jobs = jobs.filter(j => j.title.toLowerCase().includes(role));
+
+  const grid = document.getElementById('inlineJobsGrid');
+  if (!jobs.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#9ca3af;"><i class="fas fa-search" style="font-size:2rem;margin-bottom:10px;display:block;"></i>No jobs found.</div>';
+    return;
+  }
+  grid.innerHTML = jobs.map(job => jobCardHtml(job)).join('');
+}
+
+function jobCardHtml(job) {
+  const typeColor = job.type === 'IT' ? '#16a34a' : '#166534';
+  const typeBg    = job.type === 'IT' ? '#dcfce7'  : '#bbf7d0';
+  const borderClr = job.type === 'IT' ? 'var(--primary-blue)' : 'var(--dark-blue)';
+  return `
+    <div class="job-card" style="border-left:4px solid ${borderClr};">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <h3 style="margin:0;font-size:16px;">${job.title}</h3>
+        <span style="padding:2px 10px;background:${typeBg};color:${typeColor};border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;">${job.type}</span>
+      </div>
+      <p class="company"><i class="fas fa-building"></i> ${job.company}</p>
+      <div class="details">
+        <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+        <span><i class="fas fa-briefcase"></i> ${job.experience}</span>
+        <span><i class="fas fa-rupee-sign"></i> ${job.salary}</span>
+      </div>
+      <div style="margin-top:6px;">${job.skills.map(s => `<span class="sk-tag">${s}</span>`).join('')}</div>
+      <button onclick="viewHomeJobDesc(${job.id})" class="btn-apply" style="width:100%;margin-top:10px;padding:10px;cursor:pointer;background:var(--primary-blue);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;">
+        <i class="fas fa-eye"></i> View Details
+      </button>
+    </div>`;
+}
+
+// Job descriptions for home page modal
+const homeJobDescs = {
+  'Software Developer':      'Design, develop and maintain software applications. Work with cross-functional teams to define and ship new features.',
+  'Data Analyst':            'Analyze large datasets to extract insights. Build dashboards and reports to support business decisions.',
+  'Full Stack Developer':    'Build end-to-end web applications using modern frontend and backend technologies.',
+  'Cloud Engineer':          'Design and manage cloud infrastructure on AWS/Azure/GCP. Ensure scalability and security.',
+  'DevOps Engineer':         'Automate CI/CD pipelines, manage containerized deployments, and maintain system reliability.',
+  'AI/ML Engineer':          'Develop machine learning models and AI solutions. Work with large datasets and deep learning frameworks.',
+  'Backend Developer':       'Build robust server-side APIs and services. Optimize database queries and system performance.',
+  'Database Administrator':  'Manage and optimize relational databases. Ensure data integrity, backup, and recovery.',
+  'Software Engineer':       'Solve complex engineering problems and build scalable systems used by millions of users.',
+  'Product Manager':         'Define product vision, roadmap, and work with engineering and design teams to deliver features.',
+  'Security Analyst':        'Identify vulnerabilities, monitor threats, and implement security measures across systems.',
+  'Systems Analyst':         'Analyze business requirements and design technical solutions to improve system efficiency.',
+  'React Developer':         'Build responsive and performant user interfaces using React and modern JavaScript.',
+  'Python Developer':        'Develop backend services, data pipelines, and automation scripts using Python.',
+  'UI/UX Designer':          'Design intuitive user interfaces and experiences for web and mobile applications.',
+  'Android Developer':       'Build native Android applications with a focus on performance and user experience.',
+  'Cybersecurity Engineer':  'Protect systems and networks from cyber threats through monitoring and security implementation.',
+  'Data Scientist':          'Build predictive models and extract actionable insights from complex datasets.',
+  'Customer Support Exec':   'Handle customer queries, resolve issues, and ensure high customer satisfaction.',
+  'Business Analyst':        'Bridge business needs and technical solutions through data analysis and process improvement.',
+  'HR Manager':              'Oversee recruitment, employee relations, performance management, and HR policies.',
+  'Sales Executive':         'Drive revenue by identifying prospects, building relationships, and closing deals.',
+  'Marketing Manager':       'Plan and execute marketing campaigns, manage brand presence, and drive growth.',
+  'Finance Analyst':         'Support financial planning, analysis, reporting, and compliance activities.',
+  'Operations Manager':      'Manage day-to-day operations, optimize processes, and lead cross-functional teams.',
+  'Content Writer':          'Create engaging written content for blogs, websites, and marketing materials.',
+  'Accountant':              'Manage financial records, prepare reports, and ensure regulatory compliance.',
+  'Project Manager':         'Lead projects from planning to delivery, managing scope, timeline, and resources.',
+  'HR Recruiter':            'Source, screen, and onboard candidates to meet organizational hiring needs.',
+  'Finance Executive':       'Support day-to-day financial operations including invoicing, reconciliation, and reporting.',
+};
+
+function viewHomeJobDesc(id) {
+  const job = homeJobs.find(j => j.id === id);
+  if (!job) return;
+  const desc = homeJobDescs[job.title] || 'Work on exciting projects and grow your career with a leading organization.';
+  const ud = JSON.parse(localStorage.getItem('user') || '{}');
+  const userSkills = ud.skills || [];
+  const matched = job.skills.filter(s => userSkills.some(u => u.toLowerCase() === s.toLowerCase()));
+
+  const eligibility = {
+    'IT':     ['Bachelor\'s degree in Computer Science, IT, or related field','Strong analytical and problem-solving skills','Good communication skills','Ability to work in a team environment'],
+    'Non-IT': ['Bachelor\'s degree in relevant field','Strong communication and interpersonal skills','Proficiency in MS Office','Ability to work under pressure'],
+  };
+  const elig = eligibility[job.type] || eligibility['IT'];
+
+  document.getElementById('homeDescContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2 style="font-size:20px;color:#1f2937;margin:0 0 3px;font-weight:800;">${job.title}</h2>
+        <p style="color:#6b7280;font-size:13px;margin:0;"><i class="fas fa-building" style="margin-right:4px;"></i>${job.company}</p>
+      </div>
+      <span style="padding:3px 12px;background:#dcfce7;color:#166534;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;">${job.type}</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;"><i class="fas fa-map-marker-alt" style="color:#ef4444;"></i>${job.location}</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;"><i class="fas fa-briefcase" style="color:#f59e0b;"></i>${job.experience}</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;"><i class="fas fa-rupee-sign" style="color:#16a34a;"></i>${job.salary}</span>
+    </div>
+    <div style="margin-bottom:14px;">
+      <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-align-left" style="margin-right:4px;"></i>Job Description</p>
+      <p style="font-size:14px;color:#374151;line-height:1.7;margin:0;">${desc}</p>
+    </div>
+    <div style="margin-bottom:14px;">
+      <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-check-circle" style="color:#16a34a;margin-right:4px;"></i>Eligibility</p>
+      <ul style="margin:0;padding-left:18px;">
+        ${elig.map(e => `<li style="font-size:13px;color:#374151;margin-bottom:4px;">${e}</li>`).join('')}
+      </ul>
+    </div>
+    <div style="margin-bottom:14px;">
+      <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-tools" style="margin-right:4px;"></i>Required Skills</p>
+      <div>${job.skills.map(s => `<span style="display:inline-block;padding:3px 10px;background:${matched.includes(s)?'#dcfce7':'#f3f4f6'};color:${matched.includes(s)?'#166534':'#374151'};border-radius:12px;font-size:12px;font-weight:600;margin:2px 3px 0 0;">${s}</span>`).join('')}</div>
+      ${matched.length > 0 ? `<p style="font-size:12px;color:#166534;margin:8px 0 0;"><i class="fas fa-check-circle"></i> You match ${matched.length} of ${job.skills.length} required skills</p>` : ''}
+    </div>
+    <div>
+      <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-star" style="color:#f59e0b;margin-right:4px;"></i>Benefits</p>
+      <ul style="margin:0;padding-left:18px;">
+        <li style="font-size:13px;color:#374151;margin-bottom:4px;">Health insurance &amp; medical benefits</li>
+        <li style="font-size:13px;color:#374151;margin-bottom:4px;">Flexible working hours</li>
+        <li style="font-size:13px;color:#374151;margin-bottom:4px;">Annual performance bonus</li>
+        <li style="font-size:13px;color:#374151;margin-bottom:4px;">Learning &amp; development programs</li>
+      </ul>
+    </div>
+  `;
+  document.getElementById('homeDescModal').style.display = 'flex';
+}
+function closeHomeDesc() {
+  document.getElementById('homeDescModal').style.display = 'none';
+}
+
+// ── Branch-based recommendations ─────────────────────────────────
+function renderRecommended() {
+  const ud = JSON.parse(localStorage.getItem('user') || '{}');
+  if (!ud.loggedIn) return;
+
+  // Derive branch from degree/domain stored at signup
+  const degreeMap = { btech:'CSE', be:'CSE', bsc:'BSC', bcom:'BCOM', bba:'BBA', mba:'MBA', mtech:'CSE' };
+  const domainBranchMap = {
+    'Computer Science':'CSE','Information Technology':'IT','Electronics':'ECE',
+    'Electrical':'EEE','Mechanical':'MECH','Civil':'CIVIL',
+    'Finance':'BCOM','Marketing':'MBA','Human Resources':'MBA',
+    'Data Science':'CSE','Cybersecurity':'CSE',
+  };
+  let branch = ud.branch
+    || domainBranchMap[ud.domain]
+    || degreeMap[ud.degree]
+    || 'CSE';
+
+  // Save back for future use
+  if (!ud.branch) { ud.branch = branch; localStorage.setItem('user', JSON.stringify(ud)); }
+
+  const relevantSkills = branchJobMap[branch] || branchJobMap['CSE'];
+  const recJobs = homeJobs.filter(job =>
+    job.skills.some(s => relevantSkills.includes(s))
+  ).slice(0, 6);
+
+  if (!recJobs.length) return;
+
+  document.getElementById('recBranchBadge').textContent = branch;
+  document.getElementById('recJobsGrid').innerHTML = recJobs.map(job => jobCardHtml(job)).join('');
+  document.getElementById('recommendedSection').style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  renderRecommended();
+});
+</script>
+
+<!-- Job Description Modal (home page only) -->
+<div id="homeDescModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+    <button onclick="closeHomeDesc()" style="position:sticky;top:0;float:right;margin:14px 14px 0 0;background:#f3f4f6;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;color:#374151;z-index:10;line-height:1;display:inline-flex;align-items:center;justify-content:center;">&#x2715;</button>
+    <div id="homeDescContent" style="padding:28px;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="container">
+      <div class="footer-grid">
+
+        <!-- Brand -->
+        <div class="footer-brand">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img src="Hexinonee1_logo.jpeg" alt="Hexinone" height="38" style="filter:none;opacity:1;border-radius:6px;" onerror="this.style.display='none'">
+          </div>
+          <p>India's smart job &amp; assessment platform built for the next generation of professionals.</p>
+          <div class="footer-socials">
+            <a href="https://www.linkedin.com/company/hexinone" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.instagram.com/Hexinone_solutions_pvt_ltd" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <!-- Jobs -->
+        <div class="footer-col">
+          <h5>Explore Jobs</h5>
+          <ul>
+            <li><a href="jobs.html">IT Jobs</a></li>
+            <li><a href="jobs.html">Non-IT Jobs</a></li>
+            <li><a href="jobs.html">Software Developer</a></li>
+            <li><a href="jobs.html">Data Analyst</a></li>
+            <li><a href="jobs.html">Cloud Engineer</a></li>
+            <li><a href="jobs.html">HR Manager</a></li>
+          </ul>
+        </div>
+
+        <!-- Platform -->
+        <div class="footer-col">
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="assessment.html">Take Assessment</a></li>
+            <li><a href="results.html">My Results</a></li>
+            <li><a href="interview.html">My Interviews</a></li>
+            <li><a href="practice.html">Practice Tests</a></li>
+            <li><a href="payment.html">Plans &amp; Pricing</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div class="footer-col">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">For Employers</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="footer-col footer-newsletter">
+          <h5>Stay Updated</h5>
+          <p>Get the latest job alerts and platform updates.</p>
+          <div class="newsletter-form">
+            <input type="email" id="newsletterEmail" placeholder="Enter your email">
+            <button type="button" onclick="subscribeNewsletter()"><i class="fas fa-paper-plane"></i></button>
+          </div>
+          <div id="newsletterMsg" style="font-size:12px;margin-top:8px;min-height:16px;"></div>
+          <div class="footer-badges">
+            <div class="footer-badge"><i class="fas fa-shield-alt"></i> Secure Platform</div>
+            <div class="footer-badge"><i class="fas fa-check-circle"></i> Verified Jobs</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container">
+      <p>&copy; 2026 Hexinone. All rights reserved. Made with <i class="fas fa-heart" style="color:#ef4444;"></i> in India.</p>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function subscribeNewsletter() {
+    var input = document.getElementById('newsletterEmail');
+    var msg   = document.getElementById('newsletterMsg');
+    var email = input.value.trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Please enter a valid email address.';
+        return;
+    }
+
+    // Save to localStorage
+    var subs = JSON.parse(localStorage.getItem('newsletterSubscribers') || '[]');
+    if (subs.includes(email)) {
+        msg.style.color = '#facc15';
+        msg.textContent = 'You are already subscribed!';
+        return;
+    }
+    subs.push(email);
+    localStorage.setItem('newsletterSubscribers', JSON.stringify(subs));
+
+    // Send to server
+    fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email })
+    }).catch(function() {}); // silent fail if endpoint not ready
+
+    input.value = '';
+    msg.style.color = '#4ade80';
+    msg.textContent = '✓ Subscribed! You\'ll get the latest job alerts.';
+    setTimeout(function() { msg.textContent = ''; }, 5000);
+}
+
+// Allow Enter key in newsletter input
+document.addEventListener('DOMContentLoaded', function() {
+    var input = document.getElementById('newsletterEmail');
+    if (input) {
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') subscribeNewsletter();
+        });
+    }
+});
+</script>
+
+<!-- CHATBOT ICON -->
+<div class="chatbot-icon" onclick="toggleChatbot(event)">
+<i class="fas fa-robot"></i>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-popup" id="chatbotPopup">
+<iframe src="AI chatbot.html"></iframe>
+</div>
+
+<style>
+
+.chatbot-icon{
+position:fixed;
+bottom:20px;
+right:20px;
+width:60px;
+height:60px;
+background:#00ff88;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:28px;
+cursor:pointer;
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+z-index:99999;
+}
+
+.chatbot-popup{
+position:fixed;
+bottom:90px;
+right:20px;
+width:360px;
+height:520px;
+display:none;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+pointer-events:auto;
+z-index:99998;
+border:2px solid #00ff88;
+}
+
+.chatbot-popup iframe{
+width:100%;
+height:100%;
+border:none;
+display:block;
+}
+
+</style>
+
+<script src="script.js"></script>
+<script src="sync-user.js"></script>
+<script>
+document.addEventListener('click', function(e) {
+    var menu = document.getElementById('practiceDropdown');
+    if (menu && !e.target.closest('.nav-dropdown')) menu.classList.remove('open');
+});
+    window.addEventListener('DOMContentLoaded', function () {
+        // Sync user profile from DB first, then render UI
+        syncUserFromDB(function(userData) {
+            initIndexPage(userData);
+        });
+    });
+
+    function initIndexPage(userData) {
+        // ── Auto-submit notice ────────────────────────────────────────────────
+        var notice = JSON.parse(localStorage.getItem('autoSubmitNotice') || 'null');
+        if (notice) {
+            localStorage.removeItem('autoSubmitNotice');
+            var banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#1f2937;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,0.3);';
+            banner.innerHTML =
+                '<div style="display:flex;align-items:center;gap:12px;">' +
+                    '<div style="width:36px;height:36px;border-radius:50%;background:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                        '<i class="fas fa-exclamation-triangle" style="font-size:16px;"></i>' +
+                    '</div>' +
+                    '<div>' +
+                        '<div style="font-size:14px;font-weight:700;">Assessment Auto-Submitted</div>' +
+                        '<div style="font-size:13px;opacity:0.8;">Your <strong>' + notice.jobTitle + '</strong> assessment at <strong>' + notice.company + '</strong> was auto-submitted (score: ' + notice.pct + '%). You left the exam window.</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
+                    '<a href="results.html" style="background:#2563eb;color:#fff;padding:7px 16px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;"><i class="fas fa-chart-bar" style="margin-right:5px;"></i>View Results</a>' +
+                    '<button onclick="this.parentElement.parentElement.remove()" style="background:transparent;border:none;color:#9ca3af;cursor:pointer;font-size:18px;padding:4px 8px;">&times;</button>' +
+                '</div>';
+            document.body.prepend(banner);
+            // Push page content down to avoid overlap
+            document.body.style.paddingTop = '70px';
+            setTimeout(function() {
+                banner.style.transition = 'opacity 0.5s';
+                banner.style.opacity = '0';
+                setTimeout(function() { banner.remove(); document.body.style.paddingTop = ''; }, 500);
+            }, 8000);
+        }
+
+        if (!userData.loggedIn) return;
+
+        const navLinks = document.querySelector('.nav-links');
+        navLinks.querySelector('a.btn-login')?.remove();
+        navLinks.querySelector('a.btn-signup')?.remove();
+        // Hide static Result link — the dynamic chip adds its own
+        const staticResult = document.getElementById('staticResultLink');
+        if (staticResult) staticResult.style.display = 'none';
+
+        const chip = document.createElement('div');
+        chip.style.cssText = 'display:flex;align-items:center;gap:12px;flex-shrink:0;';
+        chip.innerHTML = `
+            <a href="#" onclick="openResultPanel();return false;" style="text-decoration:none;color:var(--primary-blue);font-weight:600;font-size:14px;white-space:nowrap;"><i class="fas fa-poll"></i> Result</a>
+            <button onclick="openProfile()" id="profileNavBtn" style="display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;background:var(--primary-blue);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;">
+                <img id="navAvatar" src="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff;display:none;">
+                <span id="navAvatarIcon" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:14px;"><i class="fas fa-user"></i></span>
+                <span>${userData.fullName || userData.identifier}</span>
+            </button>
+        `;
+        navLinks.appendChild(chip);
+        // Load saved avatar into nav
+        if (userData.avatar) {
+            document.getElementById('navAvatar').src = userData.avatar;
+            document.getElementById('navAvatar').style.display = 'block';
+            document.getElementById('navAvatarIcon').style.display = 'none';
+        }
+
+        const prompt = document.querySelector('.login-prompt');
+        if (prompt) {
+            prompt.innerHTML = `
+                <p style="color:var(--success);font-weight:600;">
+                    <i class="fas fa-check-circle"></i> Logged in as ${userData.fullName || userData.identifier}
+                </p>
+                <a href="jobs.html" class="btn-primary" style="text-decoration:none;display:inline-block;margin-top:10px;">
+                    <i class="fas fa-briefcase"></i> Browse &amp; Apply Jobs
+                </a>
+            `;
+        }
+    } // end initIndexPage
+
+    function logoutUser() {
+        localStorage.removeItem('user');
+        location.reload();
+    }
+
+    function openProfile() {
+        renderProfileView();
+        document.getElementById('profilePanel').style.transform = 'translateX(0)';
+        document.getElementById('profileOverlay').style.display = 'block';
+    }
+
+    function closeProfile() {
+        document.getElementById('profilePanel').style.transform = 'translateX(100%)';
+        document.getElementById('profileOverlay').style.display = 'none';
+    }
+
+    function getPlanHtml() {
+        var userData = JSON.parse(localStorage.getItem('user') || '{}');
+        var planKey = 'userPlan_' + (userData.identifier || 'guest');
+        var plan = JSON.parse(localStorage.getItem(planKey) || 'null');
+        var now = Date.now();
+        var expiry = plan && (plan.expiresAt || plan.expiry);
+        if (plan && expiry > now && (plan.type === 'monthly' || (plan.testsRemaining !== undefined ? plan.testsRemaining > 0 : true))) {
+            var expDate = new Date(expiry).toLocaleString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+            var planLabel = plan.type === 'monthly' ? '1 Month Unlimited' : plan.type === 'pack' ? '5 Tests Pack' : 'Single Test';
+            var testsLine = plan.type !== 'monthly' ? '<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-list-ol" style="color:#16a34a;width:16px;margin-right:6px;"></i>Tests remaining: <strong>' + plan.testsRemaining + '</strong></p>' : '';
+            return '<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;margin-bottom:14px;">'
+                + '<p style="font-size:12px;font-weight:700;color:#16a34a;text-transform:uppercase;margin:0 0 8px;"><i class="fas fa-check-circle"></i> Active Plan</p>'
+                + '<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-tag" style="color:#16a34a;width:16px;margin-right:6px;"></i>' + planLabel + '</p>'
+                + '<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-calendar-alt" style="color:#16a34a;width:16px;margin-right:6px;"></i>Expires: ' + expDate + '</p>'
+                + testsLine
+                + '</div>';
+        } else {
+            return '<div style="background:#fefce8;border:1.5px solid #fde68a;border-radius:10px;padding:14px;margin-bottom:14px;">'
+                + '<p style="font-size:12px;font-weight:700;color:#92400e;text-transform:uppercase;margin:0 0 8px;"><i class="fas fa-exclamation-circle"></i> No Active Plan</p>'
+                + '<p style="font-size:13px;color:#374151;margin:0 0 10px;">Get a plan to take assessments</p>'
+                + '<a href="payment.html" style="display:block;text-align:center;padding:8px;background:#f59e0b;color:#fff;border-radius:7px;text-decoration:none;font-weight:600;font-size:13px;"><i class="fas fa-crown"></i> Take Plan for 1 Month</a>'
+                + '</div>';
+        }
+    }
+
+    function renderProfileView() {
+        const userData = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // Avatar
+        const avatarEl = document.getElementById('prof-avatar-img');
+        const avatarIcon = document.getElementById('prof-avatar-icon');
+        if (userData.avatar) {
+            avatarEl.src = userData.avatar;
+            avatarEl.style.display = 'block';
+            avatarIcon.style.display = 'none';
+        } else {
+            avatarEl.style.display = 'none';
+            avatarIcon.style.display = 'flex';
+        }
+
+        document.getElementById('prof-name').textContent  = userData.fullName || '—';
+        document.getElementById('prof-email').textContent = userData.identifier || '—';
+
+        // Info rows
+        document.getElementById('prof-body').innerHTML = `
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <p style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0;">Details</p>
+                    <button onclick="renderEditView()" style="font-size:12px;color:var(--primary-blue);background:none;border:1px solid var(--primary-blue);border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:600;"><i class="fas fa-pen"></i> Edit</button>
+                </div>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-user" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.fullName || '—'}</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-envelope" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.identifier || '—'}</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-phone" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.mobile || '—'}</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-clock" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.loginTime || '—'}</p>
+                ${userData.address ? `<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-map-marker-alt" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.address}, ${userData.city || ''}, ${userData.state || ''} - ${userData.pincode || ''}</p>` : ''}
+                ${userData.aadhaar ? `<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-id-card" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>Aadhaar: XXXX-XXXX-${String(userData.aadhaar).slice(-4)}</p>` : ''}
+                ${userData.panId   ? `<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-credit-card" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>PAN: ${userData.panId}</p>` : ''}
+            </div>
+
+            ${userData.photoData || userData.signatureData ? `
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;margin-bottom:14px;">
+                <p style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 10px;">Uploaded Images</p>
+                <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                    ${userData.photoData ? `<div style="text-align:center;"><img src="${userData.photoData}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1.5px solid #e5e7eb;"><p style="font-size:11px;color:#6b7280;margin:4px 0 0;">Photo</p></div>` : ''}
+                    ${userData.signatureData ? `<div style="text-align:center;"><img src="${userData.signatureData}" style="width:100px;height:50px;object-fit:contain;border-radius:8px;border:1.5px solid #e5e7eb;background:#fff;"><p style="font-size:11px;color:#6b7280;margin:4px 0 0;">Signature</p></div>` : ''}
+                </div>
+            </div>` : ''}
+
+            ${userData.degree ? `
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;margin-bottom:14px;">
+                <p style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 8px;">Education</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-graduation-cap" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.degree.toUpperCase()}</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-layer-group" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>Semester ${userData.semester || '—'}</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-calendar" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>Passing Year: ${userData.passingYear || '—'}</p>
+                <p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-university" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>${userData.college || '—'}</p>
+            </div>` : ''}
+
+            ${(userData.resumeName || userData.marksheet10Name || userData.marksheet12Name) ? `
+            <div style="background:#f9fafb;border-radius:10px;padding:14px;margin-bottom:14px;">
+                <p style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 8px;">Documents</p>
+                ${userData.resumeName      ? `<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-file-alt" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>Resume: ${userData.resumeName}</p>` : ''}
+                ${userData.marksheet10Name ? `<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-file-pdf" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>10th Marksheet: ${userData.marksheet10Name}</p>` : ''}
+                ${userData.marksheet12Name ? `<p style="font-size:13px;color:#374151;margin:5px 0;"><i class="fas fa-file-pdf" style="color:var(--primary-blue);width:16px;margin-right:6px;"></i>12th Certificate: ${userData.marksheet12Name}</p>` : ''}
+            </div>` : ''}
+
+            ${getPlanHtml()}
+
+            <a href="jobs.html" style="display:block;text-align:center;padding:10px;background:var(--primary-blue);color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;margin-bottom:10px;">
+                <i class="fas fa-briefcase"></i> Browse Jobs
+            </a>
+            <button onclick="logoutUser()" style="width:100%;padding:10px;background:transparent;border:1.5px solid #dc2626;color:#dc2626;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        `;
+    }
+    function renderEditView() {
+        const userData = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('prof-body').innerHTML = `
+            <div style="background:#f9fafb;border-radius:10px;padding:16px;margin-bottom:14px;">
+                <p style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 14px;">Edit Profile</p>
+
+                <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;">Full Name</label>
+                <input id="edit-name" type="text" value="${userData.fullName || ''}"
+                    style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;margin-bottom:10px;outline:none;box-sizing:border-box;">
+
+                <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;">Mobile</label>
+                <input id="edit-mobile" type="tel" value="${userData.mobile || ''}"
+                    style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;margin-bottom:10px;outline:none;box-sizing:border-box;">
+
+                <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;">New Password <span style="color:#9ca3af;font-weight:400;">(leave blank to keep current)</span></label>
+                <input id="edit-password" type="password" placeholder="New password"
+                    style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;margin-bottom:4px;outline:none;box-sizing:border-box;">
+                <p id="edit-pw-hint" style="font-size:11px;color:#9ca3af;margin:0 0 12px;">Min 8 chars, uppercase, lowercase, digit, special char</p>
+
+                <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;"><i class="fas fa-file-alt" style="color:var(--primary-blue);margin-right:4px;"></i>Update Resume <span style="color:#9ca3af;font-weight:400;">(leave blank to keep)</span></label>
+                <input id="edit-resume" type="file" accept=".pdf,.doc,.docx" style="width:100%;font-size:13px;margin-bottom:10px;">
+                ${userData.resumeName ? `<p style="font-size:11px;color:#6b7280;margin:-6px 0 10px;">Current: ${userData.resumeName}</p>` : ''}
+
+                <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;"><i class="fas fa-file-pdf" style="color:var(--primary-blue);margin-right:4px;"></i>Update 10th Marksheet <span style="color:#9ca3af;font-weight:400;">(leave blank to keep)</span></label>
+                <input id="edit-ms10" type="file" accept=".pdf,image/*" style="width:100%;font-size:13px;margin-bottom:10px;">
+                ${userData.marksheet10Name ? `<p style="font-size:11px;color:#6b7280;margin:-6px 0 10px;">Current: ${userData.marksheet10Name}</p>` : ''}
+
+                <label style="font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;"><i class="fas fa-file-pdf" style="color:var(--primary-blue);margin-right:4px;"></i>Update 12th Certificate <span style="color:#9ca3af;font-weight:400;">(leave blank to keep)</span></label>
+                <input id="edit-ms12" type="file" accept=".pdf,image/*" style="width:100%;font-size:13px;margin-bottom:10px;">
+                ${userData.marksheet12Name ? `<p style="font-size:11px;color:#6b7280;margin:-6px 0 10px;">Current: ${userData.marksheet12Name}</p>` : ''}
+
+                <p id="edit-error" style="color:#dc2626;font-size:12px;min-height:16px;margin:0 0 10px;"></p>
+
+                <div style="display:flex;gap:8px;">
+                    <button onclick="saveProfileEdit()" style="flex:1;padding:9px;background:var(--primary-blue);color:#fff;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button onclick="renderProfileView()" style="flex:1;padding:9px;background:#f3f4f6;color:#374151;border:1.5px solid #d1d5db;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function saveProfileEdit() {
+        const newName   = document.getElementById('edit-name').value.trim();
+        const newMobile = document.getElementById('edit-mobile').value.trim();
+        const newPw     = document.getElementById('edit-password').value;
+
+        if (!newName) { document.getElementById('edit-error').textContent = 'Name cannot be empty.'; return; }
+        if (!/^[0-9]{10}$/.test(newMobile)) { document.getElementById('edit-error').textContent = 'Enter a valid 10-digit mobile.'; return; }
+
+        if (newPw) {
+            const pwErr = validatePassword(newPw);
+            if (pwErr) { document.getElementById('edit-error').textContent = pwErr; return; }
+        }
+
+        const userData = JSON.parse(localStorage.getItem('user') || '{}');
+        userData.fullName = newName;
+        userData.mobile   = newMobile;
+        if (newPw) userData.password = newPw;
+
+        const resumeFile = document.getElementById('edit-resume').files[0];
+        const ms10File   = document.getElementById('edit-ms10').files[0];
+        const ms12File   = document.getElementById('edit-ms12').files[0];
+        if (resumeFile) userData.resumeName = resumeFile.name;
+        if (ms10File)   userData.marksheet10Name = ms10File.name;
+        if (ms12File)   userData.marksheet12Name = ms12File.name;
+
+        localStorage.setItem('user', JSON.stringify(userData));
+
+        // Update scoped user key — only touches current user's own data
+        const scopedKey = 'userData_' + (userData.identifier || '').toLowerCase();
+        const scoped = JSON.parse(localStorage.getItem(scopedKey) || '{}');
+        scoped.fullName = newName; scoped.mobile = newMobile;
+        if (newPw) scoped.password = newPw;
+        if (resumeFile) scoped.resumeName = resumeFile.name;
+        if (ms10File)   scoped.marksheet10Name = ms10File.name;
+        if (ms12File)   scoped.marksheet12Name = ms12File.name;
+        localStorage.setItem(scopedKey, JSON.stringify(scoped));
+
+        // Update nav button name
+        const navBtn = document.querySelector('#profileNavBtn span:last-child');
+        if (navBtn) navBtn.textContent = newName;
+
+        renderProfileView();
+    }
+
+    function handleAvatarChange(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            userData.avatar = e.target.result;
+            localStorage.setItem('user', JSON.stringify(userData));
+
+            // Update panel avatar
+            document.getElementById('prof-avatar-img').src = e.target.result;
+            document.getElementById('prof-avatar-img').style.display = 'block';
+            document.getElementById('prof-avatar-icon').style.display = 'none';
+
+            // Update nav avatar
+            const navAvatar = document.getElementById('navAvatar');
+            const navIcon   = document.getElementById('navAvatarIcon');
+            if (navAvatar) { navAvatar.src = e.target.result; navAvatar.style.display = 'block'; }
+            if (navIcon)   navIcon.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function validatePassword(pw) {
+        if (pw.length < 8)              return 'Password must be at least 8 characters.';
+        if (!/[A-Z]/.test(pw))          return 'Must contain at least one uppercase letter.';
+        if (!/[a-z]/.test(pw))          return 'Must contain at least one lowercase letter.';
+        if (!/[0-9]/.test(pw))          return 'Must contain at least one digit.';
+        if (!/[^A-Za-z0-9]/.test(pw))   return 'Must contain at least one special character.';
+        return null;
+    }
+
+    function openResultPanel() {
+        var userData = JSON.parse(localStorage.getItem('user') || '{}');
+        var historyKey = userData.identifier ? 'assessmentHistory_' + userData.identifier : 'assessmentHistory_guest';
+        var history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+        var body = document.getElementById('resultPanelBody');
+        if (history.length === 0) {
+            body.innerHTML = '<p style="color:#9ca3af;font-size:14px;text-align:center;padding:20px 0;">No assessment taken yet.</p>';
+        } else {
+            var r = history[0];
+            var isAuto = r.autoSubmitted;
+            var pass = r.pct >= 50 && !isAuto;
+            var color = isAuto ? '#d97706' : (pass ? '#16a34a' : '#dc2626');
+            var verdictBg   = isAuto ? '#fef3c7' : (pass ? '#dcfce7' : '#fee2e2');
+            var verdictClr  = isAuto ? '#92400e' : (pass ? '#166534' : '#991b1b');
+            var verdictText = isAuto ? '&#x26A0; Auto-Submitted &middot; Disqualified' : (pass ? '&#x2705; Qualified' : '&#x274C; Not Qualified');
+            body.innerHTML =
+                '<div style="text-align:center;margin-bottom:20px;">' +
+                    '<p style="font-size:13px;color:#6b7280;margin:0 0 12px;">' + (r.jobTitle||'General') + ' at ' + (r.company||'Hexinone') + '</p>' +
+                    '<div style="width:100px;height:100px;border-radius:50%;border:6px solid '+color+';display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px;">' +
+                        '<span style="font-size:26px;font-weight:700;color:'+color+'">'+r.pct+'%</span>' +
+                        '<span style="font-size:11px;color:#6b7280;">Score</span>' +
+                    '</div>' +
+                    '<div style="display:inline-block;padding:8px 20px;border-radius:20px;background:'+verdictBg+';color:'+verdictClr+';font-weight:700;font-size:14px;">' +
+                        verdictText +
+                    '</div>' +
+                    (isAuto ? '<p style="font-size:12px;color:#92400e;margin:10px 0 0;background:#fef3c7;border-radius:8px;padding:8px 12px;"><i class="fas fa-ban" style="margin-right:4px;"></i>Tab switch detected — assessment auto-submitted</p>' : '') +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">' +
+                    '<div style="background:#f0fdf4;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:20px;font-weight:700;color:#16a34a;margin:0 0 4px;">'+(r.correct||0)+'</p><p style="font-size:12px;color:#6b7280;margin:0;">Correct</p></div>' +
+                    '<div style="background:#fef2f2;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:20px;font-weight:700;color:#dc2626;margin:0 0 4px;">'+(r.wrong||0)+'</p><p style="font-size:12px;color:#6b7280;margin:0;">Wrong</p></div>' +
+                    '<div style="background:#fefce8;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:20px;font-weight:700;color:#ca8a04;margin:0 0 4px;">'+(r.skipped||0)+'</p><p style="font-size:12px;color:#6b7280;margin:0;">Skipped</p></div>' +
+                '</div>' +
+                '<p style="font-size:12px;color:#9ca3af;text-align:center;margin:0 0 16px;"><i class="fas fa-calendar-alt"></i> '+new Date(r.date).toLocaleString()+'</p>' +
+                '<a href="results.html" style="display:block;text-align:center;font-size:13px;color:var(--primary-blue);font-weight:600;">View all results &#x2192;</a>';
+        }
+        document.getElementById('resultPanel').style.transform = 'translateX(0)';
+        document.getElementById('resultOverlay').style.display = 'block';
+    }
+    function closeResultPanel() {
+        document.getElementById('resultPanel').style.transform = 'translateX(100%)';
+        document.getElementById('resultOverlay').style.display = 'none';
+    }
+
+    function toggleChatbot(e) {
+        if (e) e.stopPropagation();
+        var p = document.getElementById('chatbotPopup');
+        p.style.display = p.style.display === 'block' ? 'none' : 'block';
+    }
+    document.addEventListener('click', function(e) {
+        var p = document.getElementById('chatbotPopup');
+        var icon = document.querySelector('.chatbot-icon');
+        if (p && p.style.display === 'block' && icon && !p.contains(e.target) && !icon.contains(e.target)) {
+            p.style.display = 'none';
+        }
+    });
+</script>
+
+<!-- Job Detail Side Panel -->
+<div id="jobDetailOverlay" onclick="closeJobDetail()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:998;"></div>
+<div id="jobDetailPanel" style="position:fixed;top:0;right:0;width:380px;max-width:100%;height:100%;background:#fff;z-index:1001;box-shadow:-4px 0 24px rgba(0,0,0,0.15);transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;">
+    <div style="background:var(--primary-blue);padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+        <span style="font-size:15px;font-weight:700;"><i class="fas fa-briefcase"></i> Job Details</span>
+        <button onclick="closeJobDetail()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+    </div>
+    <div id="jobDetailBody" style="flex:1;overflow-y:auto;padding:20px;"></div>
+</div>
+
+<!-- Result Side Panel -->
+<div id="resultOverlay" onclick="closeResultPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:998;"></div>
+<div id="resultPanel" style="position:fixed;top:0;right:0;width:340px;height:100%;background:#fff;z-index:1000;box-shadow:-4px 0 24px rgba(0,0,0,0.15);transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;">
+    <div style="background:var(--primary-blue);padding:20px;color:#fff;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:15px;font-weight:700;"><i class="fas fa-chart-bar"></i> Assessment Result</span>
+        <button onclick="closeResultPanel()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+    </div>
+    <div id="resultPanelBody" style="flex:1;overflow-y:auto;padding:20px;"></div>
+</div>
+
+<!-- Profile Side Panel -->
+<div id="profileOverlay" onclick="closeProfile()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:997;"></div>
+<div id="profilePanel" style="position:fixed;top:0;right:0;width:340px;height:100%;background:#fff;z-index:999;box-shadow:-4px 0 24px rgba(0,0,0,0.15);transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;">
+    <div style="background:var(--primary-blue);padding:20px 20px 24px;color:#fff;position:relative;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:15px;font-weight:700;"><i class="fas fa-user-circle"></i> My Profile</span>
+            <button onclick="closeProfile()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+        </div>
+        <div style="position:relative;width:72px;margin-bottom:12px;">
+            <div style="width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,255,255,0.5);overflow:hidden;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;">
+                <img id="prof-avatar-img" src="" style="width:100%;height:100%;object-fit:cover;display:none;">
+                <span id="prof-avatar-icon" style="font-size:30px;display:flex;"><i class="fas fa-user"></i></span>
+            </div>
+            <label for="avatarUpload" style="position:absolute;bottom:0;right:-4px;width:24px;height:24px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.2);">
+                <i class="fas fa-camera" style="font-size:11px;color:var(--primary-blue);"></i>
+            </label>
+            <input type="file" id="avatarUpload" accept="image/*" style="display:none;" onchange="handleAvatarChange(this)">
+        </div>
+        <p id="prof-name"  style="margin:0;font-size:17px;font-weight:700;"></p>
+        <p id="prof-email" style="margin:3px 0 0;font-size:12px;opacity:0.8;"></p>
+    </div>
+    <div id="prof-body" style="flex:1;overflow-y:auto;padding:16px;"></div>
+</div>
+
+<script src="mobile-view.js"></script>
+</body>
+</html>

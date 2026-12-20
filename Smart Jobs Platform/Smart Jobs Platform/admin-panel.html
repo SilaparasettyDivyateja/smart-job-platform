@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Hexinone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #16a34a;
+            --dark: #14532d;
+            --sidebar-bg: #166534;
+            --sidebar-hover: rgba(255,255,255,0.1);
+            --sidebar-active: rgba(255,255,255,0.18);
+            --light: #dcfce7;
+            --mid: #bbf7d0;
+        }
+        * { box-sizing: border-box; }
+        body { background:#f0fdf4; margin:0; font-family:'Segoe UI',sans-serif; }
+
+        /* ── Topbar ── */
+        .topbar {
+            background: #fff;
+            color:#1f2937; padding:0 28px; height:64px;
+            display:flex; align-items:center; justify-content:space-between;
+            position:sticky; top:0; z-index:100;
+            box-shadow:0 2px 8px rgba(0,0,0,0.08);
+            border-bottom:2px solid #16a34a;
+        }
+        .topbar .logo { display:flex; align-items:center; gap:10px; }
+        .topbar .logo img { height:36px; width:auto; object-fit:contain; }
+        .topbar .logo span { font-size:17px; font-weight:800; letter-spacing:0.3px; }
+        .topbar .logo .sub { font-size:11px; font-weight:500; opacity:0.7; margin-top:1px; }
+        .topbar .admin-info { display:flex; align-items:center; gap:14px; font-size:13px; }
+        .topbar .admin-avatar { width:36px; height:36px; border-radius:50%; background:#f0fdf4; border:2px solid #bbf7d0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#16a34a; }
+        .topbar .admin-info .name { font-weight:700; font-size:14px; color:#1f2937; }
+        .topbar .admin-info .company { color:#6b7280; font-size:11px; }
+        .btn-logout { background:#16a34a; border:none; color:#fff; padding:7px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+        .btn-logout:hover { background:#15803d; }
+
+        /* ── Sidebar + Layout ── */
+        .layout { display:flex; min-height:calc(100vh - 64px); }
+        .sidebar {
+            width:230px; flex-shrink:0;
+            background: #fff;
+            padding:0 0 24px;
+            border-right:1px solid #e5e7eb;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+        }
+        .sidebar .brand-mini {
+            padding:8px 20px 18px;
+            border-bottom:1px solid rgba(255,255,255,0.1);
+            margin-bottom:8px;
+        }
+        .sidebar .brand-mini span { font-size:12px; color:rgba(255,255,255,0.5); font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+        .sidebar .nav-item {
+            display:flex; align-items:center; gap:11px;
+            padding:11px 20px; font-size:13.5px; font-weight:600;
+            color:#4b5563; cursor:pointer;
+            border-left:3px solid transparent;
+            transition:all .18s; margin:1px 0;
+        }
+        .sidebar .nav-item:hover { background:#f0fdf4; color:#16a34a; }
+        .sidebar .nav-item.active { background:#f0fdf4; color:#16a34a; border-left-color:#16a34a; }
+        .sidebar .nav-item i { width:18px; text-align:center; font-size:14px; }
+        .sidebar .section-label {
+            font-size:10px; font-weight:700; color:#9ca3af;
+            text-transform:uppercase; letter-spacing:1px;
+            padding:16px 20px 5px;
+        }
+
+        /* ── Main ── */
+        .main { flex:1; padding:28px; overflow-y:auto; }
+        .page-section { display:none; }
+        .page-section.active { display:block; }
+
+        /* ── Stats row ── */
+        .stats-row { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-bottom:28px; }
+        .stat-card {
+            background:#fff; border-radius:14px; padding:20px;
+            box-shadow:0 2px 10px rgba(20,83,45,0.08);
+            display:flex; align-items:center; gap:14px;
+            border-top:3px solid var(--primary);
+            transition:transform .2s, box-shadow .2s;
+        }
+        .stat-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(20,83,45,0.12); }
+        .stat-icon { width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+        .stat-val { font-size:26px; font-weight:800; color:#14532d; }
+        .stat-lbl { font-size:12px; color:#6b7280; font-weight:500; }
+
+        /* ── Section header ── */
+        .sec-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+        .sec-title { font-size:19px; font-weight:800; color:#14532d; }
+
+        /* ── Buttons ── */
+        .btn-primary { background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; border:none; padding:10px 20px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(22,163,74,0.3); transition:all .2s; width:auto; }
+        .btn-primary:hover { background:linear-gradient(135deg,#15803d,#14532d); box-shadow:0 4px 14px rgba(22,163,74,0.4); }
+        .btn-danger { background:#fee2e2; color:#dc2626; border:1.5px solid #fca5a5; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
+        .btn-edit { background:#f0fdf4; color:#16a34a; border:1.5px solid #bbf7d0; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
+
+        /* ── Table ── */
+        .data-table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(20,83,45,0.08); }
+        .data-table th { background:linear-gradient(135deg,#f0fdf4,#dcfce7); padding:13px 16px; text-align:left; font-size:11.5px; font-weight:700; color:#166534; text-transform:uppercase; letter-spacing:.6px; border-bottom:2px solid #bbf7d0; }
+        .data-table td { padding:13px 16px; font-size:13px; color:#374151; border-bottom:1px solid #f0fdf4; vertical-align:middle; }
+        .data-table tr:last-child td { border-bottom:none; }
+        .data-table tr:hover td { background:#f0fdf4; }
+
+        /* ── Cards / Panels ── */
+        .panel { background:#fff; border-radius:14px; padding:22px; box-shadow:0 2px 10px rgba(20,83,45,0.08); }
+
+        /* ── Modal ── */
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(20,83,45,0.45); z-index:1000; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(3px); }
+        .modal-overlay.open { display:flex; }
+        .modal { background:#fff; border-radius:18px; padding:32px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(20,83,45,0.25); border-top:4px solid var(--primary); }
+        .modal h3 { font-size:17px; font-weight:800; color:#14532d; margin:0 0 20px; }
+        .form-group { margin-bottom:14px; }
+        .form-group label { display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:5px; }
+        .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 13px; border:1.5px solid #d1d5db; border-radius:9px; font-size:14px; outline:none; font-family:inherit; transition:border-color .2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,0.1); }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+        .btn-cancel { background:#f3f4f6; color:#374151; border:none; padding:10px 20px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+
+        /* ── Badge ── */
+        .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+        .badge.green  { background:#dcfce7; color:#166534; }
+        .badge.yellow { background:#fef9c3; color:#854d0e; }
+        .badge.red    { background:#fee2e2; color:#dc2626; }
+        .badge.blue   { background:#eff6ff; color:#1d4ed8; }
+
+        /* ── Empty ── */
+        .empty { text-align:center; padding:52px 20px; color:#9ca3af; font-size:14px; }
+        .empty i { font-size:42px; margin-bottom:14px; display:block; color:#bbf7d0; }
+
+        /* ── Toast ── */
+        .toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#166534,#14532d); color:#fff; padding:13px 26px; border-radius:12px; font-size:14px; font-weight:600; z-index:2000; display:none; align-items:center; gap:10px; box-shadow:0 6px 24px rgba(20,83,45,0.35); }
+        .toast.show { display:flex; }
+
+        /* ── Recent activity ── */
+        .activity-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid #f0fdf4; }
+        .activity-item:last-child { border-bottom:none; }
+        .activity-dot { width:36px; height:36px; border-radius:50%; background:#f0fdf4; border:2px solid #bbf7d0; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+        @media(max-width:768px) { .sidebar { display:none; } .stats-row { grid-template-columns:1fr 1fr; } }    </style>
+</head>
+<body>
+<!-- Topbar -->
+<div class="topbar">
+    <div class="logo">
+        <img src="Hexinonee1_logo.jpeg" alt="Hexinone">
+        <span style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#16a34a;">Admin</span>
+    </div>
+    <div class="admin-info">
+        <div class="admin-avatar"><i class="fas fa-user-shield"></i></div>
+        <div>
+            <div class="name" id="topName">Admin</div>
+            <div class="company" id="topCompany">Company</div>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        <button id="syncBtn" onclick="forceSyncAll()" style="background:#f0fdf4;color:#16a34a;border:1.5px solid #bbf7d0;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="fas fa-cloud-upload-alt"></i> Sync to DB</button>
+    </div>
+</div>
+
+<div class="layout">
+<!-- Sidebar -->
+<div class="sidebar">
+    <div style="height:8px;"></div>
+    <div class="section-label">Overview</div>
+    <div class="nav-item active" onclick="showSection('dashboard', this)"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+    <div class="section-label">Recruitment</div>
+    <div class="nav-item" onclick="showSection('jobs', this)"><i class="fas fa-briefcase"></i> Job Postings</div>
+    <div class="nav-item" onclick="showSection('applicants', this)"><i class="fas fa-users"></i> Applicants</div>
+    <div class="section-label">Interviews</div>
+    <div class="nav-item" onclick="showSection('tracker', this)"><i class="fas fa-route"></i> Selection Tracker</div>
+    <div class="section-label">Account</div>
+    <div class="nav-item" onclick="showSection('profile', this)"><i class="fas fa-user-shield"></i> My Profile</div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page-section active" id="sec-dashboard">
+        <div class="sec-header"><span class="sec-title">Dashboard Overview</span></div>
+        <div class="stats-row" id="statsRow">
+            <div class="stat-card"><div class="stat-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-briefcase"></i></div><div><div class="stat-val" id="statJobs">0</div><div class="stat-lbl">Active Jobs</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-hand-pointer"></i></div><div><div class="stat-val" id="statInterested">0</div><div class="stat-lbl">Total Interested</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:#fef9c3;color:#d97706;"><i class="fas fa-users"></i></div><div><div class="stat-val" id="statApplicants">0</div><div class="stat-lbl">Qualified Candidates</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:#bbf7d0;color:#166534;"><i class="fas fa-calendar-check"></i></div><div><div class="stat-val" id="statInterviews">0</div><div class="stat-lbl">Interviews</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:#f0fdf4;color:#15803d;"><i class="fas fa-chart-line"></i></div><div><div class="stat-val" id="statQualified">0</div><div class="stat-lbl">Confirmed Interviews</div></div></div>
+        </div>
+        <div class="panel">
+            <p style="font-size:14px;font-weight:700;color:#14532d;margin:0 0 14px;"><i class="fas fa-clock" style="color:#16a34a;margin-right:8px;"></i>Recent Activity</p>
+            <div id="recentActivity"><div class="empty"><i class="fas fa-inbox"></i>No activity yet. Start by posting a job.</div></div>
+        </div>
+    </div>
+
+    <!-- ── JOB POSTINGS ── -->
+    <div class="page-section" id="sec-jobs">
+        <div class="sec-header">
+            <span class="sec-title">Job Postings</span>
+            <button class="btn-primary" onclick="openJobModal()"><i class="fas fa-plus"></i> Post New Job</button>
+        </div>
+        <div id="jobsTableWrap"><div class="empty"><i class="fas fa-briefcase"></i>No jobs posted yet.</div></div>
+    </div>
+
+    <!-- ── APPLICANTS ── -->
+    <div class="page-section" id="sec-applicants">
+        <div class="sec-header"><span class="sec-title">Applicants</span></div>
+        <div id="applicantsTableWrap"><div class="empty"><i class="fas fa-users"></i>No applicants yet.</div></div>
+    </div>
+
+    <!-- ── SELECTION TRACKER ── -->
+    <div class="page-section" id="sec-tracker">
+        <div class="sec-header">
+            <span class="sec-title">Selection Tracker</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn-primary" onclick="renderTracker()" style="background:#f0fdf4;color:#16a34a;border:1.5px solid #bbf7d0;box-shadow:none;"><i class="fas fa-sync-alt"></i> Refresh</button>
+                <button class="btn-primary" onclick="openInterviewModal()"><i class="fas fa-plus"></i> Schedule Interview</button>
+                <button id="trackerUpdatePanelBtn" onclick="updateUserPanel()" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(37,99,235,0.3);transition:all .2s;">
+                    <i class="fas fa-paper-plane"></i> Update User Panel
+                </button>
+            </div>
+        </div>
+        <!-- Summary Cards -->
+        <div id="trackerSummary" style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;"></div>
+        <!-- Filters -->
+        <div style="background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;box-shadow:0 1px 6px rgba(0,0,0,0.05);">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:160px;">
+                <label style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;">Job Role</label>
+                <select id="tfRole" onchange="renderTracker()" style="padding:8px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;outline:none;">
+                    <option value="">All Roles</option>
+                </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:140px;">
+                <label style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;">Final Status</label>
+                <select id="tfStatus" onchange="renderTracker()" style="padding:8px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;outline:none;">
+                    <option value="">All</option>
+                    <option value="selected">Selected</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="interviewed">Interviewed</option>
+                    <option value="qualified">Qualified</option>
+                </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:120px;">
+                <label style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;">Min Score</label>
+                <select id="tfScore" onchange="renderTracker()" style="padding:8px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;outline:none;">
+                    <option value="">Any</option>
+                    <option value="50">50%+</option>
+                    <option value="70">70%+</option>
+                    <option value="90">90%+</option>
+                </select>
+            </div>
+            <button onclick="clearTrackerFilters()" style="padding:8px 16px;background:#f3f4f6;color:#6b7280;border:1.5px solid #e5e7eb;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;align-self:flex-end;">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+        <!-- Unified Table -->
+        <div id="trackerTableWrap"><div class="empty"><i class="fas fa-route"></i>Loading tracker...</div></div>
+        <!-- Timeline Modal -->
+        <div id="timelineModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+            <div style="background:#fff;border-radius:16px;padding:28px;max-width:520px;width:90%;max-height:80vh;overflow-y:auto;position:relative;">
+                <button onclick="document.getElementById('timelineModal').style.display='none'" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;">&times;</button>
+                <h3 style="font-size:16px;font-weight:800;color:#1f2937;margin:0 0 20px;"><i class="fas fa-route" style="color:#16a34a;margin-right:8px;"></i>Candidate Journey</h3>
+                <div id="timelineContent"></div>
+            </div>
+        </div>
+
+        <!-- Quick Schedule Modal -->
+        <div id="quickScheduleModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+            <div style="background:#fff;border-radius:16px;padding:28px;max-width:520px;width:92%;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+                <button onclick="closeQuickSchedule()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;">&times;</button>
+                <h3 style="font-size:17px;font-weight:800;color:#1f2937;margin:0 0 20px;display:flex;align-items:center;gap:8px;"><i class="fas fa-calendar-check" style="color:#16a34a;"></i> Interview Schedule</h3>
+
+                <!-- Candidate Details Card -->
+                <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px 18px;margin-bottom:20px;">
+                    <p style="font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.6px;margin:0 0 14px;">Candidate Details</p>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;gap:8px;align-items:baseline;">
+                            <span style="font-size:12px;color:#9ca3af;min-width:48px;">Name</span>
+                            <span id="qs_name" style="font-size:14px;font-weight:700;color:#1f2937;"></span>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:baseline;">
+                            <span style="font-size:12px;color:#9ca3af;min-width:48px;">Email</span>
+                            <span id="qs_email" style="font-size:13px;font-weight:600;color:#374151;word-break:break-all;"></span>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:baseline;">
+                            <span style="font-size:12px;color:#9ca3af;min-width:48px;">Role</span>
+                            <span id="qs_role" style="font-size:14px;font-weight:700;color:#1f2937;"></span>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <span style="font-size:12px;color:#9ca3af;min-width:48px;">Date</span>
+                            <input type="date" id="qs_date" style="padding:7px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;outline:none;flex:1;min-width:130px;">
+                            <select id="qs_time" style="padding:7px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:13px;outline:none;min-width:110px;">
+                                <option>09:00 AM</option><option>09:30 AM</option><option>10:00 AM</option>
+                                <option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option>
+                                <option>02:00 PM</option><option>02:30 PM</option><option>03:00 PM</option>
+                                <option>03:30 PM</option><option>04:00 PM</option><option>04:30 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Google Meet Link -->
+                <div style="margin-bottom:20px;">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#374151;margin-bottom:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22 7.5L17 12l5 4.5V7.5z" fill="#00832d"/><path d="M2 8.5C2 7.4 2.9 6.5 4 6.5h9.5v11H4c-1.1 0-2-.9-2-2v-7z" fill="#0066da"/><path d="M13.5 6.5L17 9.5V14.5L13.5 17.5V6.5z" fill="#e94235"/><path d="M2 12.5h11.5v5H4c-1.1 0-2-.9-2-2v-3z" fill="#2684fc"/><path d="M2 8.5C2 7.4 2.9 6.5 4 6.5h9.5v6H2V8.5z" fill="#00ac47"/></svg>
+                        Google Meet Link
+                    </label>
+                    <input type="url" id="qs_meetlink" placeholder="https://meet.google.com/xxx-xxxx-xxx" style="width:100%;padding:10px 14px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;box-sizing:border-box;">
+                    <p style="font-size:11px;color:#9ca3af;margin:6px 0 0;"><i class="fas fa-info-circle" style="margin-right:3px;"></i>This link will be sent to the candidate and shown on their My Interviews page.</p>
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                    <button onclick="closeQuickSchedule()" style="padding:10px 22px;background:#f3f4f6;color:#374151;border:1.5px solid #e5e7eb;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;">Cancel</button>
+                    <button onclick="saveQuickSchedule()" style="padding:10px 24px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;"><i class="fas fa-paper-plane"></i> Schedule &amp; Notify</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── INTERVIEWS ── -->
+    <div class="page-section" id="sec-interviews">
+        <div class="sec-header">
+            <span class="sec-title">Interview Management</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn-primary" onclick="renderInterviews()" style="background:#f0fdf4;color:#16a34a;border:1.5px solid #bbf7d0;box-shadow:none;"><i class="fas fa-sync-alt"></i> Refresh</button>
+                <button class="btn-primary" onclick="openInterviewModal()"><i class="fas fa-plus"></i> Schedule Interview</button>
+                <button id="updateUserPanelBtn" onclick="updateUserPanel()" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(37,99,235,0.3);transition:all .2s;">
+                    <i class="fas fa-paper-plane"></i> Update User Panel
+                </button>
+            </div>
+        </div>
+        <div id="syncStatusBanner" style="display:none;"></div>
+        <div id="interviewsTableWrap"><div class="empty"><i class="fas fa-calendar-check"></i>No interviews scheduled yet.</div></div>
+    </div>
+
+    <!-- ── ASSESSMENT RESULTS ── -->
+    <div class="page-section" id="sec-results">
+        <div class="sec-header"><span class="sec-title">Assessment Results</span></div>
+        <div id="resultsTableWrap"><div class="empty"><i class="fas fa-chart-bar"></i>No assessment results found.</div></div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="page-section" id="sec-profile">
+        <div class="sec-header"><span class="sec-title">My Admin Profile</span></div>
+        <div id="profileCard" class="panel" style="max-width:600px;"></div>
+    </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ── Job Modal ── -->
+<div class="modal-overlay" id="jobModal">
+<div class="modal">
+    <h3 id="jobModalTitle"><i class="fas fa-briefcase" style="color:#16a34a;margin-right:8px;"></i>Post New Job</h3>
+    <input type="hidden" id="editJobId">
+    <div class="form-row">
+        <div class="form-group"><label>Job Title *</label><input type="text" id="jTitle" placeholder="e.g. Software Developer"></div>
+        <div class="form-group"><label>Location *</label><input type="text" id="jLocation" placeholder="e.g. Bangalore"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Experience Required *</label><input type="text" id="jExperience" placeholder="e.g. 2-5 years"></div>
+        <div class="form-group"><label>Salary Range *</label><input type="text" id="jSalary" placeholder="e.g. 6-10 LPA"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Job Type *</label>
+            <select id="jType"><option value="IT">IT</option><option value="Non-IT">Non-IT</option></select>
+        </div>
+        <div class="form-group"><label>Employment Type</label>
+            <select id="jEmpType"><option>Full-Time</option><option>Part-Time</option><option>Contract</option><option>Internship</option></select>
+        </div>
+    </div>
+    <div class="form-group"><label>Required Skills (comma separated)</label><input type="text" id="jSkills" placeholder="e.g. JavaScript, React, Node.js"></div>
+    <div class="form-group"><label>Job Description *</label><textarea id="jDesc" rows="3" placeholder="Describe the role and responsibilities..."></textarea></div>
+    <div class="form-group"><label>Application Deadline</label><input type="date" id="jDeadline"></div>
+    <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeJobModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveJob()"><i class="fas fa-save"></i> Save Job</button>
+    </div>
+</div>
+</div>
+
+<!-- ── Interview Modal ── -->
+<div class="modal-overlay" id="interviewModal">
+<div class="modal">
+    <h3><i class="fas fa-calendar-check" style="color:#16a34a;margin-right:8px;"></i>Schedule Interview</h3>
+    <input type="hidden" id="editInterviewId">
+    <!-- Candidate selector — auto-fills details -->
+    <div class="form-group" id="candidateSelectorGroup">
+        <label>Select Qualified Candidate *</label>
+        <select id="candidateSelector" onchange="autoFillCandidate()" style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+            <option value="">-- Select a candidate --</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Candidate Name *</label><input type="text" id="iCandidate" placeholder="Full name"></div>
+        <div class="form-group"><label>Candidate Email *</label><input type="email" id="iEmail" placeholder="candidate@email.com"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Job Role *</label><input type="text" id="iRole" placeholder="e.g. Software Developer"></div>
+        <div class="form-group"><label>Interview Date *</label><input type="date" id="iDate"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Time Slot *</label>
+            <select id="iTime">
+                <option>09:00 AM</option><option>09:30 AM</option><option>10:00 AM</option>
+                <option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option>
+                <option>02:00 PM</option><option>02:30 PM</option><option>03:00 PM</option>
+                <option>03:30 PM</option><option>04:00 PM</option><option>04:30 PM</option>
+            </select>
+        </div>
+        <div class="form-group"><label>Mode *</label>
+            <select id="iMode" onchange="toggleMeetLinkField()"><option>Video Call</option><option>In-Person</option></select>
+        </div>
+    </div>
+    <div class="form-group"><label>Interview Round</label>
+        <select id="iRound"><option>HR Round</option><option>Technical Round 1</option><option>Technical Round 2</option><option>Managerial Round</option><option>Final Round</option></select>
+    </div>
+    <div class="form-group" id="meetLinkGroup">
+        <label><i class="fas fa-video" style="color:#16a34a;margin-right:5px;"></i>Meeting Details <span style="font-size:11px;color:#9ca3af;font-weight:400;">(Video Call only — optional)</span></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+            <div>
+                <label style="font-size:12px;color:#6b7280;margin-bottom:4px;display:block;">Platform</label>
+                <select id="iMeetPlatform" onchange="toggleMeetPlatform()" style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+                    <option value="">— Select —</option>
+                    <option value="google">Google Meet</option>
+                    <option value="zoom">Zoom</option>
+                </select>
+            </div>
+            <div id="meetIdField" style="display:none;">
+                <label style="font-size:12px;color:#6b7280;margin-bottom:4px;display:block;" id="meetIdLabel">Meeting ID</label>
+                <input type="text" id="iMeetId" placeholder="e.g. 123 456 7890" style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+            </div>
+        </div>
+        <div id="googleMeetField" style="display:none;">
+            <label style="font-size:12px;color:#6b7280;margin-bottom:4px;display:block;"><i class="fab fa-google" style="color:#1a73e8;margin-right:4px;"></i>Google Meet Link</label>
+            <input type="url" id="iMeetLink" placeholder="https://meet.google.com/xxx-xxxx-xxx" style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+        </div>
+        <div id="zoomMeetField" style="display:none;">
+            <label style="font-size:12px;color:#6b7280;margin-bottom:4px;display:block;"><i class="fas fa-video" style="color:#2D8CFF;margin-right:4px;"></i>Zoom Meeting Link</label>
+            <input type="url" id="iZoomLink" placeholder="https://zoom.us/j/xxxxxxxxxx" style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+            <label style="font-size:12px;color:#6b7280;margin:6px 0 4px;display:block;">Zoom Passcode <span style="font-weight:400;color:#9ca3af;">(optional)</span></label>
+            <input type="text" id="iZoomPasscode" placeholder="e.g. abc123" style="width:100%;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+        </div>
+        <p style="font-size:11px;color:#6b7280;margin:8px 0 0;"><i class="fas fa-info-circle" style="margin-right:3px;"></i>This link will appear on the candidate's My Interviews page once they confirm attendance.</p>
+    </div>
+    <div class="form-group"><label>Notes / Instructions</label><textarea id="iNotes" rows="2" placeholder="Any special instructions for the candidate..."></textarea></div>
+    <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeInterviewModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveInterview()"><i class="fas fa-save"></i> Schedule</button>
+    </div>
+</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<!-- ── Interview Result Modal ── -->
+<div class="modal-overlay" id="resultModal">
+<div class="modal" style="max-width:480px;">
+    <h3><i class="fas fa-clipboard-check" style="color:#16a34a;margin-right:8px;"></i>Record Interview Result</h3>
+    <input type="hidden" id="resultInterviewId">
+    <div id="resultCandidateInfo" style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#166534;"></div>
+    <div class="form-group">
+        <label>Verdict *</label>
+        <select id="rVerdict" style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;">
+            <option value="">— Select Outcome —</option>
+            <option value="selected">✅ Selected</option>
+            <option value="rejected">❌ Rejected</option>
+            <option value="on-hold">⏸ On Hold</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Feedback / Notes <span style="font-size:11px;color:#9ca3af;font-weight:400;">(optional)</span></label>
+        <textarea id="rFeedback" rows="3" placeholder="e.g. Strong technical skills, good communication..." style="width:100%;padding:10px 12px;border:1.5px solid #d1d5db;border-radius:9px;font-size:13px;outline:none;resize:vertical;"></textarea>
+    </div>
+    <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeResultModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveInterviewResult()"><i class="fas fa-save"></i> Save Result</button>
+    </div>
+</div>
+</div>
+
+<script>
+var admin = JSON.parse(localStorage.getItem('adminUser') || '{}');
+if (!admin.loggedIn) { window.location.href = 'admin-login.html'; }
+
+// Auto-fix companyName from identifier if it's generic/missing
+(function() {
+    var emailToCompany = {
+        'admin@infosys.com':'Infosys','admin@wipro.com':'Wipro','admin@tcs.com':'TCS',
+        'admin@cognizant.com':'Cognizant','admin@accenture.com':'Accenture','admin@capgemini.com':'Capgemini',
+        'admin@ibm.com':'IBM','admin@oracle.com':'Oracle','admin@google.com':'Google',
+        'admin@microsoft.com':'Microsoft','admin@amazon.com':'Amazon','admin@deloitte.com':'Deloitte',
+        'admin@qualcomm.com':'Qualcomm','admin@intel.com':'Intel','admin@samsung.com':'Samsung',
+        'admin@bosch.com':'Bosch','admin@siemens.com':'Siemens','admin@ericsson.com':'Ericsson',
+        'admin@hcltech.com':'HCL Tech','admin@abb.com':'ABB','admin@tatamotors.com':'TATA Motors',
+        'admin@mahindra.com':'Mahindra','admin@lnttech.com':'L&T','admin@isro.gov.in':'ISRO'
+    };
+    var id = (admin.identifier || admin.email || '').toLowerCase();
+    var mapped = emailToCompany[id];
+    if (mapped && (!admin.companyName || admin.companyName === 'Company' || admin.companyName === '')) {
+        admin.companyName = mapped;
+        admin.fullName = admin.fullName && admin.fullName !== 'Admin' ? admin.fullName : mapped + ' Admin';
+        localStorage.setItem('adminUser', JSON.stringify(admin));
+    }
+    // Also ensure identifier is set
+    if (!admin.identifier && admin.email) admin.identifier = admin.email;
+})();
+
+// ── Verify admin is a built-in account (no unauthorized access) ───────────────
+var VALID_ADMIN_EMAILS = [
+    'admin@infosys.com','admin@wipro.com','admin@tcs.com','admin@cognizant.com',
+    'admin@accenture.com','admin@capgemini.com','admin@ibm.com','admin@oracle.com',
+    'admin@google.com','admin@microsoft.com','admin@amazon.com','admin@deloitte.com',
+    'admin@qualcomm.com','admin@intel.com','admin@samsung.com','admin@bosch.com',
+    'admin@siemens.com','admin@ericsson.com','admin@hcltech.com','admin@abb.com',
+    'admin@tatamotors.com','admin@mahindra.com','admin@lnttech.com','admin@isro.gov.in'
+];
+if (!VALID_ADMIN_EMAILS.includes(admin.identifier)) {
+    localStorage.removeItem('adminUser');
+    window.location.href = 'admin-login.html';
+}
+
+// Keys scoped to this admin
+var JOBS_KEY        = 'adminJobs_' + admin.identifier;
+var INTERVIEWS_KEY  = 'adminInterviews_' + admin.identifier;
+
+document.getElementById('topName').textContent    = admin.fullName || 'Admin';
+document.getElementById('topCompany').textContent = admin.companyName || '';
+
+function logout() {
+    localStorage.removeItem('adminUser');
+    window.location.href = 'admin-login.html';
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showSection(id, el) {
+    document.querySelectorAll('.page-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+    document.getElementById('sec-' + id).classList.add('active');
+    if (el) el.classList.add('active');
+    if (id === 'dashboard')  renderDashboard();
+    if (id === 'jobs')       renderJobs();
+    if (id === 'applicants') renderApplicants();
+    if (id === 'interviews') renderInterviews();
+    if (id === 'results')    renderResults();
+    if (id === 'tracker')    renderTracker();
+    if (id === 'profile')    renderProfile();
+}
+
+// ── Data helpers ──────────────────────────────────────────────────────────────
+function getJobs()       { return JSON.parse(localStorage.getItem(JOBS_KEY) || '[]'); }
+function saveJobs(d)     { localStorage.setItem(JOBS_KEY, JSON.stringify(d)); syncJobsToDB(d); }
+function getInterviews() { return JSON.parse(localStorage.getItem(INTERVIEWS_KEY) || '[]'); }
+function saveInterviews(d) { localStorage.setItem(INTERVIEWS_KEY, JSON.stringify(d)); syncInterviewsToDB(d); }
+
+// ── Load from DB on startup ───────────────────────────────────────────────────
+function loadFromDB() {
+    // Always load from MongoDB as primary source
+    fetch('/api/admin/interviews/load?adminEmail=' + encodeURIComponent(admin.identifier))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.interviews) {
+                localStorage.setItem(INTERVIEWS_KEY, JSON.stringify(data.interviews));
+            }
+            renderDashboard();
+            renderInterviews();
+        })
+        .catch(function() {
+            renderDashboard();
+            renderInterviews();
+        });
+    fetch('/api/admin/jobs/load?adminEmail=' + encodeURIComponent(admin.identifier))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.jobs) {
+                localStorage.setItem(JOBS_KEY, JSON.stringify(data.jobs));
+            }
+            renderJobs();
+        })
+        .catch(function() { renderJobs(); });
+}
+
+// ── Sync to DB ────────────────────────────────────────────────────────────────
+function syncJobsToDB(jobs, cb) {
+    fetch('/api/admin/jobs/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminEmail: admin.identifier, companyName: admin.companyName, jobs: jobs })
+    }).then(function(r) { return r.json(); }).then(function(d) { if (cb) cb(true, d); }).catch(function() { if (cb) cb(false); });
+}
+function syncInterviewsToDB(interviews, cb) {
+    fetch('/api/admin/interviews/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminEmail: admin.identifier, companyName: admin.companyName, interviews: interviews })
+    }).then(function(r) { return r.json(); }).then(function(d) { if (cb) cb(true, d); }).catch(function() { if (cb) cb(false); });
+}
+function forceSyncAll() {
+    var btn = document.getElementById('syncBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...'; }
+    var jobs = getJobs(), interviews = getInterviews();
+    var done = 0;
+    function finish(ok) {
+        done++;
+        if (done === 2) {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sync to DB'; }
+            showToast(ok ? '✅ Data synced to DB successfully.' : '⚠️ Sync completed with errors.');
+        }
+    }
+    syncJobsToDB(jobs, finish);
+    syncInterviewsToDB(interviews, finish);
+}
+
+function updateUserPanel() {
+    var btn = document.getElementById('updateUserPanelBtn');
+    var btn2 = document.getElementById('trackerUpdatePanelBtn');
+    var banner = document.getElementById('syncStatusBanner');
+    [btn, btn2].forEach(function(b) { if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...'; } });
+    if (banner) banner.style.display = 'none';
+
+    var interviews = getInterviews();
+
+    // Push result notifications for any interview with selected/rejected result
+    var resultInterviews = interviews.filter(function(iv) {
+        return (iv.result === 'selected' || iv.result === 'rejected') && iv.email;
+    });
+    resultInterviews.forEach(function(iv) {
+        var message = iv.result === 'selected'
+            ? 'Congratulations! You have been selected for the ' + (iv.role||'role') + ' position at ' + (admin.companyName||'our company') + '. We will contact you shortly with further details.'
+            : 'Thank you for interviewing for the ' + (iv.role||'role') + ' position at ' + (admin.companyName||'our company') + '. Unfortunately, we will not be moving forward at this time. Better luck next time!';
+        fetch('/api/interview/result-notify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                candidateEmail: iv.email,
+                role:           iv.role,
+                company:        admin.companyName,
+                decision:       iv.result,
+                message:        message,
+                adminEmail:     admin.identifier
+            })
+        }).catch(function() {});
+    });
+
+    syncInterviewsToDB(interviews, function(ok) {
+        [btn, btn2].forEach(function(b) { if (b) { b.disabled = false; b.innerHTML = '<i class="fas fa-paper-plane"></i> Update User Panel'; } });
+        if (banner) {
+            banner.style.display = 'block';
+            if (ok) {
+                banner.innerHTML = '<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px 18px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px;color:#166534;">' +
+                    '<i class="fas fa-check-circle" style="font-size:18px;color:#16a34a;flex-shrink:0;"></i>' +
+                    '<div><strong>User panel updated successfully.</strong> Candidates will see the latest interview schedule and results when they open My Interviews.</div>' +
+                    '<button onclick="document.getElementById(\'syncStatusBanner\').style.display=\'none\'" style="margin-left:auto;background:none;border:none;color:#16a34a;cursor:pointer;font-size:16px;flex-shrink:0;">&times;</button>' +
+                '</div>';
+            } else {
+                banner.innerHTML = '<div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:12px 18px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:13px;color:#dc2626;">' +
+                    '<i class="fas fa-exclamation-circle" style="font-size:18px;flex-shrink:0;"></i>' +
+                    '<div><strong>Sync failed.</strong> Make sure the server is running at <strong>http://localhost:5001</strong> and try again.</div>' +
+                    '<button onclick="document.getElementById(\'syncStatusBanner\').style.display=\'none\'" style="margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:16px;flex-shrink:0;">&times;</button>' +
+                '</div>';
+            }
+        }
+    });
+}
+
+// Count ALL assessment attempts (any pct) per job title for this admin's company/jobs
+function getInterestCounts() {
+    var jobs = getJobs().map(function(j) { return j.title.toLowerCase(); });
+    var counts = {};
+    Object.keys(localStorage).forEach(function(k) {
+        if (!k.startsWith('assessmentHistory_')) return;
+        var hist = JSON.parse(localStorage.getItem(k) || '[]');
+        hist.forEach(function(h) {
+            var matchesCompany = h.company && h.company.toLowerCase() === (admin.companyName || '').toLowerCase();
+            var matchesJob     = jobs.indexOf((h.jobTitle || '').toLowerCase()) !== -1;
+            if (matchesCompany || matchesJob) {
+                var title = h.jobTitle || 'Unknown';
+                counts[title] = (counts[title] || 0) + 1;
+            }
+        });
+    });
+    return counts;
+}
+
+function getAllApplicants() {
+    // Pull ONLY QUALIFIED (pct >= 50) assessmentHistory_* entries matching this admin's company/jobs
+    var jobs = getJobs().map(function(j) { return j.title.toLowerCase(); });
+    var result = [];
+    Object.keys(localStorage).forEach(function(k) {
+        if (!k.startsWith('assessmentHistory_')) return;
+        var candidateId = k.replace('assessmentHistory_', '');
+        var hist = JSON.parse(localStorage.getItem(k) || '[]');
+        hist.forEach(function(h) {
+            if ((h.pct || 0) < 50) return; // hide failed candidates
+            var matchesCompany = h.company && h.company.toLowerCase() === (admin.companyName || '').toLowerCase();
+            var matchesJob     = jobs.indexOf((h.jobTitle || '').toLowerCase()) !== -1;
+            if (matchesCompany || matchesJob) {
+                result.push(Object.assign({}, h, { candidateId: candidateId }));
+            }
+        });
+    });
+    result.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
+    return result;
+}
+
+// Pull candidate-side interview confirmations/reschedule requests from API
+function getAllCandidateInterviews(callback) {
+    fetch('/api/interview/actions/' + encodeURIComponent(admin.companyName || ''))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var result = (data.actions || []).map(function(a) {
+                return {
+                    candidateId:      a.candidateEmail,
+                    jobTitle:         a.jobTitle,
+                    company:          a.company,
+                    status:           a.action,
+                    rescheduleReason: a.reason || '',
+                    confirmedAt:      a.updatedAt || '',
+                    key:              a.key
+                };
+            });
+            callback(result);
+        })
+        .catch(function() {
+            // fallback to localStorage if API unreachable
+            var result = [];
+            Object.keys(localStorage).forEach(function(k) {
+                if (!k.startsWith('interviewSchedule_')) return;
+                var candidateId = k.replace('interviewSchedule_', '');
+                var schedules = JSON.parse(localStorage.getItem(k) || '{}');
+                Object.keys(schedules).forEach(function(key) {
+                    var parts = key.split('|||');
+                    var company = parts[1] || '';
+                    if (company.toLowerCase() !== (admin.companyName || '').toLowerCase()) return;
+                    var sched = schedules[key];
+                    result.push({
+                        candidateId: candidateId,
+                        jobTitle:    parts[0] || '',
+                        company:     company,
+                        status:      sched.status || 'pending',
+                        rescheduleReason: sched.reason || '',
+                        confirmedAt: sched.confirmedAt || '',
+                        key:         key
+                    });
+                });
+            });
+            callback(result);
+        });
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+    var jobs        = getJobs();
+    var interviews  = getInterviews();
+    var applicants  = getAllApplicants();
+    var interestCounts = getInterestCounts();
+    var totalInterested = Object.keys(interestCounts).reduce(function(s, k) { return s + interestCounts[k]; }, 0);
+
+    document.getElementById('statJobs').textContent       = jobs.filter(function(j){return j.status==='active';}).length;
+    document.getElementById('statInterested').textContent = totalInterested;
+    document.getElementById('statApplicants').textContent = applicants.length;
+
+    getAllCandidateInterviews(function(candInterviews) {
+        var confirmed = candInterviews.filter(function(c) { return c.status === 'confirmed'; });
+        document.getElementById('statInterviews').textContent = interviews.length + candInterviews.length;
+        document.getElementById('statQualified').textContent  = confirmed.length;
+
+        var recent = [];
+        jobs.slice(-3).reverse().forEach(function(j) { recent.push({ icon:'fa-briefcase', color:'#16a34a', text:'Job posted: <strong>' + esc(j.title) + '</strong>', time: j.createdAt }); });
+        interviews.slice(-3).reverse().forEach(function(i) { recent.push({ icon:'fa-calendar-check', color:'#2563eb', text:'Interview scheduled for <strong>' + esc(i.candidate) + '</strong> — ' + esc(i.role), time: i.createdAt }); });
+        applicants.slice(0,3).forEach(function(a) { recent.push({ icon:'fa-user-check', color:'#16a34a', text:'Assessment submitted by <strong>' + esc(a.candidateId) + '</strong> for ' + esc(a.jobTitle) + ' — <strong>' + (a.pct||0) + '%</strong>', time: a.date }); });
+        confirmed.slice(0,3).forEach(function(c) { recent.push({ icon:'fa-check-circle', color:'#15803d', text:'<strong>' + esc(c.candidateId) + '</strong> confirmed interview for <strong>' + esc(c.jobTitle) + '</strong>', time: c.confirmedAt || new Date().toISOString() }); });
+        candInterviews.filter(function(c){return c.status==='reschedule-req';}).slice(0,3).forEach(function(c) {
+            recent.push({ icon:'fa-redo', color:'#d97706', text:'<strong>' + esc(c.candidateId) + '</strong> requested reschedule for <strong>' + esc(c.jobTitle) + '</strong>' + (c.rescheduleReason ? ' — <em>' + esc(c.rescheduleReason) + '</em>' : ''), time: c.confirmedAt || new Date().toISOString() });
+        });
+        recent.sort(function(a,b) { return new Date(b.time) - new Date(a.time); });
+
+        var ra = document.getElementById('recentActivity');
+        if (!recent.length) { ra.innerHTML = '<div class="empty"><i class="fas fa-inbox"></i>No activity yet.</div>'; return; }
+        ra.innerHTML = recent.slice(0,8).map(function(r) {
+            return '<div class="activity-item">' +
+                '<div class="activity-dot"><i class="fas ' + r.icon + '" style="color:' + r.color + ';font-size:14px;"></i></div>' +
+                '<div style="flex:1;font-size:13px;color:#374151;">' + r.text + '</div>' +
+                '<div style="font-size:11px;color:#9ca3af;white-space:nowrap;">' + new Date(r.time).toLocaleDateString('en-IN') + '</div>' +
+            '</div>';
+        }).join('');
+    });
+}
+
+// ── Jobs ──────────────────────────────────────────────────────────────────────
+function renderJobs() {
+    var adminJobs = getJobs();
+    var interestCounts = getInterestCounts();
+    var wrap = document.getElementById('jobsTableWrap');
+    wrap.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i> Loading jobs...</div>';
+
+    // Read platform jobs directly from homeJobs data (exact match with user panel jobs.html)
+    var platformJobsAll = [
+        // Infosys
+        { title:'Software Developer',        company:'Infosys',   location:'Bangalore', experience:'2-5 years',  salary:'6-10 LPA',  type:'IT',     empType:'Full-Time', openings:10 },
+        { title:'React Developer',           company:'Infosys',   location:'Pune',      experience:'1-4 years',  salary:'5-9 LPA',   type:'IT',     empType:'Full-Time', openings:7 },
+        { title:'QA Engineer',               company:'Infosys',   location:'Chennai',   experience:'1-3 years',  salary:'4-7 LPA',   type:'IT',     empType:'Full-Time', openings:5 },
+        { title:'Customer Support Executive',company:'Infosys',   location:'Bangalore', experience:'0-2 years',  salary:'3-5 LPA',   type:'Non-IT', empType:'Full-Time', openings:15 },
+        { title:'HR Recruiter',              company:'Infosys',   location:'Pune',      experience:'1-3 years',  salary:'4-7 LPA',   type:'Non-IT', empType:'Full-Time', openings:4 },
+        { title:'Finance Executive',         company:'Infosys',   location:'Chennai',   experience:'1-4 years',  salary:'4-8 LPA',   type:'Non-IT', empType:'Full-Time', openings:3 },
+        // TCS
+        { title:'Data Analyst',              company:'TCS',       location:'Mumbai',    experience:'1-3 years',  salary:'5-8 LPA',   type:'IT',     empType:'Full-Time', openings:12 },
+        { title:'Java Developer',            company:'TCS',       location:'Bangalore', experience:'2-5 years',  salary:'6-11 LPA',  type:'IT',     empType:'Full-Time', openings:8 },
+        { title:'Cloud Architect',           company:'TCS',       location:'Hyderabad', experience:'5-9 years',  salary:'15-25 LPA', type:'IT',     empType:'Full-Time', openings:2 },
+        { title:'Business Analyst',          company:'TCS',       location:'Mumbai',    experience:'2-4 years',  salary:'6-10 LPA',  type:'Non-IT', empType:'Full-Time', openings:6 },
+        { title:'Operations Executive',      company:'TCS',       location:'Delhi',     experience:'1-3 years',  salary:'4-7 LPA',   type:'Non-IT', empType:'Full-Time', openings:9 },
+        { title:'Content Strategist',        company:'TCS',       location:'Bangalore', experience:'2-5 years',  salary:'5-9 LPA',   type:'Non-IT', empType:'Full-Time', openings:3 },
+        // Cognizant
+        { title:'Full Stack Developer',      company:'Cognizant', location:'Chennai',   experience:'3-7 years',  salary:'8-15 LPA',  type:'IT',     empType:'Full-Time', openings:6 },
+        { title:'Mobile App Developer',      company:'Cognizant', location:'Bangalore', experience:'2-5 years',  salary:'7-13 LPA',  type:'IT',     empType:'Full-Time', openings:4 },
+        { title:'Data Engineer',             company:'Cognizant', location:'Pune',      experience:'2-4 years',  salary:'7-12 LPA',  type:'IT',     empType:'Full-Time', openings:5 },
+        { title:'HR Manager',                company:'Cognizant', location:'Chennai',   experience:'3-6 years',  salary:'7-12 LPA',  type:'Non-IT', empType:'Full-Time', openings:2 },
+        // Wipro
+        { title:'Cloud Engineer',            company:'Wipro',     location:'Hyderabad', experience:'2-4 years',  salary:'7-12 LPA',  type:'IT',     empType:'Full-Time', openings:5 },
+        { title:'Python Developer',          company:'Wipro',     location:'Bangalore', experience:'1-4 years',  salary:'5-10 LPA',  type:'IT',     empType:'Full-Time', openings:8 },
+        { title:'UI/UX Designer',            company:'Wipro',     location:'Mumbai',    experience:'2-5 years',  salary:'6-11 LPA',  type:'IT',     empType:'Full-Time', openings:3 },
+        { title:'HR Manager',                company:'Wipro',     location:'Pune',      experience:'3-6 years',  salary:'7-12 LPA',  type:'Non-IT', empType:'Full-Time', openings:2 },
+        { title:'Payroll Specialist',        company:'Wipro',     location:'Hyderabad', experience:'2-4 years',  salary:'5-9 LPA',   type:'Non-IT', empType:'Full-Time', openings:4 },
+        { title:'Digital Marketing Executive',company:'Wipro',    location:'Bangalore', experience:'1-4 years',  salary:'4-8 LPA',   type:'Non-IT', empType:'Full-Time', openings:6 },
+        // Accenture
+        { title:'DevOps Engineer',           company:'Accenture', location:'Pune',      experience:'3-6 years',  salary:'9-14 LPA',  type:'IT',     empType:'Full-Time', openings:7 },
+        { title:'Cybersecurity Engineer',    company:'Accenture', location:'Delhi',     experience:'2-5 years',  salary:'9-15 LPA',  type:'IT',     empType:'Full-Time', openings:4 },
+        { title:'SAP Consultant',            company:'Accenture', location:'Bangalore', experience:'3-7 years',  salary:'10-18 LPA', type:'IT',     empType:'Full-Time', openings:3 },
+        { title:'Operations Manager',        company:'Accenture', location:'Delhi',     experience:'4-7 years',  salary:'9-14 LPA',  type:'Non-IT', empType:'Full-Time', openings:2 },
+        // IBM
+        { title:'AI/ML Engineer',            company:'IBM',       location:'Bangalore', experience:'2-5 years',  salary:'10-18 LPA', type:'IT',     empType:'Full-Time', openings:5 },
+        { title:'Blockchain Developer',      company:'IBM',       location:'Hyderabad', experience:'2-5 years',  salary:'12-20 LPA', type:'IT',     empType:'Full-Time', openings:3 },
+        { title:'Cloud Solutions Architect', company:'IBM',       location:'Mumbai',    experience:'5-9 years',  salary:'18-28 LPA', type:'IT',     empType:'Full-Time', openings:2 },
+        { title:'Corporate Communications',  company:'IBM',       location:'Mumbai',    experience:'2-5 years',  salary:'6-11 LPA',  type:'Non-IT', empType:'Full-Time', openings:4 },
+        // Capgemini
+        { title:'Backend Developer',         company:'Capgemini', location:'Delhi',     experience:'2-4 years',  salary:'7-11 LPA',  type:'IT',     empType:'Full-Time', openings:8 },
+        { title:'Automation Test Engineer',  company:'Capgemini', location:'Chennai',   experience:'1-4 years',  salary:'5-9 LPA',   type:'IT',     empType:'Full-Time', openings:6 },
+        { title:'Data Scientist',            company:'Capgemini', location:'Bangalore', experience:'3-6 years',  salary:'12-20 LPA', type:'IT',     empType:'Full-Time', openings:4 },
+        { title:'Project Manager',           company:'Capgemini', location:'Bangalore', experience:'5-9 years',  salary:'14-22 LPA', type:'Non-IT', empType:'Full-Time', openings:2 },
+        // Oracle
+        { title:'Database Administrator',    company:'Oracle',    location:'Hyderabad', experience:'3-6 years',  salary:'8-13 LPA',  type:'IT',     empType:'Full-Time', openings:5 },
+        { title:'Oracle DBA',                company:'Oracle',    location:'Bangalore', experience:'2-5 years',  salary:'8-14 LPA',  type:'IT',     empType:'Full-Time', openings:3 },
+        { title:'ERP Consultant',            company:'Oracle',    location:'Mumbai',    experience:'3-7 years',  salary:'10-18 LPA', type:'IT',     empType:'Full-Time', openings:4 },
+        // Google
+        { title:'Software Engineer',         company:'Google',    location:'Bangalore', experience:'2-6 years',  salary:'20-40 LPA', type:'IT',     empType:'Full-Time', openings:15 },
+        { title:'Site Reliability Engineer', company:'Google',    location:'Hyderabad', experience:'3-7 years',  salary:'25-45 LPA', type:'IT',     empType:'Full-Time', openings:8 },
+        { title:'ML Research Engineer',      company:'Google',    location:'Bangalore', experience:'3-8 years',  salary:'30-55 LPA', type:'IT',     empType:'Full-Time', openings:5 },
+        // Microsoft
+        { title:'Product Manager',           company:'Microsoft', location:'Hyderabad', experience:'4-8 years',  salary:'18-30 LPA', type:'IT',     empType:'Full-Time', openings:4 },
+        { title:'Azure Cloud Engineer',      company:'Microsoft', location:'Bangalore', experience:'2-5 years',  salary:'14-22 LPA', type:'IT',     empType:'Full-Time', openings:10 },
+        { title:'Frontend Developer',        company:'Microsoft', location:'Pune',      experience:'2-5 years',  salary:'12-20 LPA', type:'IT',     empType:'Full-Time', openings:7 },
+        // Deloitte
+        { title:'Security Analyst',          company:'Deloitte',  location:'Mumbai',    experience:'2-5 years',  salary:'8-14 LPA',  type:'IT',     empType:'Full-Time', openings:6 },
+        { title:'IT Risk Consultant',        company:'Deloitte',  location:'Bangalore', experience:'3-6 years',  salary:'10-16 LPA', type:'IT',     empType:'Full-Time', openings:4 },
+        { title:'Data Analytics Consultant', company:'Deloitte',  location:'Delhi',     experience:'2-5 years',  salary:'9-15 LPA',  type:'IT',     empType:'Full-Time', openings:5 },
+        { title:'Finance Analyst',           company:'Deloitte',  location:'Mumbai',    experience:'2-5 years',  salary:'7-12 LPA',  type:'Non-IT', empType:'Full-Time', openings:3 },
+        // Amazon
+        { title:'Systems Analyst',           company:'Amazon',    location:'Bangalore', experience:'3-5 years',  salary:'12-20 LPA', type:'IT',     empType:'Full-Time', openings:6 },
+        { title:'AWS Solutions Architect',   company:'Amazon',    location:'Hyderabad', experience:'4-8 years',  salary:'20-35 LPA', type:'IT',     empType:'Full-Time', openings:4 },
+        { title:'Software Development Engineer',company:'Amazon', location:'Bangalore', experience:'2-6 years',  salary:'18-32 LPA', type:'IT',     empType:'Full-Time', openings:12 },
+        { title:'Operations Manager',        company:'Amazon',    location:'Bangalore', experience:'4-8 years',  salary:'12-20 LPA', type:'Non-IT', empType:'Full-Time', openings:3 },
+    ];
+
+    var companyName = (admin.companyName || '').toLowerCase();
+    var platformJobs = platformJobsAll.filter(function(j) {
+        return j.company.toLowerCase() === companyName;
+    }).map(function(j) {
+        return { title:j.title, type:j.type, location:j.location, experience:j.experience,
+                 salary:j.salary, empType:j.empType, deadline:'—', status:'active',
+                 source:'platform', openings: j.openings || 1 };
+    });
+
+    // Load saved statuses from DB before rendering (graceful fallback if server offline)
+    function doRenderJobs(statusMap) {
+        // Merge: DB statusMap takes priority, then localStorage fallback
+        var lsKey = 'jobStatuses_' + (admin.companyName || '').toLowerCase();
+        var lsMap = JSON.parse(localStorage.getItem(lsKey) || '{}');
+        // Combine: DB values override localStorage
+        var merged = Object.assign({}, lsMap, statusMap || {});
+        platformJobs.forEach(function(j) {
+            var saved = merged[j.title.toLowerCase()];
+            if (saved) j.status = saved;
+        });
+        (function renderWithPlatformJobs() {
+
+            // Use platform jobs as base, but apply any admin overrides (edited platform jobs)
+            var overrideKey = 'jobOverrides_' + (admin.companyName || '').toLowerCase();
+            var overrides = JSON.parse(localStorage.getItem(overrideKey) || '{}');
+            var adminByTitle = {};
+            adminJobs.forEach(function(j) { adminByTitle[(j.title || '').toLowerCase().trim()] = j; });
+            // Merge: overrides take priority over adminJobs
+            Object.keys(overrides).forEach(function(k) { adminByTitle[k] = overrides[k]; });
+
+            var mergedPlatform = platformJobs.map(function(j) {
+                var override = adminByTitle[j.title.toLowerCase().trim()];
+                return override ? Object.assign({}, j, override, { source: 'platform' }) : j;
+            });
+
+            // Add any admin-posted jobs not in platform list at all
+            var platformTitles = platformJobs.map(function(j){ return j.title.toLowerCase().trim(); });
+            var extraAdminJobs = adminJobs.filter(function(j){
+                return platformTitles.indexOf((j.title || '').toLowerCase().trim()) === -1;
+            });
+            var allJobs = mergedPlatform.concat(extraAdminJobs);
+            window._allJobsCache = allJobs;
+
+            if (!allJobs.length) {
+                wrap.innerHTML = '<div class="empty"><i class="fas fa-briefcase"></i>No jobs found for ' + esc(admin.companyName || 'your company') + '. Click "Post New Job" to start.</div>';
+                return;
+            }
+
+            // Summary by type
+            var itCount    = allJobs.filter(function(j){ return j.type === 'IT'; }).length;
+            var nonItCount = allJobs.filter(function(j){ return j.type !== 'IT'; }).length;
+            var activeCount= allJobs.filter(function(j){ return j.status === 'active'; }).length;
+
+            wrap.innerHTML =
+                '<div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">' +
+                    '<div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:8px;">' +
+                        '<i class="fas fa-laptop-code" style="color:#2563eb;"></i>' +
+                        '<div><div style="font-size:18px;font-weight:800;color:#1d4ed8;">' + itCount + '</div><div style="font-size:11px;color:#6b7280;">IT Jobs</div></div>' +
+                    '</div>' +
+                    '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:8px;">' +
+                        '<i class="fas fa-briefcase" style="color:#16a34a;"></i>' +
+                        '<div><div style="font-size:18px;font-weight:800;color:#166534;">' + nonItCount + '</div><div style="font-size:11px;color:#6b7280;">Non-IT Jobs</div></div>' +
+                    '</div>' +
+                    '<div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:8px;">' +
+                        '<i class="fas fa-check-circle" style="color:#16a34a;"></i>' +
+                        '<div><div style="font-size:18px;font-weight:800;color:#14532d;">' + activeCount + '</div><div style="font-size:11px;color:#6b7280;">Active</div></div>' +
+                    '</div>' +
+                '</div>' +
+                '<table class="data-table"><thead><tr><th>Title</th><th>Type</th><th>Location</th><th>Experience</th><th>Salary</th><th>Interested</th><th>Openings</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+                allJobs.map(function(j, i) {
+                    var count = interestCounts[j.title] || 0;
+                    // Calculate filled (selected) and remaining for this role
+                    var openings = j.openings || 1;
+                    var filled = getInterviews().filter(function(iv) {
+                        return (iv.role || '').toLowerCase() === j.title.toLowerCase() && iv.result === 'selected';
+                    }).length;
+                    var remaining = Math.max(0, openings - filled);
+                    var openingsCell =
+                        '<div style="display:flex;flex-direction:column;gap:3px;">' +
+                            '<span style="font-size:12px;font-weight:700;color:#166534;background:#f0fdf4;border-radius:6px;padding:2px 8px;display:inline-block;">Total: ' + openings + '</span>' +
+                            '<span style="font-size:11px;color:#dc2626;background:#fef2f2;border-radius:6px;padding:2px 8px;display:inline-block;">Filled: ' + filled + '</span>' +
+                            '<span style="font-size:11px;color:#d97706;background:#fef3c7;border-radius:6px;padding:2px 8px;display:inline-block;">Open: ' + remaining + '</span>' +
+                        '</div>';
+                    var isAdmin = j.source !== 'platform';
+                    return '<tr>' +
+                        '<td><strong>' + esc(j.title) + '</strong><br>' +
+                            '<span style="font-size:11px;color:#9ca3af;">' + esc(j.empType || '') + '</span>' +
+                            (!isAdmin ? '<span style="font-size:10px;background:#eff6ff;color:#2563eb;border-radius:4px;padding:1px 6px;margin-left:4px;">Platform</span>' : '') +
+                        '</td>' +
+                        '<td><span class="badge ' + (j.type==='IT'?'blue':'green') + '">' + esc(j.type) + '</span></td>' +
+                        '<td>' + esc(j.location) + '</td>' +
+                        '<td>' + esc(j.experience) + '</td>' +
+                        '<td>' + esc(j.salary) + '</td>' +
+                        '<td><span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;color:#1d4ed8;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;">' + count + '</span></td>' +
+                        '<td>' + openingsCell + '</td>' +
+                        '<td>' + (function() {
+                            var dl = j.deadline;
+                            if (!dl || dl === '�' || dl === '-' || dl === '') {
+                                return '<span style="font-size:12px;color:#9ca3af;">�</span>';
+                            }
+                            var d = new Date(dl);
+                            if (isNaN(d.getTime())) return '<span style="font-size:12px;color:#9ca3af;">�</span>';
+                            var now = new Date(); now.setHours(0,0,0,0);
+                            var diff = Math.ceil((d - now) / (1000*60*60*24));
+                            var color = diff < 0 ? '#dc2626' : diff <= 7 ? '#d97706' : '#166534';
+                            var bg    = diff < 0 ? '#fee2e2' : diff <= 7 ? '#fef3c7' : '#f0fdf4';
+                            var label = diff < 0 ? 'Expired' : diff === 0 ? 'Today' : diff + 'd left';
+                            return '<div style="display:flex;flex-direction:column;gap:2px;">' +
+                                '<span style="font-size:12px;font-weight:600;color:#374151;">' + d.toLocaleDateString('en-IN') + '</span>' +
+                                '<span style="font-size:10px;font-weight:700;color:' + color + ';background:' + bg + ';border-radius:4px;padding:1px 6px;display:inline-block;">' + label + '</span>' +
+                            '</div>';
+                        })() + '</td>' +
+                        '<td><select onchange="updatePlatformJobStatus(' + i + ',this.value)" style="padding:5px 10px;border:1.5px solid #d1d5db;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;outline:none;background:' + (j.status==='active'?'#f0fdf4':'#fef9c3') + ';color:' + (j.status==='active'?'#166534':'#854d0e') + ';">' +
+                            '<option value="active"' + (j.status==='active'?' selected':'') + '>Active</option>' +
+                            '<option value="inactive"' + (j.status==='inactive'?' selected':'') + '>Inactive</option>' +
+                        '</select></td>' +
+                        '<td style="display:flex;gap:6px;align-items:center;">' +
+                            '<button class="btn-edit" onclick="editAnyJob(' + i + ')" title="Edit"><i class="fas fa-edit"></i></button>' +
+                            '<button class="btn-danger" onclick="deleteAnyJob(' + i + ')" title="Delete"><i class="fas fa-trash"></i></button>' +
+                        '</td>' +
+                    '</tr>';
+                }).join('') +
+                '</tbody></table>' +
+                '<div style="margin-top:14px;text-align:right;">' +
+                    '<button id="saveJobStatusesBtn" onclick="saveJobStatuses()" style="padding:10px 24px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;"><i class="fas fa-save"></i> Save Changes</button>' +
+                '</div>';
+        })();
+    }
+
+    fetch('/api/jobs/statuses?company=' + encodeURIComponent(admin.companyName || ''))
+        .then(function(r) { return r.json(); })
+        .then(function(data) { doRenderJobs(data.statusMap || {}); })
+        .catch(function() { doRenderJobs({}); }); // fallback: show jobs even if server offline
+}
+
+// ── Dashboard (continued) ─────────────────────────────────────────────────────
+
+// ── Jobs CRUD ─────────────────────────────────────────────────────────────────
+function openJobModal(editIdx) {
+    document.getElementById('editJobId').value = editIdx !== undefined ? editIdx : '';
+    document.getElementById('jobModalTitle').innerHTML = editIdx !== undefined
+        ? '<i class="fas fa-edit" style="color:#16a34a;margin-right:8px;"></i>Edit Job'
+        : '<i class="fas fa-briefcase" style="color:#16a34a;margin-right:8px;"></i>Post New Job';
+    if (editIdx !== undefined) {
+        var j = getJobs()[editIdx];
+        document.getElementById('jTitle').value      = j.title || '';
+        document.getElementById('jLocation').value   = j.location || '';
+        document.getElementById('jExperience').value = j.experience || '';
+        document.getElementById('jSalary').value     = j.salary || '';
+        document.getElementById('jType').value       = j.type || 'IT';
+        document.getElementById('jEmpType').value    = j.empType || 'Full-Time';
+        document.getElementById('jSkills').value     = j.skills || '';
+        document.getElementById('jDesc').value       = j.description || '';
+        document.getElementById('jDeadline').value   = j.deadline || '';
+    } else {
+        ['jTitle','jLocation','jExperience','jSalary','jSkills','jDesc','jDeadline'].forEach(function(id) { document.getElementById(id).value = ''; });
+        document.getElementById('jType').value = 'IT';
+        document.getElementById('jEmpType').value = 'Full-Time';
+    }
+    document.getElementById('jobModal').classList.add('open');
+}
+function closeJobModal() { document.getElementById('jobModal').classList.remove('open'); }
+function editJob(i) { openJobModal(i); }
+function deleteJob(i) {
+    if (!confirm('Delete this job posting?')) return;
+    var jobs = getJobs(); jobs.splice(i, 1); saveJobs(jobs);
+    renderJobs(); renderDashboard();
+    showToast('Job deleted.');
+}
+
+// Works for both platform and admin-posted jobs
+function editAnyJob(i) {
+    var j = window._allJobsCache[i];
+    if (!j) return;
+    var editEl = document.getElementById('editJobId');
+    editEl.value = j.source !== 'platform' ? i : '';
+    editEl.dataset.isPlatform = j.source === 'platform' ? '1' : '0';
+    editEl.dataset.origTitle  = j.title;
+
+    document.getElementById('jobModalTitle').innerHTML = '<i class="fas fa-edit" style="color:#16a34a;margin-right:8px;"></i>Edit Job';
+    document.getElementById('jTitle').value      = j.title || '';
+    document.getElementById('jLocation').value   = j.location || '';
+    document.getElementById('jExperience').value = j.experience || '';
+    document.getElementById('jSalary').value     = j.salary || '';
+    document.getElementById('jType').value       = j.type || 'IT';
+    document.getElementById('jEmpType').value    = j.empType || 'Full-Time';
+    document.getElementById('jSkills').value     = j.skills || '';
+    document.getElementById('jDesc').value       = j.description || '';
+
+    // Deadline: only set if it's a valid YYYY-MM-DD value
+    var dl = j.deadline || '';
+    document.getElementById('jDeadline').value = (dl && dl !== '�' && dl !== '-' && /^\d{4}-\d{2}-\d{2}$/.test(dl)) ? dl : '';
+
+    document.getElementById('jobModal').classList.add('open');
+}
+
+function deleteAnyJob(i) {
+    var j = window._allJobsCache[i];
+    if (!j) return;
+    if (!confirm('Remove "' + j.title + '" from job postings?\n\nThis will hide it from the user panel.')) return;
+
+    if (j.source !== 'platform') {
+        // Admin-posted: remove from localStorage/DB
+        var jobs = getJobs();
+        var idx = jobs.findIndex(function(x) { return x.title === j.title && x.location === j.location; });
+        if (idx !== -1) { jobs.splice(idx, 1); saveJobs(jobs); }
+    }
+
+    // For both platform and admin jobs: mark inactive in status map
+    if (window._allJobsCache[i]) window._allJobsCache[i].status = 'inactive';
+    saveJobStatuses();
+    renderJobs(); renderDashboard();
+    showToast('"' + j.title + '" removed from user panel.');
+}
+function toggleJobStatus(i) {
+    var jobs = getJobs();
+    jobs[i].status = jobs[i].status === 'active' ? 'paused' : 'active';
+    saveJobs(jobs); renderJobs();
+    showToast('Job status updated.');
+}
+
+function updatePlatformJobStatus(idx, newStatus) {
+    if (window._allJobsCache && window._allJobsCache[idx]) {
+        window._allJobsCache[idx].status = newStatus;
+    }
+    var selects = document.querySelectorAll('#jobsTableWrap select');
+    if (selects[idx]) {
+        selects[idx].style.background = newStatus === 'active' ? '#f0fdf4' : '#fef9c3';
+        selects[idx].style.color      = newStatus === 'active' ? '#166534' : '#854d0e';
+    }
+}
+
+function saveJobStatuses() {
+    if (!window._allJobsCache) { showToast('No jobs to save.'); return; }
+    var saveBtn = document.getElementById('saveJobStatusesBtn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; }
+
+    var updates = window._allJobsCache.filter(function(j) { return j.title; }).map(function(j) {
+        return { title: j.title, status: j.status || 'active' };
+    });
+
+    // Always save to localStorage immediately as fallback so user panel works even without server
+    var lsKey = 'jobStatuses_' + (admin.companyName || '').toLowerCase();
+    var statusMap = {};
+    updates.forEach(function(j) { statusMap[j.title.toLowerCase()] = j.status; });
+    localStorage.setItem(lsKey, JSON.stringify(statusMap));
+
+    fetch('/api/jobs/statuses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ companyName: admin.companyName, adminEmail: admin.identifier, jobs: updates })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes'; }
+        showToast(d.success ? 'Job statuses saved.' : 'Save failed: ' + (d.error || 'unknown error'));
+    })
+    .catch(function(err) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes'; }
+        showToast('Saved locally. Start server to sync to DB.');
+        console.error('saveJobStatuses error:', err);
+    });
+}
+function saveJob() {
+    var title = document.getElementById('jTitle').value.trim();
+    var loc   = document.getElementById('jLocation').value.trim();
+    var exp   = document.getElementById('jExperience').value.trim();
+    var sal   = document.getElementById('jSalary').value.trim();
+    var desc  = document.getElementById('jDesc').value.trim();
+    if (!title || !loc || !exp || !sal || !desc) {
+        // For platform job edits, auto-fill description if empty
+        if (!desc) {
+            document.getElementById('jDesc').value = title + ' role at ' + (admin.companyName || 'the company') + '.';
+            desc = document.getElementById('jDesc').value;
+        }
+        if (!title || !loc || !exp || !sal || !desc) {
+            alert('Please fill all required fields.');
+            return;
+        }
+    }
+
+    var jobs = getJobs();
+    var job = {
+        title:       title,
+        location:    loc,
+        experience:  exp,
+        salary:      sal,
+        type:        document.getElementById('jType').value,
+        empType:     document.getElementById('jEmpType').value,
+        skills:      document.getElementById('jSkills').value.trim(),
+        description: desc,
+        deadline:    document.getElementById('jDeadline').value,
+        company:     admin.companyName,
+        postedBy:    admin.identifier,
+        status:      'active',
+        createdAt:   new Date().toISOString()
+    };
+
+    var editEl = document.getElementById('editJobId');
+    var editIdx = editEl.value;
+    var isPlatform = editEl.dataset.isPlatform === '1';
+
+    if (isPlatform) {
+        // Save platform job overrides in a separate persistent key (never overwritten by DB load)
+        var overrideKey = 'jobOverrides_' + (admin.companyName || '').toLowerCase();
+        var overrides = JSON.parse(localStorage.getItem(overrideKey) || '{}');
+        overrides[title.toLowerCase()] = job;
+        localStorage.setItem(overrideKey, JSON.stringify(overrides));
+    } else if (editIdx !== '') {
+        job.createdAt = jobs[editIdx].createdAt;
+        jobs[editIdx] = job;
+        saveJobs(jobs);
+    } else {
+        jobs.push(job);
+        saveJobs(jobs);
+    }
+
+    publishJobsGlobally();
+    closeJobModal();
+    renderJobs(); renderDashboard();
+    showToast(editIdx !== '' || isPlatform ? 'Job updated.' : 'Job posted successfully.');
+}
+function publishJobsGlobally() {
+    // Merge all admin jobs into a global key that company.html / jobs.html can read
+    var allAdminJobs = [];
+    Object.keys(localStorage).forEach(function(k) {
+        if (!k.startsWith('adminJobs_')) return;
+        var jobs = JSON.parse(localStorage.getItem(k) || '[]');
+        jobs.filter(function(j) { return j.status === 'active'; }).forEach(function(j) { allAdminJobs.push(j); });
+    });
+    localStorage.setItem('globalAdminJobs', JSON.stringify(allAdminJobs));
+}
+
+// ── Interviews CRUD ───────────────────────────────────────────────────────────
+function openInterviewModal(editIdx) {
+    document.getElementById('editInterviewId').value = editIdx !== undefined ? editIdx : '';
+
+    // Populate candidate selector from qualified applicants
+    var applicants = getAllApplicants();
+    var sel = document.getElementById('candidateSelector');
+    sel.innerHTML = '<option value="">-- Select a candidate --</option>';
+    applicants.forEach(function(a, i) {
+        var opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = a.candidateId + ' — ' + esc(a.jobTitle || '') + ' (' + (a.pct || 0) + '%)';
+        opt.dataset.name    = a.candidateId;
+        opt.dataset.email   = a.candidateId; // candidateId is the email/identifier
+        opt.dataset.role    = a.jobTitle || '';
+        sel.appendChild(opt);
+    });
+
+    // Show/hide selector — hide when editing existing interview
+    document.getElementById('candidateSelectorGroup').style.display = editIdx !== undefined ? 'none' : '';
+    sel.value = '';
+
+    if (editIdx !== undefined) {
+        var iv = getInterviews()[editIdx];
+        document.getElementById('iCandidate').value = iv.candidate || '';
+        document.getElementById('iEmail').value     = iv.email || '';
+        document.getElementById('iRole').value      = iv.role || '';
+        document.getElementById('iDate').value      = iv.date || '';
+        document.getElementById('iTime').value      = iv.time || '09:00 AM';
+        document.getElementById('iMode').value      = iv.mode || 'Video Call';
+        document.getElementById('iRound').value     = iv.round || 'HR Round';
+        document.getElementById('iNotes').value     = iv.notes || '';
+        document.getElementById('iMeetLink').value  = iv.meetLink || '';
+        // Restore platform selector
+        if (iv.meetLink) {
+            var isZoom = iv.meetLink.indexOf('zoom.us') !== -1;
+            document.getElementById('iMeetPlatform').value = isZoom ? 'zoom' : 'google';
+            document.getElementById('iZoomLink').value   = isZoom ? iv.meetLink : '';
+            document.getElementById('iMeetLink').value   = isZoom ? '' : iv.meetLink;
+        } else {
+            document.getElementById('iMeetPlatform').value = '';
+            document.getElementById('iZoomLink').value = '';
+        }
+        document.getElementById('iMeetId').value = iv.meetId || '';
+        document.getElementById('iZoomPasscode').value = iv.meetPasscode || '';
+        toggleMeetPlatform();
+    } else {
+        ['iCandidate','iEmail','iRole','iNotes','iMeetLink','iZoomLink','iMeetId','iZoomPasscode'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) { el.value = ''; el.readOnly = false; el.style.background = ''; el.style.color = ''; }
+        });
+        document.getElementById('iDate').value = '';
+        document.getElementById('iMeetPlatform').value = '';
+        document.getElementById('googleMeetField').style.display = 'none';
+        document.getElementById('zoomMeetField').style.display = 'none';
+        document.getElementById('meetIdField').style.display = 'none';
+    }
+    toggleMeetLinkField();
+    document.getElementById('interviewModal').classList.add('open');
+}
+function toggleMeetLinkField() {
+    var mode = document.getElementById('iMode').value;
+    var show = (mode === 'Video Call');
+    document.getElementById('meetLinkGroup').style.display = show ? 'block' : 'none';
+    if (!show) {
+        document.getElementById('iMeetPlatform').value = '';
+        document.getElementById('googleMeetField').style.display = 'none';
+        document.getElementById('zoomMeetField').style.display = 'none';
+    }
+}
+function toggleMeetPlatform() {
+    var platform = document.getElementById('iMeetPlatform').value;
+    document.getElementById('googleMeetField').style.display = (platform === 'google') ? 'block' : 'none';
+    document.getElementById('zoomMeetField').style.display   = (platform === 'zoom')   ? 'block' : 'none';
+    var meetIdField = document.getElementById('meetIdField');
+    var meetIdLabel = document.getElementById('meetIdLabel');
+    if (platform === 'zoom') {
+        meetIdField.style.display = 'block';
+        meetIdLabel.textContent = 'Zoom Meeting ID';
+    } else if (platform === 'google') {
+        meetIdField.style.display = 'block';
+        meetIdLabel.textContent = 'Meeting Code';
+    } else {
+        meetIdField.style.display = 'none';
+    }
+}
+function closeInterviewModal() { document.getElementById('interviewModal').classList.remove('open'); }
+
+function autoFillCandidate() {
+    var sel = document.getElementById('candidateSelector');
+    var opt = sel.options[sel.selectedIndex];
+    if (!opt || !opt.value) return;
+    document.getElementById('iCandidate').value = opt.dataset.name  || '';
+    document.getElementById('iEmail').value     = opt.dataset.email || '';
+    document.getElementById('iRole').value      = opt.dataset.role  || '';
+}
+function saveInterview() {
+    var candidate = document.getElementById('iCandidate').value.trim();
+    var email     = document.getElementById('iEmail').value.trim();
+    var role      = document.getElementById('iRole').value.trim();
+    var date      = document.getElementById('iDate').value;
+    if (!candidate || !email || !role || !date) { alert('Please fill all required fields.'); return; }
+    var mode     = document.getElementById('iMode').value;
+    var meetLink = '';
+    var meetId   = document.getElementById('iMeetId') ? document.getElementById('iMeetId').value.trim() : '';
+    var meetPasscode = document.getElementById('iZoomPasscode') ? document.getElementById('iZoomPasscode').value.trim() : '';
+    if (mode === 'Video Call') {
+        var platform = document.getElementById('iMeetPlatform').value;
+        if (platform === 'zoom')   meetLink = document.getElementById('iZoomLink').value.trim();
+        else if (platform === 'google') meetLink = document.getElementById('iMeetLink').value.trim();
+    }
+    var interviews = getInterviews();
+    var iv = {
+        candidate: candidate,
+        email:     email,
+        role:      role,
+        date:      date,
+        time:      document.getElementById('iTime').value,
+        mode:      mode,
+        round:     document.getElementById('iRound').value,
+        notes:     document.getElementById('iNotes').value.trim(),
+        meetLink:  meetLink,
+        meetId:    meetId,
+        meetPasscode: meetPasscode,
+        company:   admin.companyName,
+        status:    'scheduled',
+        createdAt: new Date().toISOString()
+    };
+    var editIdx = document.getElementById('editInterviewId').value;
+    if (editIdx !== '') { iv.createdAt = interviews[editIdx].createdAt; interviews[editIdx] = iv; }
+    else { interviews.push(iv); }
+    saveInterviews(interviews);
+
+    // Push meet link to candidate's interviewSchedule so interview.html can read it
+    if (meetLink && email) {
+        var candKey = 'interviewSchedule_' + email;
+        var candSchedules = JSON.parse(localStorage.getItem(candKey) || '{}');
+        var schedKey = role + '|||' + admin.companyName;
+        if (!candSchedules[schedKey]) candSchedules[schedKey] = { status: 'pending' };
+        candSchedules[schedKey].adminMeetLink    = meetLink;
+        candSchedules[schedKey].adminMeetId      = meetId;
+        candSchedules[schedKey].adminMeetPasscode = meetPasscode;
+        localStorage.setItem(candKey, JSON.stringify(candSchedules));
+    }
+
+    closeInterviewModal();
+    renderInterviews(); renderDashboard();
+    showToast(editIdx !== '' ? 'Interview updated.' : 'Interview scheduled.');
+    updateUserPanel();
+}
+function deleteInterview(i) {
+    if (!confirm('Delete this interview?')) return;
+    var interviews = getInterviews(); interviews.splice(i, 1); saveInterviews(interviews);
+    renderInterviews(); renderDashboard();
+    showToast('Interview deleted.');
+    updateUserPanel();
+}
+function updateInterviewStatus(i, status) {
+    var interviews = getInterviews();
+    interviews[i].status = status;
+    saveInterviews(interviews);
+    renderInterviews();
+    showToast('Status updated to: ' + status);
+    updateUserPanel();
+}
+
+// ── Render Interviews ─────────────────────────────────────────────────────────
+function renderInterviews() {
+    var interviews = getInterviews();
+    var wrap = document.getElementById('interviewsTableWrap');
+    wrap.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i> Loading candidate responses...</div>';
+    getAllCandidateInterviews(function(candInterviews) {
+
+    var html = '';
+
+    // ── Candidate-side interview responses (from interviewSchedule_* keys) ──
+    if (candInterviews.length) {
+        var confirmed   = candInterviews.filter(function(c) { return c.status === 'confirmed'; });
+        var reschedReq  = candInterviews.filter(function(c) { return c.status === 'reschedule-req'; });
+        var pending     = candInterviews.filter(function(c) { return c.status === 'pending'; });
+
+        html += '<div style="margin-bottom:24px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">' +
+                '<p style="font-size:15px;font-weight:800;color:#14532d;margin:0;"><i class="fas fa-user-check" style="margin-right:8px;color:#16a34a;"></i>Candidate Responses</p>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                    '<span class="badge green"><i class="fas fa-check"></i> ' + confirmed.length + ' Confirmed</span>' +
+                    (reschedReq.length ? '<span class="badge yellow"><i class="fas fa-redo"></i> ' + reschedReq.length + ' Reschedule Req</span>' : '') +
+                    '<span class="badge blue"><i class="fas fa-clock"></i> ' + pending.length + ' Pending</span>' +
+                '</div>' +
+            '</div>' +
+            '<table class="data-table"><thead><tr><th>Candidate</th><th>Job Title</th><th>Company</th><th>Response</th><th>Reschedule Reason</th></tr></thead><tbody>' +
+            candInterviews.map(function(c) {
+                var statusColors = { confirmed:'green', pending:'yellow', 'reschedule-req':'red' };
+                var statusLabels = { confirmed:'Confirmed', pending:'Awaiting Response', 'reschedule-req':'Reschedule Requested' };
+                var statusIcons  = { confirmed:'fa-check-circle', pending:'fa-clock', 'reschedule-req':'fa-redo' };
+                var sc = statusColors[c.status] || 'yellow';
+                return '<tr>' +
+                    '<td><strong>' + esc(c.candidateId) + '</strong></td>' +
+                    '<td>' + esc(c.jobTitle) + '</td>' +
+                    '<td>' + esc(c.company) + '</td>' +
+                    '<td><span class="badge ' + sc + '"><i class="fas ' + (statusIcons[c.status]||'fa-clock') + '" style="margin-right:3px;"></i>' + (statusLabels[c.status]||c.status) + '</span></td>' +
+                    '<td style="font-size:12px;color:#6b7280;max-width:200px;">' + esc(c.rescheduleReason || '—') + '</td>' +
+                '</tr>';
+            }).join('') +
+            '</tbody></table></div>';
+    }
+
+    // ── Admin-scheduled interviews ──
+    html += '<div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+            '<p style="font-size:15px;font-weight:800;color:#14532d;margin:0;"><i class="fas fa-calendar-check" style="margin-right:8px;color:#16a34a;"></i>Admin Scheduled Interviews</p>' +
+        '</div>';
+
+    if (!interviews.length) {
+        html += '<div class="empty"><i class="fas fa-calendar-check"></i>No interviews scheduled yet. Click "Schedule Interview" to add one.</div>';
+    } else {
+        html += '<table class="data-table"><thead><tr><th>Candidate</th><th>Role</th><th>Date</th><th>Time</th><th>Mode</th><th>Round</th><th>Status</th><th>Result</th><th>Actions</th></tr></thead><tbody>' +
+            interviews.map(function(iv, i) {
+                var statusColors = { scheduled:'blue', confirmed:'green', cancelled:'red', completed:'green', rescheduled:'yellow' };
+                var sc = statusColors[iv.status] || 'blue';
+                var resultBadge = '';
+                if (iv.result === 'selected')  resultBadge = '<span class="badge green"><i class="fas fa-check-circle" style="margin-right:3px;"></i>Selected</span>';
+                else if (iv.result === 'rejected') resultBadge = '<span class="badge red"><i class="fas fa-times-circle" style="margin-right:3px;"></i>Rejected</span>';
+                else if (iv.result === 'on-hold')  resultBadge = '<span class="badge yellow"><i class="fas fa-pause-circle" style="margin-right:3px;"></i>On Hold</span>';
+                else resultBadge = '<span style="color:#9ca3af;font-size:12px;">—</span>';
+                var isCompleted = iv.status === 'completed';
+                return '<tr>' +
+                    '<td><strong>' + esc(iv.candidate) + '</strong><br><span style="font-size:11px;color:#9ca3af;">' + esc(iv.email) + '</span></td>' +
+                    '<td>' + esc(iv.role) + '</td>' +
+                    '<td>' + (iv.date ? parseLocalDate(iv.date).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}) : '—') + '</td>' +
+                    '<td>' + esc(iv.time) + '</td>' +
+                    '<td><span class="badge blue"><i class="fas ' + (iv.mode==='Video Call'?'fa-video':iv.mode==='Phone Call'?'fa-phone':'fa-building') + '"></i> ' + esc(iv.mode) + '</span>' +
+                        (iv.meetLink ? '<br><a href="' + esc(iv.meetLink) + '" target="_blank" style="font-size:11px;color:#1a73e8;font-weight:600;display:inline-flex;align-items:center;gap:3px;margin-top:3px;"><i class="fab fa-google"></i>Meet Link</a>' : '') +
+                    '</td>' +
+                    '<td>' + esc(iv.round) + '</td>' +
+                    '<td><span class="badge ' + sc + '">' + esc(iv.status) + '</span></td>' +
+                    '<td>' + resultBadge + (iv.feedback ? '<br><span style="font-size:11px;color:#6b7280;max-width:140px;display:inline-block;white-space:normal;">' + esc(iv.feedback) + '</span>' : '') + '</td>' +
+                    '<td style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+                        '<button class="btn-edit" onclick="openInterviewModal(' + i + ')"><i class="fas fa-edit"></i></button>' +
+                        '<button class="btn-danger" onclick="deleteInterview(' + i + ')"><i class="fas fa-trash"></i></button>' +
+                        (isCompleted && !iv.result ?
+                            '<button onclick="setInterviewDecision(' + i + ',\'selected\')" style="background:#dcfce7;color:#166534;border:1.5px solid #86efac;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"><i class="fas fa-check"></i> Selected</button>' +
+                            '<button onclick="setInterviewDecision(' + i + ',\'rejected\')" style="background:#fee2e2;color:#dc2626;border:1.5px solid #fca5a5;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;"><i class="fas fa-times"></i> Rejected</button>'
+                        : !isCompleted && !iv.result ?
+                            '<span style="font-size:11px;color:#9ca3af;font-style:italic;">Mark as Completed first</span>'
+                        : '') +
+                        '<select onchange="updateInterviewStatus(' + i + ', this.value)" style="padding:5px 8px;border:1.5px solid #d1d5db;border-radius:6px;font-size:12px;cursor:pointer;">' +
+                            ['scheduled','confirmed','completed','cancelled','rescheduled'].map(function(s) {
+                                return '<option value="' + s + '"' + (iv.status===s?' selected':'') + '>' + s.charAt(0).toUpperCase()+s.slice(1) + '</option>';
+                            }).join('') +
+                        '</select>' +
+                    '</td></tr>';
+            }).join('') + '</tbody></table>';
+    }
+    html += '</div>';
+
+    if (!interviews.length && !candInterviews.length) {
+        wrap.innerHTML = '<div class="empty"><i class="fas fa-calendar-check"></i>No interviews yet. Schedule one or wait for candidates to qualify assessments.</div>';
+        return;
+    }
+    wrap.innerHTML = html;
+    }); // end getAllCandidateInterviews callback
+}
+
+// ── Interview Result Modal ────────────────────────────────────────────────────
+function openResultModal(i) {
+    var iv = getInterviews()[i];
+    if (!iv) return;
+    document.getElementById('resultInterviewId').value = i;
+    document.getElementById('resultCandidateInfo').innerHTML =
+        '<strong>' + esc(iv.candidate) + '</strong> &nbsp;·&nbsp; ' + esc(iv.role) +
+        ' &nbsp;·&nbsp; ' + esc(iv.round) +
+        (iv.date ? ' &nbsp;·&nbsp; ' + parseLocalDate(iv.date).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}) : '');
+    document.getElementById('rVerdict').value  = iv.result  || '';
+    document.getElementById('rFeedback').value = iv.feedback || '';
+    document.getElementById('resultModal').classList.add('open');
+}
+function closeResultModal() { document.getElementById('resultModal').classList.remove('open'); }
+
+// ── Set interview decision (Selected / Rejected) ──────────────────────────────
+function setInterviewDecision(i, decision) {
+    var interviews = getInterviews();
+    var iv = interviews[i];
+    if (!iv) return;
+    if (!confirm('Mark ' + esc(iv.candidate) + ' as ' + decision.toUpperCase() + '?')) return;
+
+    iv.result = decision;
+    iv.status = 'completed';
+    iv.decidedAt = new Date().toISOString();
+    saveInterviews(interviews);
+
+    // Push result notification to DB so candidate sees it in My Interviews
+    var message = decision === 'selected'
+        ? '🎉 Congratulations! You have been selected for the ' + (iv.role || 'role') + ' position at ' + (admin.companyName || 'our company') + '. We will contact you shortly with further details.'
+        : '😔 Thank you for interviewing for the ' + (iv.role || 'role') + ' position at ' + (admin.companyName || 'our company') + '. Unfortunately, we will not be moving forward at this time. Better luck next time!';
+
+    fetch('/api/interview/result-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            candidateEmail: iv.email,
+            role:           iv.role,
+            company:        admin.companyName,
+            decision:       decision,
+            message:        message,
+            adminEmail:     admin.identifier
+        })
+    }).then(function(r){ return r.json(); }).then(function(d){ console.log('Notify result:', d); }).catch(function(e){ console.error('Notify error:', e); });
+
+    // Also persist to DB if interview has _id
+    if (iv._id) {
+        fetch('/api/interview/result', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ adminEmail: admin.identifier, interviewId: iv._id, result: decision, feedback: message })
+        }).catch(function() {});
+    }
+
+    renderInterviews();
+    showToast(decision === 'selected' ? '✅ Candidate marked as Selected.' : '❌ Candidate marked as Rejected.');
+}
+
+function saveInterviewResult() {
+    var i       = parseInt(document.getElementById('resultInterviewId').value);
+    var verdict = document.getElementById('rVerdict').value;
+    var feedback = document.getElementById('rFeedback').value.trim();
+    if (!verdict) { alert('Please select a verdict.'); return; }
+
+    var interviews = getInterviews();
+    interviews[i].result   = verdict;
+    interviews[i].feedback = feedback;
+    if (verdict === 'selected' || verdict === 'rejected') interviews[i].status = 'completed';
+    saveInterviews(interviews);
+
+    var iv = interviews[i];
+
+    // Always push result notification to DB so candidate sees it in My Interviews
+    var message = verdict === 'selected'
+        ? 'Congratulations! You have been selected for the ' + (iv.role||'role') + ' position at ' + (admin.companyName||'our company') + '. We will contact you shortly with further details.'
+        : 'Thank you for interviewing for the ' + (iv.role||'role') + ' position at ' + (admin.companyName||'our company') + '. Unfortunately, we will not be moving forward at this time. Better luck next time!';
+
+    // Save to localStorage immediately so user panel picks it up even without server
+    var resultKey = 'interviewResult_' + (iv.email || '').toLowerCase();
+    localStorage.setItem(resultKey, JSON.stringify({
+        role: iv.role, company: admin.companyName, decision: verdict, message: message, savedAt: new Date().toISOString()
+    }));
+
+    fetch('/api/interview/result-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            candidateEmail: iv.email,
+            role:           iv.role,
+            company:        admin.companyName,
+            decision:       verdict,
+            message:        message,
+            adminEmail:     admin.identifier
+        })
+    }).then(function(r){ return r.json(); }).then(function(d){ console.log('Notify result:', d); }).catch(function(e){ console.error('Notify error:', e); });
+
+    // Also persist to DB if interview has _id
+    if (iv._id) {
+        fetch('/api/interview/result', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ adminEmail: admin.identifier, interviewId: iv._id, result: verdict, feedback: feedback })
+        }).catch(function() {});
+    }
+
+    closeResultModal();
+    renderInterviews();
+    renderTracker();
+    showToast(verdict === 'selected' ? '? Candidate marked as Selected.' : '? Candidate marked as Rejected.');
+}
+
+// ── Render Applicants ─────────────────────────────────────────────────────────
+function renderApplicants() {
+    var applicants = getAllApplicants();
+    var wrap = document.getElementById('applicantsTableWrap');
+    if (!applicants.length) { wrap.innerHTML = '<div class="empty"><i class="fas fa-users"></i>No qualified candidates found for your company\'s jobs yet.</div>'; return; }
+
+    var total = applicants.length;
+
+    wrap.innerHTML =
+        '<div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">' +
+            '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px;">' +
+                '<i class="fas fa-users" style="color:#16a34a;font-size:18px;"></i>' +
+                '<div><div style="font-size:20px;font-weight:800;color:#14532d;">' + total + '</div><div style="font-size:11px;color:#6b7280;">Qualified Candidates</div></div>' +
+            '</div>' +
+            '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px;">' +
+                '<i class="fas fa-trophy" style="color:#16a34a;font-size:18px;"></i>' +
+                '<div><div style="font-size:20px;font-weight:800;color:#14532d;">≥50%</div><div style="font-size:11px;color:#6b7280;">Min. Pass Score</div></div>' +
+            '</div>' +
+        '</div>' +
+        '<table class="data-table"><thead><tr><th>Candidate</th><th>Job Title</th><th>Company</th><th>Score</th><th>Sector</th><th>Date</th><th>Status</th></tr></thead><tbody>' +
+        applicants.map(function(a) {
+            return '<tr>' +
+                '<td><strong>' + esc(a.candidateId) + '</strong></td>' +
+                '<td>' + esc(a.jobTitle || '—') + '</td>' +
+                '<td>' + esc(a.company || '—') + '</td>' +
+                '<td>' +
+                    '<div style="display:flex;align-items:center;gap:8px;">' +
+                        '<div style="flex:1;height:6px;background:#e5e7eb;border-radius:3px;min-width:60px;">' +
+                            '<div style="height:6px;border-radius:3px;background:#16a34a;width:' + Math.min(a.pct||0,100) + '%;"></div>' +
+                        '</div>' +
+                        '<span style="font-weight:700;color:#166534;font-size:13px;">' + (a.pct||0) + '%</span>' +
+                    '</div>' +
+                '</td>' +
+                '<td><span class="badge ' + (a.sector==='IT'?'blue':'green') + '">' + esc(a.sector || 'IT') + '</span></td>' +
+                '<td style="font-size:12px;color:#6b7280;">' + (a.date ? new Date(a.date).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}) : '—') + '</td>' +
+                '<td><span class="badge green"><i class="fas fa-check" style="margin-right:3px;"></i>Qualified</span></td>' +
+            '</tr>';
+        }).join('') + '</tbody></table>';
+}
+
+// ── Render Results ────────────────────────────────────────────────────────────
+function renderResults() {
+    var applicants = getAllApplicants();
+    var wrap = document.getElementById('resultsTableWrap');
+    if (!applicants.length) { wrap.innerHTML = '<div class="empty"><i class="fas fa-chart-bar"></i>No qualified assessment results found for your company.</div>'; return; }
+
+    var avgPct = Math.round(applicants.reduce(function(s,a) { return s + (a.pct||0); }, 0) / applicants.length);
+
+    wrap.innerHTML =
+        '<div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">' +
+            '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px;">' +
+                '<i class="fas fa-chart-line" style="color:#16a34a;font-size:18px;"></i>' +
+                '<div><div style="font-size:20px;font-weight:800;color:#14532d;">' + avgPct + '%</div><div style="font-size:11px;color:#6b7280;">Avg Score</div></div>' +
+            '</div>' +
+            '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px;">' +
+                '<i class="fas fa-trophy" style="color:#16a34a;font-size:18px;"></i>' +
+                '<div><div style="font-size:20px;font-weight:800;color:#14532d;">' + applicants.length + '</div><div style="font-size:11px;color:#6b7280;">Qualified</div></div>' +
+            '</div>' +
+        '</div>' +
+        '<table class="data-table"><thead><tr><th>Candidate</th><th>Job</th><th>Score</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Sector</th><th>Date</th><th>Result</th></tr></thead><tbody>' +
+        applicants.map(function(a) {
+            return '<tr>' +
+                '<td><strong>' + esc(a.candidateId) + '</strong></td>' +
+                '<td>' + esc(a.jobTitle || '—') + '</td>' +
+                '<td>' +
+                    '<div style="display:flex;align-items:center;gap:8px;">' +
+                        '<div style="flex:1;height:6px;background:#e5e7eb;border-radius:3px;min-width:50px;">' +
+                            '<div style="height:6px;border-radius:3px;background:#16a34a;width:' + Math.min(a.pct||0,100) + '%;"></div>' +
+                        '</div>' +
+                        '<span style="font-weight:800;color:#166534;font-size:13px;">' + (a.pct||0) + '%</span>' +
+                    '</div>' +
+                '</td>' +
+                '<td><span style="color:#16a34a;font-weight:700;">' + (a.correct||0) + '</span></td>' +
+                '<td><span style="color:#dc2626;font-weight:700;">' + (a.wrong||0) + '</span></td>' +
+                '<td><span style="color:#9ca3af;font-weight:700;">' + (a.skipped||0) + '</span></td>' +
+                '<td><span class="badge ' + (a.sector==='IT'?'blue':'green') + '">' + esc(a.sector || 'IT') + '</span></td>' +
+                '<td style="font-size:12px;color:#6b7280;">' + (a.date ? new Date(a.date).toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}) : '—') + '</td>' +
+                '<td><span class="badge green">Pass</span></td>' +
+            '</tr>';
+        }).join('') + '</tbody></table>';
+}
+
+// ── Render Profile ────────────────────────────────────────────────────────────
+function renderProfile() {
+    var card = document.getElementById('profileCard');
+    card.innerHTML =
+        '<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:2px solid #dcfce7;">' +
+            '<div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:3px solid #16a34a;display:flex;align-items:center;justify-content:center;font-size:28px;color:#166534;flex-shrink:0;"><i class="fas fa-user-shield"></i></div>' +
+            '<div><p style="font-size:19px;font-weight:800;color:#14532d;margin:0;">' + esc(admin.fullName||'Admin') + '</p>' +
+            '<p style="font-size:13px;color:#6b7280;margin:4px 0 0;">' + esc(admin.designation||'') + ' · ' + esc(admin.companyName||'') + '</p></div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">' +
+            profileRow('fa-building','Company', admin.companyName) +
+            profileRow('fa-id-badge','Employer ID', admin.employerId) +
+            profileRow('fa-industry','Industry', admin.industry) +
+            profileRow('fa-users','Company Size', admin.companySize) +
+            profileRow('fa-envelope','Email', admin.email) +
+            profileRow('fa-phone','Mobile', admin.mobile) +
+            profileRow('fa-briefcase','Designation', admin.designation) +
+            profileRow('fa-globe','Website', admin.website || '—') +
+        '</div>' +
+        '<div style="margin-top:20px;">' +
+            '<p style="font-size:12px;font-weight:700;color:#166534;text-transform:uppercase;margin:0 0 8px;letter-spacing:.5px;">Company Address</p>' +
+            '<p style="font-size:13px;color:#374151;">' + esc(admin.companyAddress||'—') + '</p>' +
+        '</div>' +
+        (admin.photoData ? '<div style="margin-top:20px;"><p style="font-size:12px;font-weight:700;color:#166534;text-transform:uppercase;margin:0 0 8px;letter-spacing:.5px;">Verification Photo</p><img src="' + admin.photoData + '" style="width:120px;height:120px;border-radius:12px;object-fit:cover;border:3px solid #bbf7d0;"></div>' : '');
+}
+function profileRow(icon, label, value) {
+    return '<div style="background:#f0fdf4;border-radius:10px;padding:12px;border:1px solid #dcfce7;">' +
+        '<p style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;margin:0 0 4px;letter-spacing:.4px;"><i class="fas ' + icon + '" style="margin-right:5px;"></i>' + label + '</p>' +
+        '<p style="font-size:14px;color:#1f2937;font-weight:600;margin:0;">' + esc(value||'—') + '</p>' +
+    '</div>';
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function parseLocalDate(dateStr) {
+    if (!dateStr) return new Date();
+    var parts = dateStr.split('-');
+    if (parts.length === 3) return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    return new Date(dateStr);
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showToast(msg) {
+    var t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3500);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// Sync existing localStorage data to DB on load
+syncJobsToDB(getJobs(), function(ok) {
+    if (!ok) console.warn('Jobs sync failed — server may not be running');
+});
+syncInterviewsToDB(getInterviews(), function(ok) {
+    if (!ok) console.warn('Interviews sync failed — server may not be running');
+    else console.log('✅ Interviews synced to DB on load');
+});
+loadFromDB();
+
+// ── Selection Tracker ─────────────────────────────────────────────────────────
+function renderTracker() {
+    var applicants  = getAllApplicants();
+    var interviews  = getInterviews();
+    var roleFilter  = (document.getElementById('tfRole')   || {}).value || '';
+    var statusFilter= (document.getElementById('tfStatus') || {}).value || '';
+    var scoreFilter = parseInt((document.getElementById('tfScore') || {}).value || '0');
+
+    // Populate role filter
+    var roles = [...new Set(applicants.map(function(a){ return a.jobTitle||''; }).filter(Boolean))].sort();
+    var roleSel = document.getElementById('tfRole');
+    if (roleSel && roleSel.options.length <= 1) {
+        roles.forEach(function(r){ var o=document.createElement('option'); o.value=r; o.textContent=r; roleSel.appendChild(o); });
+    }
+
+    // Build unified candidate list
+    var candidates = applicants.map(function(a) {
+        var iv = interviews.find(function(i){ return i.email && i.email.toLowerCase()===a.candidateId.toLowerCase() && (i.role||'').toLowerCase()===(a.jobTitle||'').toLowerCase(); });
+        var finalStatus = iv && iv.result ? iv.result : (iv ? 'interviewed' : 'qualified');
+        return { email: a.candidateId, role: a.jobTitle||'—', company: a.company||'—', score: a.pct||0, date: a.date,
+                 ivStatus: iv ? iv.status : '—', ivResult: iv ? (iv.result||'pending') : '—',
+                 ivDate: iv ? iv.date : '', ivRound: iv ? iv.round : '',
+                 finalStatus, iv };
+    });
+
+    // Apply filters
+    if (roleFilter)   candidates = candidates.filter(function(c){ return c.role === roleFilter; });
+    if (statusFilter) candidates = candidates.filter(function(c){ return c.finalStatus === statusFilter; });
+    if (scoreFilter)  candidates = candidates.filter(function(c){ return c.score >= scoreFilter; });
+
+    // Summary cards
+    var total      = candidates.length;
+    var qualified  = candidates.filter(function(c){ return c.score >= 50; }).length;
+    var scheduled  = candidates.filter(function(c){ return c.ivStatus !== '—'; }).length;
+    var selected   = candidates.filter(function(c){ return c.finalStatus === 'selected'; }).length;
+    var rejected   = candidates.filter(function(c){ return c.finalStatus === 'rejected'; }).length;
+
+    var summaryCards = [
+        { label:'Total Candidates', val:total,     icon:'fa-users',          bg:'#eff6ff', color:'#2563eb' },
+        { label:'Qualified',        val:qualified,  icon:'fa-check-circle',   bg:'#f0fdf4', color:'#16a34a' },
+        { label:'Interviews',       val:scheduled,  icon:'fa-calendar-check', bg:'#fef3c7', color:'#d97706' },
+        { label:'Selected',         val:selected,   icon:'fa-trophy',         bg:'#f0fdf4', color:'#166534' },
+        { label:'Rejected',         val:rejected,   icon:'fa-times-circle',   bg:'#fef2f2', color:'#dc2626' },
+    ];
+    document.getElementById('trackerSummary').innerHTML = summaryCards.map(function(s){
+        return '<div style="background:#fff;border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 6px rgba(0,0,0,0.06);border-top:3px solid ' + s.color + ';">' +
+            '<div style="width:44px;height:44px;border-radius:10px;background:' + s.bg + ';display:flex;align-items:center;justify-content:center;font-size:18px;color:' + s.color + ';flex-shrink:0;"><i class="fas ' + s.icon + '"></i></div>' +
+            '<div><div style="font-size:22px;font-weight:900;color:#14532d;">' + s.val + '</div><div style="font-size:11px;color:#6b7280;font-weight:500;">' + s.label + '</div></div>' +
+        '</div>';
+    }).join('');
+
+    var wrap = document.getElementById('trackerTableWrap');
+    if (!candidates.length) {
+        wrap.innerHTML = '<div class="empty"><i class="fas fa-route"></i>No candidates found. Adjust filters or wait for assessments.</div>';
+        return;
+    }
+
+    var statusBadge = function(s) {
+        var map = { selected:'<span class="badge green"><i class="fas fa-trophy"></i> Selected</span>',
+                    rejected:'<span class="badge red"><i class="fas fa-times-circle"></i> Rejected</span>',
+                    interviewed:'<span class="badge blue"><i class="fas fa-calendar-check"></i> Interviewed</span>',
+                    qualified:'<span class="badge green"><i class="fas fa-check"></i> Qualified</span>',
+                    pending:'<span class="badge yellow"><i class="fas fa-clock"></i> Pending</span>' };
+        return map[s] || '<span class="badge yellow">' + esc(s) + '</span>';
+    };
+
+    wrap.innerHTML = '<div style="overflow-x:auto;">' +
+        '<table class="data-table"><thead><tr>' +
+            '<th>Candidate</th><th>Job Role</th><th>Assessment Score</th>' +
+            '<th>Interview Status</th><th>Interview Result</th><th>Final Status</th><th>Actions</th>' +
+        '</tr></thead><tbody>' +
+        candidates.map(function(c, i) {
+            var scoreBar = '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<div style="flex:1;height:6px;background:#e5e7eb;border-radius:3px;min-width:50px;">' +
+                    '<div style="height:6px;border-radius:3px;background:' + (c.score>=70?'#16a34a':c.score>=50?'#f59e0b':'#dc2626') + ';width:' + Math.min(c.score,100) + '%;"></div>' +
+                '</div>' +
+                '<span style="font-weight:800;color:' + (c.score>=70?'#166534':c.score>=50?'#92400e':'#991b1b') + ';font-size:13px;">' + c.score + '%</span>' +
+            '</div>';
+            var ivStatusBadge = c.ivStatus === '—'
+                ? '<span style="color:#9ca3af;font-size:12px;">Not Scheduled</span>'
+                : '<span class="badge ' + ({scheduled:'blue',confirmed:'green',completed:'green',cancelled:'red',rescheduled:'yellow'}[c.ivStatus]||'blue') + '">' + esc(c.ivStatus) + '</span>';
+            return '<tr>' +
+                '<td><strong>' + esc(c.email) + '</strong><br><span style="font-size:11px;color:#9ca3af;">' + esc(c.company) + '</span>' +
+                    '<br><span id="resume_' + esc(c.email.replace(/[@.]/g,'_')) + '" style="font-size:11px;color:#9ca3af;">Loading resume...</span>' +
+                '</td>' +
+                '<td>' + esc(c.role) + '</td>' +
+                '<td>' + scoreBar + '</td>' +
+                '<td>' + ivStatusBadge + (c.ivDate ? '<br><span style="font-size:11px;color:#6b7280;">' + (parseLocalDate(c.ivDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})) + '</span>' : '') + '</td>' +
+                '<td>' + (c.ivResult && c.ivResult !== '—' && c.ivResult !== 'pending' ? statusBadge(c.ivResult) : '<span style="color:#9ca3af;font-size:12px;">—</span>') + '</td>' +
+                '<td>' + statusBadge(c.finalStatus) + '</td>' +
+                '<td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                    (!c.iv
+                        ? '<button data-email="' + esc(c.email) + '" data-role="' + esc(c.role) + '" onclick="scheduleForCandidate(this.dataset.email,this.dataset.role)" style="padding:6px 14px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><i class="fas fa-calendar-plus"></i> Schedule</button>'
+                        : '<button data-email="' + esc(c.email) + '" data-role="' + esc(c.role) + '" data-current="' + esc(c.finalStatus) + '" onclick="setTrackerResult(this.dataset.email,this.dataset.role,this.dataset.current)" style="padding:6px 14px;background:#f0fdf4;color:#16a34a;border:1.5px solid #bbf7d0;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><i class="fas fa-pen"></i> Update Result</button>') +
+                    '<button data-idx="' + i + '" onclick="showTimeline(parseInt(this.dataset.idx))" style="padding:6px 14px;background:#eff6ff;color:#2563eb;border:1.5px solid #bfdbfe;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><i class="fas fa-stream"></i> Timeline</button>' +
+                '</td>' +
+            '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+
+    // Store for timeline
+    window._trackerCandidates = candidates;
+
+    // Fetch resume info for each candidate
+    candidates.forEach(function(c) {
+        var spanId = 'resume_' + c.email.replace(/[@.]/g, '_');
+        fetch('/api/user/resume/' + encodeURIComponent(c.email))
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                var span = document.getElementById(spanId);
+                if (!span) return;
+                if (d.resumeName && d.resumeData) {
+                    span.innerHTML = '<a href="' + d.resumeData + '" download="' + esc(d.resumeName) + '" style="color:#2563eb;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:3px;"><i class="fas fa-file-alt"></i> ' + esc(d.resumeName) + '</a>';
+                } else if (d.resumeName) {
+                    span.innerHTML = '<span style="color:#d97706;"><i class="fas fa-file-alt"></i> ' + esc(d.resumeName) + ' (no file)</span>';
+                } else {
+                    span.innerHTML = '<span style="color:#9ca3af;font-style:italic;">No resume</span>';
+                }
+            })
+            .catch(function() {
+                var span = document.getElementById(spanId);
+                if (span) span.innerHTML = '<span style="color:#9ca3af;font-style:italic;">—</span>';
+            });
+    });
+}
+
+function setTrackerResult(email, role, currentStatus) {
+    var options = ['selected', 'rejected', 'on-hold'];
+    var choice = prompt(
+        'Set result for ' + email + ' (' + role + '):\n\nType: selected, rejected, or on-hold\nCurrent: ' + (currentStatus || 'none'),
+        currentStatus === 'selected' || currentStatus === 'rejected' ? currentStatus : 'selected'
+    );
+    if (!choice) return;
+    choice = choice.trim().toLowerCase();
+    if (options.indexOf(choice) === -1) { alert('Invalid. Use: selected, rejected, or on-hold'); return; }
+
+    var message = choice === 'selected'
+        ? 'Congratulations! You have been selected for the ' + role + ' position at ' + (admin.companyName || 'our company') + '. We will contact you shortly with further details.'
+        : 'Thank you for interviewing for the ' + role + ' position at ' + (admin.companyName || 'our company') + '. Unfortunately, we will not be moving forward at this time. Better luck next time!';
+
+    // Save to localStorage keyed by candidate email � user panel reads this
+    var resultKey = 'interviewResult_' + email.toLowerCase();
+    localStorage.setItem(resultKey, JSON.stringify({
+        role: role, company: admin.companyName, decision: choice, message: message, savedAt: new Date().toISOString()
+    }));
+
+    // Update in getInterviews() if found
+    var interviews = getInterviews();
+    var iv = interviews.find(function(x) { return x.email && x.email.toLowerCase() === email.toLowerCase() && (x.role||'').toLowerCase() === role.toLowerCase(); });
+    if (iv) { iv.result = choice; iv.status = 'completed'; saveInterviews(interviews); }
+
+    // Push to DB notification
+    fetch('/api/interview/result-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ candidateEmail: email, role: role, company: admin.companyName, decision: choice, message: message, adminEmail: admin.identifier })
+    }).catch(function() {});
+
+    renderTracker();
+    showToast(choice === 'selected' ? '? Marked as Selected � user panel updated.' : '? Marked as Rejected � user panel updated.');
+}
+
+function scheduleForCandidate(email, role) {
+    // Fetch candidate's full name from DB
+    fetch('/api/user/profile?identifier=' + encodeURIComponent(email))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var fullName = (data.user && data.user.fullName) ? data.user.fullName : email;
+            _openQuickSchedule(email, role, fullName);
+        })
+        .catch(function() { _openQuickSchedule(email, role, email); });
+}
+
+function _openQuickSchedule(email, role, fullName) {
+    document.getElementById('qs_name').textContent  = fullName;
+    document.getElementById('qs_email').textContent = email;
+    document.getElementById('qs_role').textContent  = role;
+    document.getElementById('qs_meetlink').value    = '';
+    document.getElementById('qs_date').value        = '';
+    document.getElementById('qs_time').value        = '10:00 AM';
+    window._qsEmail = email;
+    window._qsRole  = role;
+    document.getElementById('quickScheduleModal').style.display = 'flex';
+}
+
+function closeQuickSchedule() {
+    document.getElementById('quickScheduleModal').style.display = 'none';
+}
+
+function saveQuickSchedule() {
+    var date     = document.getElementById('qs_date').value;
+    var time     = document.getElementById('qs_time').value;
+    var meetLink = document.getElementById('qs_meetlink').value.trim();
+    var email    = window._qsEmail;
+    var role     = window._qsRole;
+
+    if (!date) { alert('Please select an interview date.'); return; }
+    if (!meetLink) { alert('Please enter a Google Meet link.'); return; }
+
+    // Build interview object and save
+    var interviews = getInterviews();
+    var iv = {
+        candidate:   email,
+        email:       email,
+        role:        role,
+        date:        date,
+        time:        time,
+        mode:        'Video Call',
+        round:       'Final Round',
+        meetLink:    meetLink,
+        status:      'scheduled',
+        createdAt:   new Date().toISOString()
+    };
+    interviews.push(iv);
+    saveInterviews(interviews);
+
+    closeQuickSchedule();
+    renderTracker();
+    updateUserPanel();
+    showToast('✅ Interview scheduled and candidate notified.');
+}
+
+function clearTrackerFilters() {
+    ['tfRole','tfStatus','tfScore'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+    renderTracker();
+}
+
+function showTimeline(idx) {
+    var c = (window._trackerCandidates || [])[idx];
+    if (!c) return;
+    var steps = [
+        { icon:'fa-clipboard-list', color:'#16a34a', label:'Assessment Taken', detail:'Score: ' + c.score + '% — ' + (c.score>=50?'Qualified':'Not Qualified'), done:true },
+        { icon:'fa-calendar-check', color:'#2563eb', label:'Interview Scheduled', detail: c.iv ? (c.ivDate ? parseLocalDate(c.ivDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) + ' · ' + (c.iv.round||'') : 'Scheduled') : 'Not yet scheduled', done:!!c.iv },
+        { icon:'fa-video',          color:'#7c3aed', label:'Interview Completed', detail: c.iv && c.iv.status==='completed' ? 'Completed' : (c.iv ? 'Status: ' + c.iv.status : 'Pending'), done:!!(c.iv && c.iv.status==='completed') },
+        { icon:'fa-trophy',         color: c.finalStatus==='selected'?'#16a34a':c.finalStatus==='rejected'?'#dc2626':'#9ca3af',
+          label:'Final Decision',   detail: c.finalStatus==='selected'?'🎉 Selected!':c.finalStatus==='rejected'?'❌ Rejected':'⏳ Pending',
+          done: c.finalStatus==='selected'||c.finalStatus==='rejected' }
+    ];
+    document.getElementById('timelineContent').innerHTML =
+        '<div style="font-size:14px;font-weight:700;color:#1f2937;margin-bottom:16px;">' + esc(c.email) + ' — ' + esc(c.role) + '</div>' +
+        steps.map(function(s, i) {
+            return '<div style="display:flex;gap:14px;margin-bottom:' + (i<steps.length-1?'0':'0') + ';">' +
+                '<div style="display:flex;flex-direction:column;align-items:center;">' +
+                    '<div style="width:36px;height:36px;border-radius:50%;background:' + (s.done?s.color:'#e5e7eb') + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+                        '<i class="fas ' + s.icon + '" style="color:#fff;font-size:14px;"></i>' +
+                    '</div>' +
+                    (i<steps.length-1 ? '<div style="width:2px;flex:1;background:' + (s.done?s.color+'44':'#e5e7eb') + ';min-height:28px;margin:4px 0;"></div>' : '') +
+                '</div>' +
+                '<div style="padding-bottom:20px;">' +
+                    '<p style="font-size:13px;font-weight:700;color:' + (s.done?'#1f2937':'#9ca3af') + ';margin:6px 0 3px;">' + s.label + '</p>' +
+                    '<p style="font-size:12px;color:#6b7280;margin:0;">' + s.detail + '</p>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    document.getElementById('timelineModal').style.display = 'flex';
+}
+</script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

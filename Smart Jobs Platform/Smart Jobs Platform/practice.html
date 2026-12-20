@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice & Prep - Hexinone</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body{background:#f3f4f6;min-height:100vh;}
+.prep-hero{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:2.5rem 0 2rem;text-align:center;}
+.prep-hero h1{font-size:2rem;font-weight:800;margin:0 0 8px;}
+.prep-hero p{font-size:14px;opacity:.88;margin:0;}
+.section{padding:2rem 0;}
+/* Breadcrumb */
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7280;margin-bottom:24px;flex-wrap:wrap;}
+.breadcrumb span{cursor:pointer;color:#16a34a;font-weight:600;}
+.breadcrumb span:hover{text-decoration:underline;}
+.breadcrumb i{font-size:10px;color:#d1d5db;}
+/* Type tabs */
+.type-tabs{display:flex;gap:12px;justify-content:center;margin-bottom:28px;}
+.type-tab{padding:10px 32px;border-radius:24px;border:2px solid #16a34a;background:#fff;color:#16a34a;font-weight:700;cursor:pointer;font-size:15px;transition:all .2s;display:flex;align-items:center;gap:8px;}
+.type-tab.active,.type-tab:hover{background:#16a34a;color:#fff;}
+/* Company grid */
+.company-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px;}
+@media(max-width:600px){.company-logos{grid-template-columns:repeat(2,1fr);}}
+.company-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 14px 16px;background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;cursor:pointer;font-size:14px;font-weight:600;color:#374151;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:center;min-height:115px;}
+.company-chip:hover{border-color:#16a34a;background:#f0fdf4;color:#16a34a;transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.12);}
+.company-chip img{width:96px;height:56px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;}
+.company-chip .co-sub{font-size:11px;color:#9ca3af;font-weight:500;margin-top:-4px;}
+/* Role grid */
+.role-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.role-card{background:#fff;border:2px solid #e5e7eb;border-radius:12px;padding:18px 20px;cursor:pointer;transition:all .2s;box-shadow:0 1px 6px rgba(0,0,0,.05);}
+.role-card:hover{border-color:#16a34a;background:#f0fdf4;}
+.role-card .ri{font-size:22px;color:#16a34a;margin-bottom:8px;}
+.role-card .rn{font-size:14px;font-weight:700;color:#1f2937;margin-bottom:3px;}
+.role-card .rm{font-size:11px;color:#9ca3af;}
+/* Section header */
+.sec-hdr{font-size:18px;font-weight:800;color:#1f2937;margin:0 0 6px;display:flex;align-items:center;gap:10px;}
+.sec-sub{font-size:13px;color:#6b7280;margin:0 0 20px;}
+/* Company detail hero */
+.co-detail-hero{border-radius:14px;padding:24px 28px;color:#fff;display:flex;align-items:center;gap:18px;margin-bottom:24px;flex-wrap:wrap;}
+.co-detail-logo{background:#fff;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:center;}
+.co-detail-logo img{width:86px;height:52px;object-fit:contain;}
+.co-detail-info h2{font-size:20px;font-weight:800;margin:0 0 4px;}
+.co-detail-info p{font-size:13px;opacity:.88;margin:0;}
+/* Tabs */
+.tabs{display:flex;gap:4px;background:#fff;border-radius:10px;padding:4px;box-shadow:0 1px 6px rgba(0,0,0,.06);margin-bottom:22px;}
+.tab-btn{flex:1;padding:9px 8px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#6b7280;background:transparent;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.tab-btn.active{background:#16a34a;color:#fff;}
+/* Paper cards */
+.paper-list{display:flex;flex-direction:column;gap:12px;}
+.paper-card{background:#fff;border-radius:12px;padding:18px 22px;box-shadow:0 1px 8px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.paper-info h4{font-size:15px;font-weight:700;color:#1f2937;margin:0 0 4px;}
+.paper-info p{font-size:12px;color:#6b7280;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.btn-attempt{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap;}
+.btn-attempt:hover{background:#15803d;}
+/* Mock grid */
+.mock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.mock-card{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 1px 8px rgba(0,0,0,.06);border-top:4px solid #16a34a;}
+.mock-card h4{font-size:14px;font-weight:700;color:#1f2937;margin:0 0 5px;}
+.mock-card p{font-size:12px;color:#6b7280;margin:0 0 12px;line-height:1.6;}
+.mock-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.mock-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#f0fdf4;color:#16a34a;}
+.mock-tag.orange{background:#fef3c7;color:#92400e;}
+.mock-tag.blue{background:#eff6ff;color:#1d4ed8;}
+/* Quiz overlay */
+.quiz-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+.quiz-box{background:#fff;border-radius:16px;width:100%;max-width:680px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.quiz-header{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:18px 26px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;}
+.quiz-header h3{font-size:15px;font-weight:800;margin:0;}
+.quiz-timer{font-size:17px;font-weight:800;font-family:monospace;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:8px;}
+.quiz-timer.warn{background:rgba(251,191,36,.4);}
+.quiz-timer.danger{background:rgba(239,68,68,.4);}
+.quiz-body{padding:24px;}
+.quiz-progress{height:4px;background:#e5e7eb;border-radius:4px;margin-bottom:18px;}
+.quiz-progress-bar{height:100%;background:#16a34a;border-radius:4px;transition:width .3s;}
+.quiz-q-num{font-size:12px;font-weight:700;color:#6b7280;margin-bottom:10px;}
+.quiz-q-text{font-size:15px;font-weight:600;color:#1f2937;margin-bottom:16px;line-height:1.6;}
+.quiz-options{display:flex;flex-direction:column;gap:9px;}
+.quiz-opt{display:flex;align-items:center;gap:12px;padding:11px 15px;border:2px solid #e5e7eb;border-radius:10px;cursor:pointer;font-size:14px;color:#374151;transition:all .15s;}
+.quiz-opt:hover{border-color:#86efac;background:#f0fdf4;}
+.quiz-opt.selected{border-color:#16a34a;background:#f0fdf4;color:#16a34a;font-weight:700;}
+.quiz-opt.correct{border-color:#16a34a;background:#dcfce7;color:#166534;font-weight:700;}
+.quiz-opt.wrong{border-color:#dc2626;background:#fee2e2;color:#991b1b;font-weight:700;}
+.quiz-opt .opt-letter{width:26px;height:26px;border-radius:50%;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.quiz-opt.selected .opt-letter{background:#16a34a;color:#fff;}
+.quiz-opt.correct .opt-letter{background:#16a34a;color:#fff;}
+.quiz-opt.wrong .opt-letter{background:#dc2626;color:#fff;}
+.quiz-explanation{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:8px;padding:11px 14px;font-size:13px;color:#166534;margin-top:12px;display:none;line-height:1.6;}
+.quiz-footer{padding:0 24px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.quiz-palette{display:flex;flex-wrap:wrap;gap:5px;}
+.qp-btn{width:28px;height:28px;border-radius:6px;border:2px solid #e5e7eb;background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:#374151;}
+.qp-btn.answered{background:#dcfce7;border-color:#16a34a;color:#166534;}
+.qp-btn.current{border-color:#16a34a;color:#16a34a;}
+.btn-quiz-nav{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+.btn-quiz-prev{background:#f3f4f6;color:#374151;}
+.btn-quiz-next,.btn-quiz-submit{background:#16a34a;color:#fff;}
+.btn-quiz-next:hover,.btn-quiz-submit:hover{background:#15803d;}
+/* Result */
+.result-circle{width:100px;height:100px;border-radius:50%;border:6px solid #16a34a;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 18px;}
+.result-pct{font-size:24px;font-weight:800;}
+.result-lbl{font-size:10px;color:#9ca3af;font-weight:600;}
+.stat-row{display:flex;justify-content:center;gap:22px;margin-bottom:18px;flex-wrap:wrap;}
+.stat-item{text-align:center;}
+.stat-val{font-size:20px;font-weight:800;color:#1f2937;}
+.stat-key{font-size:11px;color:#9ca3af;font-weight:600;}
+.review-item{background:#f8fafc;border-radius:10px;padding:14px 16px;margin-bottom:10px;border-left:4px solid #e5e7eb;}
+.review-item.correct{border-left-color:#16a34a;}
+.review-item.wrong{border-left-color:#dc2626;}
+.review-item.skipped{border-left-color:#f59e0b;}
+.review-q{font-size:13px;font-weight:600;color:#1f2937;margin-bottom:6px;}
+.review-ans{font-size:12px;margin-bottom:3px;}
+.review-exp{font-size:11px;color:#6b7280;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <div class="logo"><img src="Hexinonee1_logo.jpeg" alt="Hexinone" width="120"></div>
+    <div class="nav-links" style="align-items:center;gap:20px;">
+      <a href="index.html" style="font-size:14px;">Home</a>
+      <a href="jobs.html" style="font-size:14px;">Job Explore</a>
+      <a href="results.html" style="font-size:14px;">My Assessment</a>
+      <a href="interview.html" style="font-size:14px;"><i class="fas fa-calendar-check"></i> My Interviews</a>
+      <div class="nav-dropdown" style="position:relative;display:inline-block;">
+        <a href="#" onclick="var m=document.getElementById('practiceDropdown');if(m){m.classList.toggle('open');}return false;" style="font-size:14px;color:#15803d;font-weight:700;display:flex;align-items:center;gap:4px;"><i class="fas fa-book-open"></i> Practice <i class="fas fa-chevron-down" style="font-size:10px;margin-left:2px;"></i></a>
+        <div class="nav-dropdown-menu" id="practiceDropdown">
+          <a href="practice.html"><i class="fas fa-clipboard-list" style="margin-right:7px;color:#16a34a;"></i>Practice Tests</a>
+          <a href="learning-hub.html"><i class="fas fa-graduation-cap" style="margin-right:7px;color:#16a34a;"></i>Learning Hub</a>
+        </div>
+      </div>
+      <div id="userNav"></div>
+    </div>
+  </div>
+</nav>
+
+<div class="prep-hero">
+  <h1><i class="fas fa-book-open"></i> Practice & Prep</h1>
+  <p>Select your sector → company → role to get targeted previous papers and mock tests</p>
+</div>
+
+<!-- STEP 1: IT / Non-IT -->
+<div id="pageStep1">
+  <section class="section">
+    <div class="container">
+      <div class="type-tabs">
+        <button class="type-tab" id="tabIT" onclick="setType('IT')"><i class="fas fa-laptop-code"></i> IT Companies</button>
+        <button class="type-tab" id="tabNonIT" onclick="setType('NonIT')"><i class="fas fa-briefcase"></i> Non-IT Companies</button>
+      </div>
+      <div id="companyGridSection">
+        <p id="companyGridTitle" style="font-size:18px;font-weight:700;color:#1f2937;text-align:center;margin:0 0 18px;"></p>
+        <div class="company-logos" id="companyGrid"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- STEP 2: Role Selection -->
+<div id="pageStep2" style="display:none;">
+  <section class="section">
+    <div class="container" style="max-width:900px;">
+      <div class="breadcrumb">
+        <span onclick="goStep(1)"><i class="fas fa-home"></i> Home</span>
+        <i class="fas fa-chevron-right"></i>
+        <span id="bc2Co"></span>
+        <i class="fas fa-chevron-right"></i>
+        <span style="color:#374151;cursor:default;">Select Role</span>
+      </div>
+      <div class="co-detail-hero" id="coHero2"></div>
+      <p class="sec-hdr"><i class="fas fa-user-tie" style="color:#16a34a;"></i> Select Your Role</p>
+      <p class="sec-sub">Questions will be tailored to the role you choose</p>
+      <div class="role-grid" id="roleGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- STEP 3: Papers + Mocks -->
+<div id="pageStep3" style="display:none;">
+  <section class="section">
+    <div class="container" style="max-width:900px;padding-bottom:60px;">
+      <div class="breadcrumb">
+        <span onclick="goStep(1)"><i class="fas fa-home"></i> Home</span>
+        <i class="fas fa-chevron-right"></i>
+        <span id="bc3Co" onclick="goStep(2)"></span>
+        <i class="fas fa-chevron-right"></i>
+        <span id="bc3Role" style="color:#374151;cursor:default;"></span>
+      </div>
+      <div class="co-detail-hero" id="coHero3"></div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabPapers" onclick="switchTab('papers')"><i class="fas fa-file-alt"></i> Previous Papers</button>
+        <button class="tab-btn" id="tabMock" onclick="switchTab('mock')"><i class="fas fa-tasks"></i> Mock Tests</button>
+      </div>
+      <div id="tabContentPapers"></div>
+      <div id="tabContentMock" style="display:none;"></div>
+    </div>
+  </section>
+</div>
+
+<!-- QUIZ MODAL -->
+<div id="quizOverlay" class="quiz-overlay" style="display:none;">
+  <div class="quiz-box">
+
+    <!-- Monitor Bar removed from practice page -->
+
+    <div class="quiz-header">
+      <div>
+        <h3 id="quizTitle">Quiz</h3>
+        <div style="font-size:11px;opacity:.8;margin-top:2px;" id="quizSubtitle"></div>
+      </div>
+      <div class="quiz-timer" id="quizTimer">20:00</div>
+    </div>
+    <div class="quiz-body">
+      <div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgressBar" style="width:0%"></div></div>
+      <div class="quiz-q-num">Question <span id="quizQNum">1</span> of <span id="quizQTotal">10</span></div>
+      <div class="quiz-q-text" id="quizQText"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-explanation" id="quizExplanation"></div>
+    </div>
+    <div class="quiz-footer">
+      <div class="quiz-palette" id="quizPalette"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-quiz-nav btn-quiz-prev" onclick="quizPrev()"><i class="fas fa-chevron-left"></i> Prev</button>
+        <button class="btn-quiz-nav btn-quiz-next" id="quizNextBtn" onclick="quizNext()">Next <i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div id="resultOverlay" class="quiz-overlay" style="display:none;">
+  <div class="quiz-box">
+    <div class="quiz-header" style="background:linear-gradient(135deg,#16a34a,#15803d);">
+      <h3><i class="fas fa-poll"></i> Your Result</h3>
+      <button onclick="closeResult()" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;">Close</button>
+    </div>
+    <div class="quiz-body" style="text-align:center;">
+      <div class="result-circle" id="resCircle">
+        <span class="result-pct" id="resPct">0%</span>
+        <span class="result-lbl">SCORE</span>
+      </div>
+      <p id="resVerdict" style="font-size:15px;font-weight:700;margin:0 0 14px;"></p>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" id="resCorrect" style="color:#16a34a;">0</div><div class="stat-key">Correct</div></div>
+        <div class="stat-item"><div class="stat-val" id="resWrong" style="color:#dc2626;">0</div><div class="stat-key">Wrong</div></div>
+        <div class="stat-item"><div class="stat-val" id="resSkipped" style="color:#f59e0b;">0</div><div class="stat-key">Skipped</div></div>
+      </div>
+      <div id="reviewList" style="text-align:left;max-height:300px;overflow-y:auto;"></div>
+    </div>
+    <div style="padding:0 24px 22px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button onclick="retryQuiz()" style="flex:1;padding:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;"><i class="fas fa-redo"></i> Retry</button>
+      <button onclick="closeResult()" style="flex:1;padding:10px;background:#f3f4f6;color:#374151;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">Back to Tests</button>
+    </div>
+  </div>
+</div>
+
+<!-- MediaPipe scripts removed from practice page -->
+<script src="practice-data.js"></script>
+<script src="practice-datanonit.js"></script>
+<script>
+// ── State ─────────────────────────────────────────────────────
+var state = { type:'IT', company:null, role:null };
+var quiz  = { questions:[], current:0, answers:[], timer:null, totalSec:0, type:'', idx:0 };
+
+// ── Step navigation ───────────────────────────────────────────
+function goStep(n) {
+  document.getElementById('pageStep1').style.display = n===1?'block':'none';
+  document.getElementById('pageStep2').style.display = n===2?'block':'none';
+  document.getElementById('pageStep3').style.display = n===3?'block':'none';
+}
+
+function setType(t) {
+  state.type = t;
+  document.getElementById('tabIT').classList.toggle('active', t==='IT');
+  document.getElementById('tabNonIT').classList.toggle('active', t==='NonIT');
+  renderCompanyGrid();
+}
+
+function renderCompanyGrid() {
+  var list = (state.type==='IT') ? (typeof IT_COMPANIES !== 'undefined' ? IT_COMPANIES : []) : (typeof NONIT_COMPANIES !== 'undefined' ? NONIT_COMPANIES : []);
+  var roles = (typeof ROLES !== 'undefined' && ROLES[state.type]) ? ROLES[state.type] : [];
+  var titleEl = document.getElementById('companyGridTitle');
+  if (titleEl) titleEl.textContent = state.type==='IT' ? 'IT Companies' : 'Non-IT Companies';
+  var grid = document.getElementById('companyGrid');
+  if (!grid) return;
+  if (!list.length) {
+    grid.innerHTML = '<p style="color:#6b7280;text-align:center;grid-column:1/-1;">No companies found. Please refresh the page.</p>';
+    return;
+  }
+  grid.innerHTML = list.map(function(c){
+    return '<div class="company-chip" onclick="openCompany(\''+c.id+'\')">'
+      +'<img src="'+c.logo+'" alt="'+c.name+'" style="width:96px;height:56px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;" '
+      +'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
+      +'<div style="width:80px;height:50px;border-radius:10px;background:'+c.color+';display:none;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;">'+c.name.slice(0,2).toUpperCase()+'</div>'
+      +'<span>'+c.name+'</span>'
+      +'<span class="co-sub">'+roles.length+' Roles</span>'
+      +'</div>';
+  }).join('');
+}
+
+function openCompany(id) {
+  var list = state.type==='IT' ? IT_COMPANIES : NONIT_COMPANIES;
+  state.company = list.find(function(c){ return c.id===id; });
+  document.getElementById('bc2Co').textContent = state.company.name;
+  renderCoHero('coHero2');
+  var roles = ROLES[state.type];
+  document.getElementById('roleGrid').innerHTML = roles.map(function(r){
+    return '<div class="role-card" onclick="openRole(\''+r.id+'\')">'
+      +'<div class="ri"><i class="fas '+r.icon+'"></i></div>'
+      +'<div class="rn">'+r.name+'</div>'
+      +'<div class="rm">'+r.papers+' Papers · '+r.mocks+' Mocks</div>'
+      +'</div>';
+  }).join('');
+  goStep(2);
+}
+
+function openRole(rid) {
+  var roles = ROLES[state.type];
+  state.role = roles.find(function(r){ return r.id===rid; });
+  document.getElementById('bc3Co').textContent = state.company.name;
+  document.getElementById('bc3Role').textContent = state.role.name;
+  renderCoHero('coHero3');
+  switchTab('papers');
+  goStep(3);
+}
+
+function renderCoHero(elId) {
+  var c = state.company, r = state.role;
+  var sub = r ? r.name : 'Select a role';
+  document.getElementById(elId).style.background = 'linear-gradient(135deg,'+c.color+','+c.color+'cc)';
+  document.getElementById(elId).innerHTML =
+    '<div class="co-detail-logo"><img src="'+c.logo+'" alt="'+c.name+'"></div>'
+    +'<div class="co-detail-info"><h2>'+c.name+'</h2><p>'+sub+'</p></div>';
+}
+
+function switchTab(tab) {
+  document.getElementById('tabPapers').classList.toggle('active', tab==='papers');
+  document.getElementById('tabMock').classList.toggle('active', tab==='mock');
+  document.getElementById('tabContentPapers').style.display = tab==='papers'?'block':'none';
+  document.getElementById('tabContentMock').style.display = tab==='mock'?'block':'none';
+  if (tab==='papers') renderPapers(); else renderMocks();
+}
+
+function getQSet() {
+  var key = state.company.id+'_'+state.role.id;
+  return QB[key] || QB['generic_'+state.role.id] || QB['generic'];
+}
+
+function renderPapers() {
+  var data = getQSet();
+  var locked = !hasActivePlan();
+  var html = '<div class="paper-list">';
+  data.papers.forEach(function(p,i){
+    html += '<div class="paper-card">'
+      +'<div class="paper-info"><h4>'+p.title+'</h4>'
+      +'<p><span><i class="fas fa-calendar"></i> '+p.year+'</span>'
+      +'<span><i class="fas fa-clock"></i> '+p.duration+' min</span>'
+      +'<span><i class="fas fa-question-circle"></i> '+p.questions.length+' Qs</span>'
+      +'<span><i class="fas fa-tag"></i> '+p.topic+'</span></p></div>'
+      +(locked
+        ? '<button class="btn-attempt" style="background:#6b7280;" onclick="startQuiz(\'paper\','+i+')"><i class="fas fa-lock"></i> Locked</button>'
+        : '<button class="btn-attempt" onclick="startQuiz(\'paper\','+i+')"><i class="fas fa-play"></i> Attempt</button>')
+      +'</div>';
+  });
+  html += '</div>';
+  if (locked) {
+    html += '<div style="text-align:center;margin-top:18px;padding:14px;background:#fef3c7;border:1.5px solid #fde68a;border-radius:10px;font-size:13px;color:#92400e;">'
+      +'<i class="fas fa-lock" style="margin-right:6px;"></i>'
+      +'Practice tests require the <strong>Monthly Plan (₹499)</strong>. '
+      +'<a href="payment.html" style="color:#16a34a;font-weight:700;text-decoration:underline;">Get Plan</a>'
+      +'</div>';
+  }
+  document.getElementById('tabContentPapers').innerHTML = html;
+}
+
+function renderMocks() {
+  var data = getQSet();
+  var locked = !hasActivePlan();
+  var html = '<div class="mock-grid">';
+  data.mocks.forEach(function(m,i){
+    html += '<div class="mock-card">'
+      +'<h4>'+m.title+'</h4><p>'+m.desc+'</p>'
+      +'<div class="mock-meta">'
+      +'<span class="mock-tag"><i class="fas fa-clock"></i> '+m.duration+' min</span>'
+      +'<span class="mock-tag orange"><i class="fas fa-question-circle"></i> '+m.questions.length+' Qs</span>'
+      +'<span class="mock-tag blue"><i class="fas fa-signal"></i> '+m.level+'</span>'
+      +'</div>'
+      +(locked
+        ? '<button class="btn-attempt" style="background:#6b7280;" onclick="startQuiz(\'mock\','+i+')"><i class="fas fa-lock"></i> Locked</button>'
+        : '<button class="btn-attempt" onclick="startQuiz(\'mock\','+i+')"><i class="fas fa-play"></i> Start</button>')
+      +'</div>';
+  });
+  html += '</div>';
+  if (locked) {
+    html += '<div style="text-align:center;margin-top:18px;padding:14px;background:#fef3c7;border:1.5px solid #fde68a;border-radius:10px;font-size:13px;color:#92400e;">'
+      +'<i class="fas fa-lock" style="margin-right:6px;"></i>'
+      +'Practice tests require the <strong>Monthly Plan (₹499)</strong>. '
+      +'<a href="payment.html" style="color:#16a34a;font-weight:700;text-decoration:underline;">Get Plan</a>'
+      +'</div>';
+  }
+  document.getElementById('tabContentMock').innerHTML = html;
+}
+
+// ── Quiz Engine ───────────────────────────────────────────────
+function hasActivePlan() {
+  var ud  = JSON.parse(localStorage.getItem('user') || '{}');
+  var key = 'userPlan_' + (ud.identifier || 'guest');
+  var plan = JSON.parse(localStorage.getItem(key) || 'null');
+  if (!plan) return false;
+  // Only monthly plan (₹499) grants practice access
+  return plan.type === 'monthly' && Date.now() < plan.expiresAt;
+}
+
+function showPlanLock() {
+  var overlay = document.getElementById('planLockOverlay');
+  if (overlay) { overlay.style.display = 'flex'; return; }
+  var el = document.createElement('div');
+  el.id = 'planLockOverlay';
+  el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  el.innerHTML = `
+    <div style="background:#fff;border-radius:18px;width:100%;max-width:420px;padding:36px 32px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+      <div style="width:72px;height:72px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:32px;">🔒</div>
+      <h2 style="font-size:20px;font-weight:800;color:#1f2937;margin:0 0 8px;">Practice Tests Locked</h2>
+      <p style="font-size:14px;color:#6b7280;margin:0 0 6px;">Practice tests are available exclusively for</p>
+      <div style="display:inline-flex;align-items:center;gap:8px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 20px;margin:0 0 20px;">
+        <span style="font-size:22px;">📅</span>
+        <div style="text-align:left;">
+          <div style="font-size:15px;font-weight:800;color:#16a34a;">Monthly Plan — ₹499</div>
+          <div style="font-size:12px;color:#6b7280;">Unlimited practice tests for 30 days</div>
+        </div>
+      </div>
+      <ul style="text-align:left;font-size:13px;color:#374151;margin:0 0 22px;padding-left:20px;line-height:2;">
+        <li>✅ Unlimited practice tests</li>
+        <li>✅ All companies &amp; roles</li>
+        <li>✅ Previous year papers + mock tests</li>
+        <li>✅ Detailed explanations</li>
+      </ul>
+      <a href="payment.html?plan=monthly&from=practice" style="display:block;padding:13px;background:#16a34a;color:#fff;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;margin-bottom:10px;">
+        <i class="fas fa-crown"></i> Get Monthly Plan — ₹499
+      </a>
+      <button onclick="document.getElementById('planLockOverlay').style.display='none';"
+        style="width:100%;padding:11px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
+        Maybe Later
+      </button>
+    </div>`;
+  document.body.appendChild(el);
+}
+
+function startQuiz(type, idx) {
+  if (!hasActivePlan()) { showPlanLock(); return; }
+  var data = getQSet();
+  var set = type==='paper' ? data.papers[idx] : data.mocks[idx];
+  quiz.questions = set.questions;
+  quiz.current = 0;
+  quiz.answers = new Array(set.questions.length).fill(-1);
+  quiz.type = type; quiz.idx = idx;
+  quiz.totalSec = set.duration * 60;
+  document.getElementById('quizTitle').textContent = set.title;
+  document.getElementById('quizSubtitle').textContent = state.company.name+' · '+state.role.name+' · '+set.questions.length+' Questions · '+set.duration+' min';
+  document.getElementById('quizOverlay').style.display = 'flex';
+  renderQuestion(); startTimer(); startMonitor();
+}
+
+function renderQuestion() {
+  var q = quiz.questions[quiz.current], total = quiz.questions.length;
+  document.getElementById('quizQNum').textContent = quiz.current+1;
+  document.getElementById('quizQTotal').textContent = total;
+  document.getElementById('quizProgressBar').style.width = ((quiz.current+1)/total*100)+'%';
+  document.getElementById('quizQText').textContent = q.q;
+  document.getElementById('quizExplanation').style.display = 'none';
+  var letters=['A','B','C','D'], answered=quiz.answers[quiz.current];
+  document.getElementById('quizOptions').innerHTML = q.opts.map(function(o,i){
+    var cls='quiz-opt';
+    if(answered!==-1){ if(i===q.ans) cls+=' correct'; else if(i===answered) cls+=' wrong'; }
+    else if(i===answered) cls+=' selected';
+    return '<div class="'+cls+'" onclick="selectOpt('+i+')">'
+      +'<span class="opt-letter">'+letters[i]+'</span>'+o+'</div>';
+  }).join('');
+  if(answered!==-1){ var e=document.getElementById('quizExplanation'); e.textContent='💡 '+q.exp; e.style.display='block'; }
+  var isLast = quiz.current===total-1;
+  var nb = document.getElementById('quizNextBtn');
+  nb.innerHTML = isLast ? 'Submit <i class="fas fa-check"></i>' : 'Next <i class="fas fa-chevron-right"></i>';
+  nb.onclick = isLast ? submitQuiz : quizNext;
+  renderPalette();
+}
+
+function selectOpt(i){ if(quiz.answers[quiz.current]!==-1) return; quiz.answers[quiz.current]=i; renderQuestion(); }
+function quizNext(){ if(quiz.current<quiz.questions.length-1){ quiz.current++; renderQuestion(); } }
+function quizPrev(){ if(quiz.current>0){ quiz.current--; renderQuestion(); } }
+function goToQ(i){ quiz.current=i; renderQuestion(); }
+
+function renderPalette(){
+  document.getElementById('quizPalette').innerHTML = quiz.questions.map(function(_,i){
+    var cls='qp-btn'+(i===quiz.current?' current':quiz.answers[i]!==-1?' answered':'');
+    return '<button class="'+cls+'" onclick="goToQ('+i+')">'+(i+1)+'</button>';
+  }).join('');
+}
+
+function startTimer(){
+  clearInterval(quiz.timer);
+  var rem=quiz.totalSec;
+  function tick(){
+    var m=Math.floor(rem/60),s=rem%60,el=document.getElementById('quizTimer');
+    el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    el.className='quiz-timer'+(rem<=60?' danger':rem<=180?' warn':'');
+    if(rem--<=0){ clearInterval(quiz.timer); submitQuiz(); }
+  }
+  tick(); quiz.timer=setInterval(tick,1000);
+}
+
+function submitQuiz(){
+  clearInterval(quiz.timer);
+  stopMonitor();
+  document.getElementById('quizOverlay').style.display='none';
+  var correct=0,wrong=0,skipped=0;
+  quiz.questions.forEach(function(q,i){
+    if(quiz.answers[i]===-1) skipped++;
+    else if(quiz.answers[i]===q.ans) correct++;
+    else wrong++;
+  });
+  var pct=Math.round(correct/quiz.questions.length*100);
+  document.getElementById('resPct').textContent=pct+'%';
+  document.getElementById('resCorrect').textContent=correct;
+  document.getElementById('resWrong').textContent=wrong;
+  document.getElementById('resSkipped').textContent=skipped;
+  document.getElementById('resVerdict').textContent=pct>=80?'Excellent! 🎉':pct>=60?'Good Job! 👍':pct>=40?'Keep Practicing 📚':'Needs Improvement 💪';
+  document.getElementById('resCircle').style.borderColor=pct>=60?'#16a34a':'#dc2626';
+  document.getElementById('reviewList').innerHTML=quiz.questions.map(function(q,i){
+    var s=quiz.answers[i]===-1?'skipped':quiz.answers[i]===q.ans?'correct':'wrong';
+    return '<div class="review-item '+s+'">'
+      +'<div class="review-q">'+(i+1)+'. '+q.q+'</div>'
+      +'<div class="review-ans" style="color:'+(s==='correct'?'#16a34a':s==='wrong'?'#dc2626':'#f59e0b')+'">'
+      +(quiz.answers[i]===-1?'Not answered':'Your answer: '+q.opts[quiz.answers[i]])+'</div>'
+      +(s!=='correct'?'<div class="review-ans" style="color:#16a34a">Correct: '+q.opts[q.ans]+'</div>':'')
+      +'<div class="review-exp">'+q.exp+'</div></div>';
+  }).join('');
+  document.getElementById('resultOverlay').style.display='flex';
+}
+
+function retryQuiz(){ document.getElementById('resultOverlay').style.display='none'; startQuiz(quiz.type,quiz.idx); }
+function closeResult(){ document.getElementById('resultOverlay').style.display='none'; }
+
+// ── Face/Voice Detection removed from practice page ──
+var monitor = { warns: 0, closed: false, warnCd: false };
+function updateWarnPips() {}
+function monitorWarn(msg) {}
+function setFaceStatus(txt, color) {}
+function onMonitorResults(results) {}
+function startMonitorNoise(stream) {}
+async function startMonitor() {}
+function stopMonitor() {}
+
+// ── Init ──────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',function(){
+  var u=JSON.parse(localStorage.getItem('user')||'{}');
+  var nav=document.getElementById('userNav');
+  if(u.loggedIn){
+    nav.innerHTML='<button onclick="window.location.href=\'index.html\'" style="display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;background:#16a34a;color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;"><i class="fas fa-user-circle" style="font-size:18px;"></i>'+(u.fullName||u.identifier)+'</button>';
+  } else {
+    nav.innerHTML='<a href="role-select.html" class="btn-login" style="text-decoration:none;padding:.5rem 1.5rem;">Login</a><a href="role-select.html?mode=signup" class="btn-signup" style="text-decoration:none;padding:.5rem 1.5rem;">Sign Up</a>';
+  }
+
+  // ── Monthly plan gate — only ₹499 monthly plan gets access ──
+  if (!hasActivePlan()) {
+    document.querySelector('.prep-hero').style.display = 'none';
+    document.querySelector('.section').innerHTML = `
+      <div style="max-width:460px;margin:60px auto;text-align:center;padding:0 20px;">
+        <div style="width:80px;height:80px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;">🔒</div>
+        <h2 style="font-size:22px;font-weight:800;color:#1f2937;margin:0 0 10px;">Practice Tests — Monthly Plan Only</h2>
+        <p style="font-size:14px;color:#6b7280;margin:0 0 20px;">Practice tests are exclusively available for users on the <strong>Monthly Plan (₹499)</strong>. Upgrade to unlock unlimited practice.</p>
+        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:18px 22px;margin:0 0 24px;text-align:left;">
+          <div style="font-size:15px;font-weight:800;color:#16a34a;margin-bottom:10px;"><i class="fas fa-crown"></i> Monthly Plan — ₹499 / month</div>
+          <ul style="font-size:13px;color:#374151;margin:0;padding-left:18px;line-height:2.2;">
+            <li>✅ Unlimited practice tests</li>
+            <li>✅ All companies &amp; roles (IT + Non-IT)</li>
+            <li>✅ Previous year papers + mock tests</li>
+            <li>✅ Detailed answer explanations</li>
+            <li>✅ Unlimited job assessments</li>
+          </ul>
+        </div>
+        <a href="payment.html?plan=monthly&from=practice" style="display:block;padding:14px;background:#16a34a;color:#fff;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;margin-bottom:12px;">
+          <i class="fas fa-crown"></i> Get Monthly Plan — ₹499
+        </a>
+        <a href="javascript:history.back()" style="display:block;padding:12px;background:#f3f4f6;color:#374151;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;">
+          ← Go Back
+        </a>
+      </div>`;
+    return;
+  }
+
+  // Ensure company grid section is visible
+  var cgs = document.getElementById('companyGridSection');
+  if (cgs) cgs.style.display = 'block';
+  setType('IT');
+});
+</script>
+
+<button onclick="closeQuizAndGoBack()" style="position:fixed;bottom:20px;left:20px;background:#00ff88;color:#000;border:none;padding:12px 18px;border-radius:30px;font-size:14px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.3);z-index:9999;font-weight:600;"><i class="fas fa-arrow-left" style="margin-right:6px;"></i>Previous</button>
+<script>
+function closeQuizAndGoBack() {
+    var qo = document.getElementById('quizOverlay');
+    var ro = document.getElementById('resultOverlay');
+    if (qo && qo.style.display !== 'none') {
+        // Quiz is open — close it and go back to company list
+        qo.style.display = 'none';
+        stopMonitor();
+    } else if (ro && ro.style.display !== 'none') {
+        ro.style.display = 'none';
+    } else {
+        // On main practice page — go back to practice page (reload to reset)
+        window.location.href = 'practice.html';
+    }
+}
+</script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

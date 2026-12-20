@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - Hexinone</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="recruiter-body">
+    <nav class="dashboard-nav">
+        <div class="logo">
+            <img src="Hexinonee1_logo.jpeg" alt="Hexinone Logo" class="logo-img">
+            <span class="logo-text"></span>
+        </div>
+        <div class="nav-menu">
+            <a href="#dashboard" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="#post-job"><i class="fas fa-plus-circle"></i> Post Job</a>
+            <a href="#applications"><i class="fas fa-users"></i> Applications</a>
+            <a href="#interviews"><i class="fas fa-calendar-alt"></i> Interviews</a>
+        </div>
+        <div class="nav-user">
+            <div class="notifications">
+                <i class="fas fa-bell"></i>
+                <span class="badge">5</span>
+            </div>
+            <div class="user-menu" onclick="toggleUserMenu()">
+                <span id="companyName">Company</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="recruiter-container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="recruiter-section active">
+            <h1>Recruiter Dashboard</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-briefcase"></i>
+                    <h3 id="activeJobs">0</h3>
+                    <p>Active Jobs</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-file-alt"></i>
+                    <h3 id="totalApplications">0</h3>
+                    <p>Total Applications</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-check"></i>
+                    <h3 id="shortlisted">0</h3>
+                    <p>Shortlisted</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <h3 id="scheduledInterviews">0</h3>
+                    <p>Scheduled Interviews</p>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h2>Recent Applications</h2>
+                <div id="recentApplications"></div>
+            </div>
+        </section>
+
+        <!-- Post Job Section -->
+        <section id="post-job" class="recruiter-section">
+            <h1>Post a New Job</h1>
+            <form id="postJobForm" class="job-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Job Title *</label>
+                        <input type="text" id="jobTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department *</label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="IT">IT</option>
+                            <option value="Non-IT">Non-IT</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Experience Required *</label>
+                        <input type="text" id="experience" placeholder="e.g., 2-5 years" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="location" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Salary Range *</label>
+                        <input type="text" id="salary" placeholder="e.g., 5-8 LPA" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Type *</label>
+                        <select id="jobType" required>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Job Description *</label>
+                    <textarea id="jobDescription" rows="6" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Required Skills *</label>
+                    <input type="text" id="skills" placeholder="Comma separated skills" required>
+                </div>
+                <div class="form-group">
+                    <label>Application Deadline *</label>
+                    <input type="date" id="deadline" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Post Job
+                </button>
+            </form>
+        </section>
+
+        <!-- Applications Section -->
+        <section id="applications" class="recruiter-section">
+            <h1>Job Applications</h1>
+            <div class="filters">
+                <select id="jobFilter" onchange="filterApplications()">
+                    <option value="all">All Jobs</option>
+                </select>
+                <select id="statusFilter" onchange="filterApplications()">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="shortlisted">Shortlisted</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="applications-table" id="applicationsTable"></div>
+        </section>
+
+        <!-- Interviews Section -->
+        <section id="interviews" class="recruiter-section">
+            <h1>Schedule Interviews</h1>
+            <div class="interviews-calendar" id="interviewsCalendar"></div>
+        </section>
+    </div>
+
+    <!-- Candidate Detail Modal -->
+    <div id="candidateModal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('candidateModal')">&times;</span>
+            <div id="candidateDetails"></div>
+        </div>
+    </div>
+    <!-- Previous Page Button -->
+<button class="back-button" onclick="goBack()">
+    <i class="fas fa-arrow-left"></i> Previous
+</button>
+
+<style>
+.back-button{
+position:fixed;
+bottom:20px;
+left:20px;
+background:#00ff88;
+color:black;
+border:none;
+padding:12px 18px;
+border-radius:30px;
+font-size:14px;
+cursor:pointer;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+z-index:9999;
+}
+
+.back-button:hover{
+background:#00cc6a;
+}
+</style>
+
+<script>
+function goBack(){
+  if (document.referrer && document.referrer !== window.location.href) {
+    window.history.back();
+  } else {
+    window.location.href = 'index.html';
+  }
+}
+</script>
+<script>
+
+if(localStorage.getItem("userLoggedIn") !== "true"){
+alert("Please login first");
+window.location.href="index.html";
+}
+
+</script>
+<button onclick="logout()">Logout</button>
+
+<script>
+function logout(){
+localStorage.removeItem("userLoggedIn");
+window.location.href="index.html";
+}
+</script>
+
+    <script src="recruiter.js"></script>
+    <script src="mobile-view.js"></script>
+</body>
+</html>

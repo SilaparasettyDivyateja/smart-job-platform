@@ -1,0 +1,689 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Hexinone</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { background: var(--gray-50); min-height: 100vh; }
+        .page { display: none; } .page.active { display: block; }
+        .pay-nav { background:#fff; box-shadow:0 2px 4px rgba(0,0,0,0.08); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; }
+        .pay-nav img { height:36px; }
+        .container-sm { max-width:760px; margin:0 auto; padding:0 20px; }
+        .card { background:#fff; border-radius:14px; padding:32px; box-shadow:0 2px 12px rgba(0,0,0,0.08); margin:28px auto; }
+        .card h2 { font-size:22px; color:#1f2937; margin-bottom:6px; }
+        .card .sub { color:#6b7280; font-size:14px; margin-bottom:28px; }
+        .plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-bottom:28px; }
+        .plan-card { border:2px solid #e5e7eb; border-radius:14px; padding:24px 20px; cursor:pointer; transition:all 0.2s; text-align:center; position:relative; }
+        .plan-card:hover { border-color:var(--primary-blue); box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+        .plan-card.selected { border-color:var(--primary-blue); background:#eff6ff; }
+        .plan-card .popular-badge { position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--primary-blue); color:#fff; font-size:11px; font-weight:700; padding:3px 14px; border-radius:12px; white-space:nowrap; }
+        .plan-card .plan-icon { font-size:32px; margin-bottom:12px; }
+        .plan-card h3 { font-size:16px; font-weight:700; color:#1f2937; margin:0 0 6px; }
+        .plan-card .price { font-size:28px; font-weight:800; color:var(--primary-blue); margin:8px 0 4px; }
+        .plan-card .price span { font-size:14px; font-weight:400; color:#6b7280; }
+        .plan-card .plan-desc { font-size:13px; color:#6b7280; margin:0 0 14px; }
+        .plan-card ul { list-style:none; padding:0; margin:0; text-align:left; }
+        .plan-card ul li { font-size:13px; color:#374151; padding:4px 0; display:flex; align-items:center; gap:8px; }
+        .plan-card ul li i { color:#16a34a; font-size:11px; }
+        .pay-tabs { display:flex; gap:0; border:1.5px solid #e5e7eb; border-radius:10px; overflow:hidden; margin-bottom:24px; }
+        .pay-tab { flex:1; padding:11px; text-align:center; font-size:14px; font-weight:600; cursor:pointer; background:#f9fafb; color:#6b7280; border:none; transition:all 0.2s; }
+        .pay-tab.active { background:var(--primary-blue); color:#fff; }
+        .form-group { margin-bottom:18px; }
+        .form-group label { display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:6px; }
+        .form-group input { width:100%; padding:11px 14px; border:1.5px solid #d1d5db; border-radius:8px; font-size:14px; outline:none; transition:border 0.2s; box-sizing:border-box; }
+        .form-group input:focus { border-color:var(--primary-blue); }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .btn-pay { width:100%; padding:14px; background:var(--primary-blue); color:#fff; border:none; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; transition:background 0.2s; }
+        .btn-pay:hover { background:var(--dark-blue); }
+        .secure-note { display:flex; align-items:center; gap:8px; font-size:12px; color:#6b7280; justify-content:center; margin-top:12px; }
+        .upi-wrap { text-align:center; }
+        .qr-box { display:inline-block; padding:16px; background:#fff; border:2px solid #e5e7eb; border-radius:14px; margin:16px 0; box-shadow:0 4px 16px rgba(0,0,0,0.08); }
+        #qrcode img, #qrcode canvas { display:block; }
+        .upi-id-badge { display:inline-flex; align-items:center; gap:8px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:700; color:#1e40af; margin-bottom:16px; }
+        .upi-steps { text-align:left; background:#f9fafb; border-radius:10px; padding:14px 18px; margin:16px 0; }
+        .upi-steps p { font-size:13px; color:#374151; margin:5px 0; display:flex; align-items:center; gap:8px; }
+        .upi-steps .step-num { width:20px; height:20px; background:var(--primary-blue); color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .btn-paid { width:100%; padding:14px; background:#16a34a; color:#fff; border:none; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; margin-top:8px; }
+        .btn-paid:hover { background:#15803d; }
+        .verify-icon { font-size:56px; color:var(--primary-blue); text-align:center; margin-bottom:16px; }
+        .otp-inputs { display:flex; gap:12px; justify-content:center; margin:20px 0; }
+        .otp-inputs input { width:52px; height:56px; text-align:center; font-size:22px; border:1.5px solid #d1d5db; border-radius:8px; outline:none; }
+        .otp-inputs input:focus { border-color:var(--primary-blue); }
+        .success-icon { font-size:64px; color:#16a34a; text-align:center; margin-bottom:16px; }
+        .plan-summary { background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:16px; margin:16px 0; }
+        .plan-summary p { font-size:14px; color:#374151; margin:5px 0; }
+        .btn-start { width:100%; padding:16px; background:#16a34a; color:#fff; border:none; border-radius:10px; font-size:17px; font-weight:700; cursor:pointer; transition:background 0.2s; display:flex; align-items:center; justify-content:center; gap:10px; }
+        .btn-start:hover { background:#15803d; }
+        @media(max-width:600px) { .form-row { grid-template-columns:1fr; } }
+    </style>
+<body>
+
+<!-- PAGE 1: PLAN SELECTION -->
+<div id="pagePlans" class="page active">
+    <nav class="pay-nav">
+        <img src="Hexinonee1_logo.jpeg" alt="Hexinone">
+        <a href="jobs.html" style="font-size:14px;color:var(--primary-blue);text-decoration:none;"><i class="fas fa-arrow-left"></i> Back to Jobs</a>
+    </nav>
+    <div class="container-sm">
+        <div class="card">
+            <h2><i class="fas fa-crown" style="color:#f59e0b;"></i> Choose Your Plan</h2>
+            <p class="sub" id="planJobLabel">Select a plan to take the assessment</p>
+
+            <div class="plans-grid">
+                <!-- Monthly -->
+                <div class="plan-card" id="planMonthly" onclick="selectPlan('monthly')">
+                    <div class="plan-icon">📅</div>
+                    <h3>Monthly</h3>
+                    <div class="price">₹499 <span>/ month</span></div>
+                    <p class="plan-desc">Unlimited assessments for 30 days</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Unlimited tests</li>
+                        <li><i class="fas fa-check"></i> All job categories</li>
+                        <li><i class="fas fa-check"></i> Result analytics</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                    </ul>
+                </div>
+
+                <!-- Test Pack -->
+                <div class="plan-card" id="planPack" onclick="selectPlan('pack')" style="position:relative;">
+                    <div class="popular-badge">⭐ Most Popular</div>
+                    <div class="plan-icon">📦</div>
+                    <h3>5 Tests Pack</h3>
+                    <div class="price">₹299 <span>/ 5 tests</span></div>
+                    <p class="plan-desc">Best value for active job seekers</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 5 assessments</li>
+                        <li><i class="fas fa-check"></i> Valid for 90 days</li>
+                        <li><i class="fas fa-check"></i> All job categories</li>
+                        <li><i class="fas fa-check"></i> Result analytics</li>
+                    </ul>
+                </div>
+
+                <!-- Single -->
+                <div class="plan-card" id="planSingle" onclick="selectPlan('single')">
+                    <div class="plan-icon">🎯</div>
+                    <h3>Single Test</h3>
+                    <div class="price">₹99 <span>/ test</span></div>
+                    <p class="plan-desc">Pay once for one assessment</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 1 assessment</li>
+                        <li><i class="fas fa-check"></i> Valid for 7 days</li>
+                        <li><i class="fas fa-check"></i> Result report</li>
+                        <li><i class="fas fa-check"></i> No commitment</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button class="btn-pay" onclick="proceedToPayment()">
+                <i class="fas fa-credit-card"></i> Proceed to Payment
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 2: PAYMENT DETAILS -->
+<div id="pagePayment" class="page">
+    <nav class="pay-nav">
+        <img src="Hexinonee1_logo.jpeg" alt="Hexinone">
+        <button onclick="showPage('pagePlans')" style="background:none;border:none;color:var(--primary-blue);font-size:14px;cursor:pointer;font-weight:600;"><i class="fas fa-arrow-left"></i> Back</button>
+    </nav>
+    <div class="container-sm">
+        <div class="card">
+            <h2><i class="fas fa-credit-card"></i> Payment Details</h2>
+            <p class="sub" id="paymentPlanLabel">Completing payment for selected plan</p>
+
+            <div style="background:#eff6ff;border-radius:10px;padding:14px 16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:14px;color:#374151;" id="orderSummary">Order Summary</span>
+                <span style="font-size:18px;font-weight:800;color:var(--primary-blue);" id="orderAmount">₹99</span>
+            </div>
+
+            <!-- Payment method tabs -->
+            <div class="pay-tabs">
+                <button class="pay-tab active" id="tabCard" onclick="switchPayTab('card')">
+                    <i class="fas fa-credit-card"></i> Card
+                </button>
+                <button class="pay-tab" id="tabUpi" onclick="switchPayTab('upi')">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/120px-UPI-Logo-vector.svg.png" style="height:18px;vertical-align:middle;margin-right:6px;" onerror="this.style.display='none'">
+                    UPI / QR
+                </button>
+            </div>
+
+            <!-- Card form -->
+            <div id="cardForm">
+                <div class="form-group">
+                    <label>Cardholder Name</label>
+                    <input type="text" id="cardName" placeholder="Name on card">
+                </div>
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" id="cardCvv" placeholder="•••" maxlength="3">
+                    </div>
+                </div>
+                <p id="payError" style="color:#dc2626;font-size:13px;min-height:16px;margin-bottom:10px;"></p>
+                <button class="btn-pay" onclick="processPayment()">
+                    <i class="fas fa-lock"></i> Pay & Verify
+                </button>
+                <div class="secure-note">
+                    <i class="fas fa-shield-alt"></i> 256-bit SSL encrypted. Your card details are safe.
+                </div>
+            </div>
+
+            <!-- UPI / QR form -->
+            <div id="upiForm" style="display:none;">
+                <div class="upi-wrap">
+                    <p style="font-size:13px;color:#6b7280;margin:0 0 8px;">Scan with any UPI app — GPay, PhonePe, Paytm</p>
+                    <div class="upi-id-badge">
+                        <i class="fas fa-wallet"></i>
+                        <span id="upiIdDisplay">hexinone@upi</span>
+                    </div>
+                    <div class="qr-box">
+                        <div id="qrcode"></div>
+                    </div>
+                    <p style="font-size:13px;color:#374151;font-weight:700;margin:4px 0 16px;">
+                        Amount: <span id="upiAmount" style="color:var(--primary-blue);font-size:18px;">₹99</span>
+                    </p>
+                </div>
+
+                <div class="upi-steps">
+                    <p><span class="step-num">1</span> Open GPay / PhonePe / Paytm</p>
+                    <p><span class="step-num">2</span> Scan the QR code above</p>
+                    <p><span class="step-num">3</span> Confirm the amount and pay</p>
+                    <p><span class="step-num">4</span> Enter the UTR shown below in the input field</p>
+                </div>
+
+                <!-- UTR demo hint box — same style as OTP hint -->
+                <div id="utrDemoBox" style="background:#fef9c3;border:1.5px solid #fde047;border-radius:8px;padding:12px 16px;margin:16px 0;font-size:13px;color:#854d0e;text-align:left;">
+                    <p style="margin:0 0 4px;font-weight:700;"><i class="fas fa-receipt"></i> Your UTR (demo)</p>
+                    <p id="demoUtrHint" style="margin:0;font-size:18px;font-weight:800;letter-spacing:3px;">Generating...</p>
+                </div>
+
+                <div class="form-group" style="margin-top:4px;">
+                    <label>UTR / Transaction ID</label>
+                    <input type="text" id="utrInput" placeholder="Enter UTR shown above" maxlength="20" oninput="document.getElementById('upiError').textContent='';document.getElementById('utrVerifiedMsg').style.display='none';">
+                </div>
+                <p id="upiError" style="color:#dc2626;font-size:13px;min-height:16px;margin-bottom:8px;"></p>
+
+                <!-- Step 1: Verify UTR -->
+                <button id="btnVerifyUtr" class="btn-pay" onclick="verifyUtr()" style="margin-bottom:10px;">
+                    <i class="fas fa-shield-alt"></i> Verify UTR
+                </button>
+
+                <!-- Verified success message (hidden until verified) -->
+                <div id="utrVerifiedMsg" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#166534;display:none;align-items:center;gap:8px;">
+                    <i class="fas fa-check-circle" style="font-size:16px;"></i> UTR verified successfully!
+                </div>
+
+                <!-- Step 2: Activate Plan (hidden until UTR verified) -->
+                <button id="btnActivatePlan" class="btn-paid" onclick="processUpiPayment()" style="display:none;">
+                    <i class="fas fa-check-circle"></i> Activate Plan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 3: OTP VERIFICATION -->
+<div id="pageVerify" class="page">
+    <nav class="pay-nav">
+        <img src="Hexinonee1_logo.jpeg" alt="Hexinone">
+        <span style="font-size:14px;color:#6b7280;">Payment Verification</span>
+    </nav>
+    <div class="container-sm">
+        <div class="card" style="text-align:center;">
+            <div class="verify-icon"><i class="fas fa-mobile-alt"></i></div>
+            <h2>Verify Payment</h2>
+            <p class="sub">Enter the 6-digit OTP sent to your registered mobile number</p>
+
+            <div style="background:#fef9c3;border:1.5px solid #fde047;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#854d0e;text-align:left;">
+                <p style="margin:0 0 4px;font-weight:700;"><i class="fas fa-key"></i> Your OTP (demo)</p>
+                <p id="demoOtpHint" style="margin:0;font-size:18px;font-weight:800;letter-spacing:4px;"></p>
+            </div>
+
+            <div class="otp-inputs" id="payOtpInputs">
+                <input type="text" maxlength="1" oninput="otpNext(this)">
+                <input type="text" maxlength="1" oninput="otpNext(this)">
+                <input type="text" maxlength="1" oninput="otpNext(this)">
+                <input type="text" maxlength="1" oninput="otpNext(this)">
+                <input type="text" maxlength="1" oninput="otpNext(this)">
+                <input type="text" maxlength="1">
+            </div>
+            <p id="otpError" style="color:#dc2626;font-size:13px;min-height:16px;margin-bottom:12px;"></p>
+            <button class="btn-pay" onclick="verifyPaymentOtp()">
+                <i class="fas fa-check-circle"></i> Verify & Continue
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 4: SUCCESS + START -->
+<div id="pageSuccess" class="page">
+    <nav class="pay-nav">
+        <img src="Hexinonee1_logo.jpeg" alt="Hexinone">
+        <span style="font-size:14px;color:#6b7280;">Payment Successful</span>
+    </nav>
+    <div class="container-sm">
+        <div class="card" style="text-align:center;">
+            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+            <h2>Payment Successful!</h2>
+            <p class="sub">You're all set to take the assessment</p>
+
+            <div class="plan-summary">
+                <p><i class="fas fa-crown" style="color:#f59e0b;"></i> <strong id="successPlanName">Plan</strong></p>
+                <p><i class="fas fa-rupee-sign" style="color:#16a34a;"></i> Amount paid: <strong id="successAmount">₹99</strong></p>
+                <p><i class="fas fa-briefcase" style="color:var(--primary-blue);"></i> Job: <strong id="successJob">—</strong></p>
+                <p><i class="fas fa-calendar-check" style="color:#6b7280;"></i> Transaction ID: <strong id="txnId">—</strong></p>
+            </div>
+
+            <button class="btn-start" id="successBtn" onclick="goToAssessment()">
+                <i class="fas fa-play-circle"></i> Start Assessment
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedPlan = null;
+    let paymentOtp = '';
+
+    const planDetails = {
+        monthly: { name: 'Monthly Plan', amount: '₹499', desc: 'Monthly Subscription — Unlimited Tests', type: 'monthly', days: 30 },
+        pack:    { name: '5 Tests Pack',  amount: '₹299', desc: '5 Tests Pack — Valid 90 days',          type: 'pack',    days: 90, tests: 5 },
+        single:  { name: 'Single Test',   amount: '₹99',  desc: 'Single Test — Valid 7 days',            type: 'single',  days: 7,  tests: 1 }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const params   = new URLSearchParams(window.location.search);
+        const planParam = params.get('plan');   // e.g. 'monthly'
+        const fromParam = params.get('from');   // e.g. 'practice'
+
+        const assessment = JSON.parse(localStorage.getItem('currentAssessment') || '{}');
+        document.getElementById('planJobLabel').textContent =
+            fromParam === 'practice'
+                ? 'Unlock Practice Tests — Monthly Plan required'
+                : `Assessment for: ${assessment.jobTitle || '—'} at ${assessment.company || '—'}`;
+
+        // Check if user already has an active plan — skip payment
+        const active = getActivePlan();
+        if (active) {
+            showActivePlanBanner(active);
+        } else {
+            // Auto-select plan from URL param, default to 'single'
+            const planToSelect = (planParam && planDetails[planParam]) ? planParam : 'single';
+            selectPlan(planToSelect);
+
+            // If coming from practice, hide pack & single options — monthly only
+            if (fromParam === 'practice') {
+                const packEl   = document.getElementById('planPack');
+                const singleEl = document.getElementById('planSingle');
+                if (packEl)   packEl.style.display   = 'none';
+                if (singleEl) singleEl.style.display = 'none';
+            }
+        }
+    });
+
+    // ── Plan validity helpers ─────────────────────────────────────────────────
+
+    function getPlanKey() {
+        const ud = JSON.parse(localStorage.getItem('user') || '{}');
+        return 'userPlan_' + (ud.identifier || 'guest');
+    }
+
+    function getActivePlan() {
+        const key   = getPlanKey();
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (!saved) return null;
+        const now = Date.now();
+        if (now > saved.expiresAt) {
+            localStorage.removeItem(key);
+            return null;
+        }
+        if (saved.type === 'pack' || saved.type === 'single') {
+            if (saved.testsRemaining <= 0) {
+                localStorage.removeItem(key);
+                return null;
+            }
+        }
+        return saved;
+    }
+
+    function showActivePlanBanner(plan) {
+        const card = document.querySelector('#pagePlans .card');
+        const expDate = new Date(plan.expiresAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+        let statusHtml = '';
+        if (plan.type === 'monthly') {
+            statusHtml = `<span style="color:#16a34a;font-weight:700;">Unlimited tests</span> until <strong>${expDate}</strong>`;
+        } else {
+            statusHtml = `<span style="color:#16a34a;font-weight:700;">${plan.testsRemaining} test${plan.testsRemaining > 1 ? 's' : ''} remaining</span> (expires ${expDate})`;
+        }
+        card.innerHTML = `
+            <div style="text-align:center;padding:20px 0;">
+                <div style="font-size:56px;margin-bottom:12px;">✅</div>
+                <h2 style="color:#16a34a;">Active Plan: ${plan.name}</h2>
+                <p style="color:#6b7280;font-size:15px;margin-bottom:20px;">${statusHtml}</p>
+                <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:18px;margin-bottom:24px;">
+                    <p style="font-size:14px;color:#374151;margin:0;">No payment needed — your plan covers this assessment.</p>
+                </div>
+                <button class="btn-pay" style="background:#16a34a;" onclick="useActivePlan()">
+                    <i class="fas fa-play-circle"></i> Start Assessment Now
+                </button>
+                <p style="margin-top:16px;font-size:13px;color:#6b7280;">
+                    <a href="#" onclick="showNewPlanOptions();return false;" style="color:var(--primary-blue);">Buy a different plan instead</a>
+                </p>
+            </div>
+        `;
+    }
+
+    function useActivePlan() {
+        const plan = getActivePlan();
+        if (!plan) { location.reload(); return; }
+        // Deduct test count for pack/single
+        if (plan.type !== 'monthly') {
+            plan.testsRemaining -= 1;
+            localStorage.setItem(getPlanKey(), JSON.stringify(plan));
+        }
+        const params = new URLSearchParams(window.location.search);
+        window.location.href = params.get('from') === 'practice' ? 'practice.html' : 'assessment.html';
+    }
+
+    function showNewPlanOptions() {
+        const card = document.querySelector('#pagePlans .card');
+        card.innerHTML = `
+            <h2><i class="fas fa-crown" style="color:#f59e0b;"></i> Choose Your Plan</h2>
+            <p class="sub" id="planJobLabel2">Select a plan to take the assessment</p>
+            <div class="plans-grid">
+                <div class="plan-card" id="planMonthly" onclick="selectPlan('monthly')">
+                    <div class="plan-icon">📅</div>
+                    <h3>Monthly</h3>
+                    <div class="price">₹499 <span>/ month</span></div>
+                    <p class="plan-desc">Unlimited assessments for 30 days</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Unlimited tests</li>
+                        <li><i class="fas fa-check"></i> All job categories</li>
+                        <li><i class="fas fa-check"></i> Result analytics</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                    </ul>
+                </div>
+                <div class="plan-card" id="planPack" onclick="selectPlan('pack')" style="position:relative;">
+                    <div class="popular-badge">⭐ Most Popular</div>
+                    <div class="plan-icon">📦</div>
+                    <h3>5 Tests Pack</h3>
+                    <div class="price">₹299 <span>/ 5 tests</span></div>
+                    <p class="plan-desc">Best value for active job seekers</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 5 assessments</li>
+                        <li><i class="fas fa-check"></i> Valid for 90 days</li>
+                        <li><i class="fas fa-check"></i> All job categories</li>
+                        <li><i class="fas fa-check"></i> Result analytics</li>
+                    </ul>
+                </div>
+                <div class="plan-card" id="planSingle" onclick="selectPlan('single')">
+                    <div class="plan-icon">🎯</div>
+                    <h3>Single Test</h3>
+                    <div class="price">₹99 <span>/ test</span></div>
+                    <p class="plan-desc">Pay once for one assessment</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 1 assessment</li>
+                        <li><i class="fas fa-check"></i> Valid for 7 days</li>
+                        <li><i class="fas fa-check"></i> Result report</li>
+                        <li><i class="fas fa-check"></i> No commitment</li>
+                    </ul>
+                </div>
+            </div>
+            <button class="btn-pay" onclick="proceedToPayment()">
+                <i class="fas fa-credit-card"></i> Proceed to Payment
+            </button>
+        `;
+        selectPlan('single');
+    }
+
+    // ── Page / plan helpers ───────────────────────────────────────────────────
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    function selectPlan(plan) {
+        selectedPlan = plan;
+        document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+        const el = document.getElementById('plan' + plan.charAt(0).toUpperCase() + plan.slice(1));
+        if (el) el.classList.add('selected');
+    }
+
+    function proceedToPayment() {
+        if (!selectedPlan) { alert('Please select a plan.'); return; }
+        const p = planDetails[selectedPlan];
+        document.getElementById('paymentPlanLabel').textContent = p.name;
+        document.getElementById('orderSummary').textContent = p.desc;
+        document.getElementById('orderAmount').textContent = p.amount;
+        showPage('pagePayment');
+    }
+
+    // ── UPI / QR ──────────────────────────────────────────────────────────────
+
+    const UPI_ID = 'hexinone@upi'; // ← replace with your real UPI ID
+    const planAmounts = { monthly: 499, pack: 299, single: 99 };
+    let currentPayTab = 'card';
+
+    function switchPayTab(tab) {
+        currentPayTab = tab;
+        document.getElementById('tabCard').classList.toggle('active', tab === 'card');
+        document.getElementById('tabUpi').classList.toggle('active', tab === 'upi');
+        document.getElementById('cardForm').style.display = tab === 'card' ? 'block' : 'none';
+        document.getElementById('upiForm').style.display  = tab === 'upi'  ? 'block' : 'none';
+        if (tab === 'upi') {
+            // Reset UTR state on each switch
+            _utrVerified = false;
+            _currentUtr  = null;
+            document.getElementById('utrInput').value    = '';
+            document.getElementById('utrInput').disabled = false;
+            document.getElementById('upiError').textContent = '';
+            document.getElementById('utrVerifiedMsg').style.display  = 'none';
+            document.getElementById('btnActivatePlan').style.display = 'none';
+            document.getElementById('btnVerifyUtr').style.display    = 'block';
+            document.getElementById('btnVerifyUtr').disabled         = false;
+            document.getElementById('btnVerifyUtr').innerHTML        = '<i class="fas fa-shield-alt"></i> Verify UTR';
+            document.getElementById('demoUtrHint').textContent       = 'Generating...';
+            generateQR();
+        }
+    }
+
+    let _currentUtr = null;
+    let _utrVerified = false;
+
+    function generateQR() {
+        const p      = planDetails[selectedPlan];
+        const amount = planAmounts[selectedPlan] || 99;
+        const upiStr = `upi://pay?pa=${UPI_ID}&pn=Hexinone&am=${amount}&cu=INR&tn=${encodeURIComponent(p.name)}`;
+
+        document.getElementById('upiIdDisplay').textContent = UPI_ID;
+        document.getElementById('upiAmount').textContent    = p.amount;
+
+        const qrDiv = document.getElementById('qrcode');
+        qrDiv.innerHTML = '';
+        new QRCode(qrDiv, { text: upiStr, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+
+        // Generate UTR locally — instant, no server needed
+        _currentUtr = 'UTR' + String(Math.floor(100000000000 + Math.random() * 900000000000));
+        const box = document.getElementById('demoUtrHint');
+        if (box) box.textContent = _currentUtr;
+    }
+
+    function verifyUtr() {
+        const utr = document.getElementById('utrInput').value.trim();
+        const err = document.getElementById('upiError');
+        const btn = document.getElementById('btnVerifyUtr');
+        if (!utr) { err.textContent = 'Please enter the UTR shown above.'; return; }
+        err.textContent = '';
+
+        if (_currentUtr && utr === _currentUtr) {
+            _utrVerified = true;
+            showUtrVerified();
+        } else {
+            err.textContent = 'Incorrect UTR. Please enter the UTR shown in the yellow box above.';
+        }
+    }
+
+    function showUtrVerified() {
+        document.getElementById('btnVerifyUtr').style.display = 'none';
+        const msg = document.getElementById('utrVerifiedMsg');
+        msg.style.display = 'flex';
+        document.getElementById('btnActivatePlan').style.display = 'block';
+        document.getElementById('utrInput').disabled = true;
+    }
+
+    function processUpiPayment() {
+        if (!_utrVerified) { return; }
+        const utr = document.getElementById('utrInput').value.trim();
+        activatePlan('TXN-UPI-' + utr.toUpperCase());
+    }
+
+    function activatePlan(txn) {
+        const p   = planDetails[selectedPlan];
+        const now = Date.now();
+        const assessment = JSON.parse(localStorage.getItem('currentAssessment') || '{}');
+
+        const planData = {
+            type: p.type, name: p.name, amount: p.amount,
+            expiresAt: now + p.days * 24 * 60 * 60 * 1000, txn
+        };
+        if (p.type !== 'monthly') planData.testsRemaining = (p.tests || 1) - 1;
+        localStorage.setItem(getPlanKey(), JSON.stringify(planData));
+
+        // Save payment to MongoDB
+        const ud = JSON.parse(localStorage.getItem('user') || '{}');
+        fetch('/api/payment/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                identifier: ud.identifier || ud.email || '',
+                plan: p.type, planName: p.name, amount: p.amount,
+                utr: document.getElementById('utrInput') ? document.getElementById('utrInput').value.trim() : '',
+                method: currentPayTab === 'upi' ? 'UPI' : 'Card',
+                txn
+            })
+        }).catch(() => {});
+
+        // Save plan to MongoDB
+        if (ud.identifier || ud.email) {
+            fetch('/api/plan/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: ud.identifier || ud.email,
+                    type: p.type, name: p.name, amount: p.amount, txn,
+                    expiresAt: new Date(planData.expiresAt).toISOString(),
+                    testsRemaining: planData.testsRemaining
+                })
+            }).catch(() => {});
+        }
+
+        document.getElementById('successPlanName').textContent = p.name;
+        document.getElementById('successAmount').textContent   = p.amount;
+        document.getElementById('successJob').textContent      = `${assessment.jobTitle || '—'} at ${assessment.company || '—'}`;
+        document.getElementById('txnId').textContent           = txn;
+        localStorage.setItem('paymentDone', JSON.stringify({ plan: selectedPlan, txn, amount: p.amount }));
+        const fromParam = new URLSearchParams(window.location.search).get('from');
+        const btn = document.getElementById('successBtn');
+        if (btn && fromParam === 'practice') {
+            btn.innerHTML = '<i class="fas fa-book-open"></i> Go to Practice';
+        }
+        showPage('pageSuccess');
+    }
+
+    // ── Card payment ──────────────────────────────────────────────────────────
+
+    function processPayment() {
+        const name   = document.getElementById('cardName').value.trim();
+        const number = document.getElementById('cardNumber').value.replace(/\s/g, '');
+        const expiry = document.getElementById('cardExpiry').value.trim();
+        const cvv    = document.getElementById('cardCvv').value.trim();
+        const err    = document.getElementById('payError');
+
+        if (!name)              { err.textContent = 'Please enter cardholder name.'; return; }
+        if (number.length < 16) { err.textContent = 'Please enter a valid 16-digit card number.'; return; }
+        if (expiry.length < 5)  { err.textContent = 'Please enter a valid expiry date.'; return; }
+        if (cvv.length < 3)     { err.textContent = 'Please enter a valid CVV.'; return; }
+        err.textContent = '';
+
+        paymentOtp = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById('demoOtpHint').textContent = paymentOtp;
+        document.querySelectorAll('#payOtpInputs input').forEach(i => i.value = '');
+        document.getElementById('otpError').textContent = '';
+        showPage('pageVerify');
+    }
+
+    function formatCard(input) {
+        let v = input.value.replace(/\D/g, '').substring(0, 16);
+        input.value = v.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExpiry(input) {
+        let v = input.value.replace(/\D/g, '').substring(0, 4);
+        if (v.length >= 2) v = v.substring(0, 2) + '/' + v.substring(2);
+        input.value = v;
+    }
+
+    function processPayment() {
+        const name   = document.getElementById('cardName').value.trim();
+        const number = document.getElementById('cardNumber').value.replace(/\s/g, '');
+        const expiry = document.getElementById('cardExpiry').value.trim();
+        const cvv    = document.getElementById('cardCvv').value.trim();
+        const err    = document.getElementById('payError');
+
+        if (!name)              { err.textContent = 'Please enter cardholder name.'; return; }
+        if (number.length < 16) { err.textContent = 'Please enter a valid 16-digit card number.'; return; }
+        if (expiry.length < 5)  { err.textContent = 'Please enter a valid expiry date.'; return; }
+        if (cvv.length < 3)     { err.textContent = 'Please enter a valid CVV.'; return; }
+        err.textContent = '';
+
+        paymentOtp = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById('demoOtpHint').textContent = paymentOtp;
+        document.querySelectorAll('#payOtpInputs input').forEach(i => i.value = '');
+        document.getElementById('otpError').textContent = '';
+        showPage('pageVerify');
+    }
+
+    function otpNext(input) {
+        if (input.value.length === 1) {
+            const next = input.nextElementSibling;
+            if (next) next.focus();
+        }
+    }
+
+    function verifyPaymentOtp() {
+        const entered = [...document.querySelectorAll('#payOtpInputs input')].map(i => i.value).join('');
+        if (entered !== paymentOtp) {
+            document.getElementById('otpError').textContent = 'Incorrect OTP. Try again.';
+            return;
+        }
+        activatePlan('TXN' + Date.now());
+    }
+
+    function goToAssessment() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('from') === 'practice') {
+            window.location.href = 'practice.html';
+        } else {
+            window.location.href = 'assessment.html';
+        }
+    }
+</script>
+<parameter name="newStr"></script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

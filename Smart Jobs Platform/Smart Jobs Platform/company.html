@@ -1,0 +1,812 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company - Hexinone</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: var(--gray-50); min-height: 100vh; }
+        .company-hero {
+            padding: 48px 0 36px;
+            text-align: center;
+            color: #fff;
+        }
+        .company-logo-wrap {
+            width: 160px; height: 110px;
+            background: #fff;
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            padding: 12px;
+        }
+        .company-logo-wrap img { max-width: 136px; max-height: 86px; object-fit: contain; }
+        .logo-fallback {
+            display: none; width: 110px; height: 70px;
+            border-radius: 12px; align-items: center; justify-content: center;
+            font-size: 28px; font-weight: 800; color: #fff;
+        }
+        .company-hero h1 { font-size: 32px; font-weight: 800; margin: 0 0 10px; }
+        .hero-meta { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; font-size: 14px; opacity: 0.92; }
+        .hero-meta span { display: flex; align-items: center; gap: 6px; }
+        .open-badge {
+            background: rgba(255,255,255,0.25); padding: 4px 16px;
+            border-radius: 20px; font-weight: 700; font-size: 14px;
+        }
+        .back-bar {
+            background: #fff; border-bottom: 1px solid #e5e7eb; padding: 12px 0;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 20px; background: #fff; color: var(--primary-blue);
+            border: 2px solid var(--primary-blue); border-radius: 24px;
+            font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .back-btn:hover { background: var(--primary-blue); color: #fff; }
+        .about-card {
+            background: #fff; border-radius: 14px; padding: 24px 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 32px;
+        }
+        .about-card h3 { font-size: 16px; font-weight: 700; color: #1f2937; margin: 0 0 10px; }
+        .about-card p  { font-size: 14px; color: #4b5563; line-height: 1.75; margin: 0; }
+        .stats-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 32px;
+        }
+        .stat-card {
+            background: #fff; border-radius: 12px; padding: 18px;
+            text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-card .val { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .stat-card .lbl { font-size: 12px; color: #6b7280; }
+        .section-title { font-size: 20px; font-weight: 700; color: #1f2937; margin: 0 0 20px; }
+        .jobs-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+        }
+        .job-card {
+            background: #fff; border-radius: 12px; padding: 22px 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex; flex-direction: column; gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .job-card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        .job-card h3 { font-size: 17px; color: #1f2937; margin: 0; }
+        .job-card .details { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #6b7280; }
+        .job-card .details span { display: flex; align-items: center; gap: 5px; }
+        .btn-apply {
+            margin-top: 6px; padding: 10px 0;
+            background: var(--primary-blue); color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .btn-apply:hover { background: var(--dark-blue); }
+        .skill-tag {
+            display: inline-block; padding: 2px 8px; background: #eff6ff;
+            color: var(--primary-blue); border-radius: 10px; font-size: 11px;
+            font-weight: 600; margin-right: 4px; margin-top: 4px;
+        }
+        .skill-tag.matched { background: #dcfce7; color: #166534; }
+        .matched-label {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; background: #dcfce7; color: #166534;
+            border-radius: 12px; font-size: 11px; font-weight: 700; margin-bottom: 4px;
+        }
+        .resume-banner {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1.5px solid #bfdbfe; border-radius: 12px;
+            padding: 14px 18px; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 12px; font-size: 14px; color: #1e40af;
+        }
+        .resume-banner i { font-size: 20px; flex-shrink: 0; }
+        .skill-match-tag {
+            display: inline-block; padding: 2px 8px; background: #eff6ff;
+            color: var(--primary-blue); border-radius: 10px; font-size: 11px;
+            font-weight: 600; margin-right: 4px; margin-top: 4px;
+        }
+        .skill-match-tag.matched { background: #dcfce7; color: #166534; }
+        .match-badge {
+            display: inline-block; padding: 2px 10px; background: #dcfce7;
+            color: #166534; border-radius: 12px; font-size: 12px; font-weight: 700;
+        }
+        .matched-section h3 { font-size: 15px; font-weight: 700; color: #374151; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        @media(max-width:600px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+        #jobDetailModal > div { box-sizing: border-box; }
+        @media(max-width:620px) {
+            #jobDetailModal { padding: 10px; }
+            #jobDetailModal > div { max-width: 100%; max-height: 95vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo"><img src="Hexinonee1_logo.jpeg" alt="Hexinone" width="120"></div>
+            <div class="nav-links" style="align-items:center;gap:20px;">
+                <a href="index.html" style="font-size:14px;">Home</a>
+                <a href="jobs.html" style="font-size:14px;">Job Explore</a>
+                <a href="results.html" style="font-size:14px;">My Assessment</a>
+                <a href="interview.html" style="font-size:14px;"><i class="fas fa-calendar-check" style="margin-right:4px;"></i>My Interviews</a>
+                <div class="nav-dropdown" style="position:relative;display:inline-block;">
+                  <a href="#" onclick="var m=document.getElementById('practiceDropdown');if(m){m.classList.toggle('open');}return false;" style="font-size:14px;display:flex;align-items:center;gap:4px;"><i class="fas fa-book-open" style="margin-right:2px;"></i>Practice <i class="fas fa-chevron-down" style="font-size:10px;margin-left:2px;"></i></a>
+                  <div class="nav-dropdown-menu" id="practiceDropdown">
+                    <a href="practice.html"><i class="fas fa-clipboard-list" style="margin-right:7px;color:#16a34a;"></i>Practice Tests</a>
+                    <a href="learning-hub.html"><i class="fas fa-graduation-cap" style="margin-right:7px;color:#16a34a;"></i>Learning Hub</a>
+                  </div>
+                </div>
+                <div id="userNav"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Back bar -->
+    <div class="back-bar">
+        <div class="container">
+            <a id="backToCompaniesBtn" href="jobs.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Companies
+            </a>
+        </div>
+    </div>
+
+    <!-- Company hero (filled by JS) -->
+    <div id="companyHero" class="company-hero"></div>
+
+    <!-- Main content -->
+    <div class="container" style="padding-top:32px;padding-bottom:60px;">
+        <div class="stats-row" id="statsRow"></div>
+        <div class="about-card" id="aboutCard"></div>
+        <!-- Resume-matched jobs section -->
+        <div id="resumeMatchedSection"></div>
+        <!-- Experience-matched jobs section (hidden — merged into resumeMatchedSection) -->
+        <div id="expMatchedSection" style="display:none;"></div>
+        <!-- jobsGrid hidden — remaining jobs now rendered inside resumeMatchedSection -->
+        <div class="jobs-grid" id="jobsGrid" style="display:none;"></div>
+    </div>
+
+    <!-- Job Detail Modal -->
+    <div id="jobDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
+        <div style="background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;margin:auto;">
+            <div style="position:sticky;top:0;background:#fff;z-index:10;display:flex;justify-content:flex-end;padding:12px 14px 0;border-radius:16px 16px 0 0;">
+                <button onclick="document.getElementById('jobDetailModal').style.display='none'" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;color:#374151;display:flex;align-items:center;justify-content:center;font-weight:700;">&#x2715;</button>
+            </div>
+            <div id="jobDetailContent" style="padding:0 24px 24px;"></div>
+        </div>
+    </div>
+
+    <script>
+    const companyData = {
+        'Infosys':   { color:'#007CC2', logo:'infosys.png',    hq:'Bangalore, India', founded:'1981', employees:'300,000+', about:'Infosys is a global leader in next-generation digital services and consulting, helping clients navigate digital transformation.' },
+        'Wipro':     { color:'#5C068C', logo:'wipro.png',      hq:'Bangalore, India', founded:'1945', employees:'250,000+', about:'Wipro is a leading technology services and consulting company focused on building innovative solutions for complex digital transformation needs.' },
+        'TCS':       { color:'#0052CC', logo:'Tcs.png',        hq:'Mumbai, India',    founded:'1968', employees:'600,000+', about:'Tata Consultancy Services is an IT services, consulting and business solutions organization and part of the Tata Group.' },
+        'Cognizant': { color:'#1A73E8', logo:'cognizant .png', hq:'New Jersey, USA',  founded:'1994', employees:'350,000+', about:'Cognizant is one of the world\'s leading professional services companies, transforming clients\' business, operating and technology models.' },
+        'Accenture': { color:'#A100FF', logo:'Accenture .png', hq:'Dublin, Ireland',  founded:'1989', employees:'700,000+', about:'Accenture is a global professional services company with leading capabilities in digital, cloud and security across 40+ industries.' },
+        'Capgemini': { color:'#003087', logo:'capgemini.png',  hq:'Paris, France',    founded:'1967', employees:'350,000+', about:'Capgemini is a global leader in partnering with companies to transform and manage their business by harnessing the power of technology.' },
+        'IBM':       { color:'#006699', logo:'IBM.png',        hq:'New York, USA',    founded:'1911', employees:'280,000+', about:'IBM is a global technology and consulting company known for innovation in AI, cloud, quantum computing and enterprise solutions.' },
+        'Oracle':    { color:'#F80000', logo:'Oracle .png',    hq:'Austin, USA',      founded:'1977', employees:'140,000+', about:'Oracle offers integrated suites of applications plus secure, autonomous infrastructure in the Oracle Cloud.' },
+        'Google':    { color:'#4285F4', logo:'google.png',     hq:'California, USA',  founded:'1998', employees:'180,000+', about:'Google is a global technology leader specializing in internet-related services, AI, cloud computing and software.' },
+        'Microsoft': { color:'#00A4EF', logo:'Microsoft .png', hq:'Washington, USA',  founded:'1975', employees:'220,000+', about:'Microsoft enables digital transformation for the era of an intelligent cloud and an intelligent edge.' },
+        'Amazon':    { color:'#FF9900', logo:'amazon .png',    hq:'Seattle, USA',     founded:'1994', employees:'1,500,000+', about:'Amazon is a global technology and e-commerce giant, also leading in cloud computing through AWS and AI-driven services.' },
+        'Deloitte':  { color:'#86BC25', logo:'deloitte.png',   hq:'New York, USA',    founded:'1845', employees:'415,000+', about:'Deloitte provides audit, consulting, financial advisory, risk advisory, tax and related services to clients worldwide.' },
+        'Qualcomm':       { color:'#3253DC', logo:'Qualcomm logo.png', hq:'San Diego, USA',   founded:'1985', employees:'50,000+',   about:'Qualcomm is a world leader in wireless technology innovation, designing semiconductors and software for mobile and IoT devices.' },
+        'Intel':          { color:'#0071C5', logo:'intel logo.png',   hq:'California, USA',  founded:'1968', employees:'120,000+',  about:'Intel is a global semiconductor leader driving innovation in computing, networking, storage and communications.' },
+        'Samsung':        { color:'#1428A0', logo:'Samsung logo.png', hq:'Seoul, South Korea',founded:'1969',employees:'270,000+',  about:'Samsung is a global leader in electronics, semiconductors, and telecommunications, known for innovation across consumer and industrial products.' },
+        'Bosch':          { color:'#EA0016', logo:'Bosch logo.png',   hq:'Stuttgart, Germany',founded:'1886',employees:'400,000+',  about:'Bosch is a leading global supplier of technology and services in mobility, industrial technology, consumer goods and energy.' },
+        'Siemens':        { color:'#009999', logo:'siemens logo.png', hq:'Munich, Germany',  founded:'1847', employees:'300,000+',  about:'Siemens is a global technology powerhouse in electrification, automation and digitalization across industry and infrastructure.' },
+        'Ericsson':       { color:'#0082F0', logo:'Ericsson.png',     hq:'Stockholm, Sweden',founded:'1876', employees:'100,000+',  about:'Ericsson is a leading provider of information and communication technology to service providers and enterprises worldwide.' },
+        'HCL Tech':       { color:'#0076C0', logo:'HCL Tech.png',     hq:'Noida, India',     founded:'1976', employees:'220,000+',  about:'HCL Technologies is a global IT services company delivering solutions across software, infrastructure and business process services.' },
+        'ABB':            { color:'#FF000F', logo:'ABB_logo.png',     hq:'Zurich, Switzerland',founded:'1988',employees:'105,000+', about:'ABB is a global leader in electrification and automation, enabling a more sustainable and resource-efficient future.' },
+        'Tata Motors':    { color:'#00529B', logo:'TATA Motors.png',  hq:'Mumbai, India',    founded:'1945', employees:'80,000+',   about:'Tata Motors is India\'s largest automobile company, manufacturing cars, trucks, vans, coaches and buses.' },
+        'Mahindra':       { color:'#E31837', logo:'mahindra logo.png',hq:'Mumbai, India',    founded:'1945', employees:'240,000+',  about:'Mahindra Group is a multinational conglomerate with a strong presence in automotive, farm equipment, IT and financial services.' },
+        'L&T Technology': { color:'#E31837', logo:'L&T logo.png',     hq:'Mumbai, India',    founded:'1997', employees:'23,000+',   about:'L&T Technology Services is a global engineering R&D services company providing solutions across industrial products and transportation.' },
+        'ISRO':           { color:'#FF6600', logo:'ISRO logo.png',    hq:'Bangalore, India', founded:'1969', employees:'17,000+',   about:'ISRO is India\'s national space agency, responsible for space research, satellite development and launch vehicle technology.' }
+    };
+
+    const jobsData = [
+        // ── IT ──
+        { id:1,  title:'Software Developer',          company:'Infosys',   location:'Bangalore', experience:'2-5 years',  salary:'6-10 LPA',  type:'IT',     skills:['JavaScript','Java','Python','Node.js'] },
+        { id:21, title:'React Developer',              company:'Infosys',   location:'Pune',      experience:'1-4 years',  salary:'5-9 LPA',   type:'IT',     skills:['React','JavaScript','Node.js'] },
+        { id:22, title:'QA Engineer',                  company:'Infosys',   location:'Chennai',   experience:'1-3 years',  salary:'4-7 LPA',   type:'IT',     skills:['Python','SQL','DevOps'] },
+
+        { id:2,  title:'Data Analyst',                 company:'TCS',       location:'Mumbai',    experience:'1-3 years',  salary:'5-8 LPA',   type:'IT',     skills:['Data Analysis','SQL','Python','Machine Learning'] },
+        { id:23, title:'Java Developer',               company:'TCS',       location:'Bangalore', experience:'2-5 years',  salary:'6-11 LPA',  type:'IT',     skills:['Java','SQL','Node.js'] },
+        { id:24, title:'Cloud Architect',              company:'TCS',       location:'Hyderabad', experience:'5-9 years',  salary:'15-25 LPA', type:'IT',     skills:['Cloud (AWS/Azure/GCP)','DevOps','Python'] },
+
+        { id:3,  title:'Full Stack Developer',         company:'Cognizant', location:'Chennai',   experience:'3-7 years',  salary:'8-15 LPA',  type:'IT',     skills:['React','Node.js','JavaScript','SQL'] },
+        { id:25, title:'Mobile App Developer',         company:'Cognizant', location:'Bangalore', experience:'2-5 years',  salary:'7-13 LPA',  type:'IT',     skills:['Android Development','iOS Development','JavaScript'] },
+        { id:26, title:'Data Engineer',                company:'Cognizant', location:'Pune',      experience:'2-4 years',  salary:'7-12 LPA',  type:'IT',     skills:['Python','SQL','Data Analysis','Cloud (AWS/Azure/GCP)'] },
+
+        { id:4,  title:'Cloud Engineer',               company:'Wipro',     location:'Hyderabad', experience:'2-4 years',  salary:'7-12 LPA',  type:'IT',     skills:['Cloud (AWS/Azure/GCP)','DevOps','Python'] },
+        { id:27, title:'Python Developer',             company:'Wipro',     location:'Bangalore', experience:'1-4 years',  salary:'5-10 LPA',  type:'IT',     skills:['Python','Machine Learning','SQL'] },
+        { id:28, title:'UI/UX Designer',               company:'Wipro',     location:'Mumbai',    experience:'2-5 years',  salary:'6-11 LPA',  type:'IT',     skills:['UI/UX Design','JavaScript','React'] },
+
+        { id:5,  title:'DevOps Engineer',              company:'Accenture', location:'Pune',      experience:'3-6 years',  salary:'9-14 LPA',  type:'IT',     skills:['DevOps','Cloud (AWS/Azure/GCP)','Python'] },
+        { id:29, title:'Cybersecurity Engineer',       company:'Accenture', location:'Delhi',     experience:'2-5 years',  salary:'9-15 LPA',  type:'IT',     skills:['Cybersecurity','Python','SQL'] },
+        { id:30, title:'SAP Consultant',               company:'Accenture', location:'Bangalore', experience:'3-7 years',  salary:'10-18 LPA', type:'IT',     skills:['Business Analysis','Project Management','SQL'] },
+
+        { id:6,  title:'AI/ML Engineer',               company:'IBM',       location:'Bangalore', experience:'2-5 years',  salary:'10-18 LPA', type:'IT',     skills:['Machine Learning','Python','Data Analysis'] },
+        { id:31, title:'Blockchain Developer',         company:'IBM',       location:'Hyderabad', experience:'2-5 years',  salary:'12-20 LPA', type:'IT',     skills:['Python','Java','SQL'] },
+        { id:32, title:'Cloud Solutions Architect',    company:'IBM',       location:'Mumbai',    experience:'5-9 years',  salary:'18-28 LPA', type:'IT',     skills:['Cloud (AWS/Azure/GCP)','DevOps','Machine Learning'] },
+
+        { id:7,  title:'Backend Developer',            company:'Capgemini', location:'Delhi',     experience:'2-4 years',  salary:'7-11 LPA',  type:'IT',     skills:['Java','Python','Node.js','SQL'] },
+        { id:33, title:'Automation Test Engineer',     company:'Capgemini', location:'Chennai',   experience:'1-4 years',  salary:'5-9 LPA',   type:'IT',     skills:['Python','SQL','DevOps'] },
+        { id:34, title:'Data Scientist',               company:'Capgemini', location:'Bangalore', experience:'3-6 years',  salary:'12-20 LPA', type:'IT',     skills:['Machine Learning','Python','Data Analysis','SQL'] },
+
+        { id:8,  title:'Database Administrator',       company:'Oracle',    location:'Hyderabad', experience:'3-6 years',  salary:'8-13 LPA',  type:'IT',     skills:['SQL','Java','Python'] },
+        { id:35, title:'Oracle DBA',                   company:'Oracle',    location:'Bangalore', experience:'2-5 years',  salary:'8-14 LPA',  type:'IT',     skills:['SQL','Java','Cloud (AWS/Azure/GCP)'] },
+        { id:36, title:'ERP Consultant',               company:'Oracle',    location:'Mumbai',    experience:'3-7 years',  salary:'10-18 LPA', type:'IT',     skills:['Business Analysis','SQL','Project Management'] },
+
+        { id:9,  title:'Software Engineer',            company:'Google',    location:'Bangalore', experience:'2-6 years',  salary:'20-40 LPA', type:'IT',     skills:['Python','Java','JavaScript','Machine Learning'] },
+        { id:37, title:'Site Reliability Engineer',    company:'Google',    location:'Hyderabad', experience:'3-7 years',  salary:'25-45 LPA', type:'IT',     skills:['DevOps','Cloud (AWS/Azure/GCP)','Python'] },
+        { id:38, title:'ML Research Engineer',         company:'Google',    location:'Bangalore', experience:'3-8 years',  salary:'30-55 LPA', type:'IT',     skills:['Machine Learning','Python','Data Analysis'] },
+
+        { id:10, title:'Product Manager',              company:'Microsoft', location:'Hyderabad', experience:'4-8 years',  salary:'18-30 LPA', type:'IT',     skills:['Project Management','Business Analysis','UI/UX Design'] },
+        { id:39, title:'Azure Cloud Engineer',         company:'Microsoft', location:'Bangalore', experience:'2-5 years',  salary:'14-22 LPA', type:'IT',     skills:['Cloud (AWS/Azure/GCP)','DevOps','Python'] },
+        { id:40, title:'Frontend Developer',           company:'Microsoft', location:'Pune',      experience:'2-5 years',  salary:'12-20 LPA', type:'IT',     skills:['React','JavaScript','UI/UX Design'] },
+
+        { id:11, title:'Security Analyst',             company:'Deloitte',  location:'Mumbai',    experience:'2-5 years',  salary:'8-14 LPA',  type:'IT',     skills:['Cybersecurity','Python','SQL'] },
+        { id:41, title:'IT Risk Consultant',           company:'Deloitte',  location:'Bangalore', experience:'3-6 years',  salary:'10-16 LPA', type:'IT',     skills:['Cybersecurity','Business Analysis','Project Management'] },
+        { id:42, title:'Data Analytics Consultant',   company:'Deloitte',  location:'Delhi',     experience:'2-5 years',  salary:'9-15 LPA',  type:'IT',     skills:['Data Analysis','SQL','Machine Learning','Python'] },
+
+        { id:12, title:'Systems Analyst',              company:'Amazon',    location:'Bangalore', experience:'3-5 years',  salary:'12-20 LPA', type:'IT',     skills:['Business Analysis','SQL','Java','Cloud (AWS/Azure/GCP)'] },
+        { id:43, title:'AWS Solutions Architect',      company:'Amazon',    location:'Hyderabad', experience:'4-8 years',  salary:'20-35 LPA', type:'IT',     skills:['Cloud (AWS/Azure/GCP)','DevOps','Python'] },
+        { id:44, title:'Software Development Engineer',company:'Amazon',    location:'Bangalore', experience:'2-6 years',  salary:'18-32 LPA', type:'IT',     skills:['Java','Python','JavaScript','Node.js'] },
+
+        // ── Non-IT ──
+        { id:13, title:'Customer Support Executive',   company:'Infosys',   location:'Bangalore', experience:'0-2 years',  salary:'3-5 LPA',   type:'Non-IT', skills:['Customer Support','Sales'] },
+        { id:45, title:'HR Recruiter',                 company:'Infosys',   location:'Pune',      experience:'1-3 years',  salary:'4-7 LPA',   type:'Non-IT', skills:['Human Resources','Customer Support'] },
+        { id:46, title:'Finance Executive',            company:'Infosys',   location:'Chennai',   experience:'1-4 years',  salary:'4-8 LPA',   type:'Non-IT', skills:['Finance','Accounting','Business Analysis'] },
+
+        { id:20, title:'Business Analyst',             company:'TCS',       location:'Mumbai',    experience:'2-4 years',  salary:'6-10 LPA',  type:'Non-IT', skills:['Business Analysis','Finance','Project Management'] },
+        { id:47, title:'Operations Executive',         company:'TCS',       location:'Delhi',     experience:'1-3 years',  salary:'4-7 LPA',   type:'Non-IT', skills:['Operations Management','Customer Support'] },
+        { id:48, title:'Content Strategist',           company:'TCS',       location:'Bangalore', experience:'2-5 years',  salary:'5-9 LPA',   type:'Non-IT', skills:['Content Writing','Marketing','Business Analysis'] },
+
+        { id:15, title:'Operations Manager',           company:'Accenture', location:'Delhi',     experience:'4-7 years',  salary:'9-14 LPA',  type:'Non-IT', skills:['Operations Management','Project Management','Business Analysis'] },
+        { id:49, title:'Sales Manager',                company:'Accenture', location:'Mumbai',    experience:'3-6 years',  salary:'8-13 LPA',  type:'Non-IT', skills:['Sales','Marketing','Customer Support'] },
+        { id:50, title:'Training & Development Lead',  company:'Accenture', location:'Bangalore', experience:'3-6 years',  salary:'7-12 LPA',  type:'Non-IT', skills:['Human Resources','Operations Management','Project Management'] },
+
+        { id:16, title:'Sales Executive',              company:'Capgemini', location:'Mumbai',    experience:'1-3 years',  salary:'4-7 LPA',   type:'Non-IT', skills:['Sales','Marketing','Customer Support'] },
+        { id:51, title:'Account Manager',              company:'Capgemini', location:'Pune',      experience:'3-6 years',  salary:'7-12 LPA',  type:'Non-IT', skills:['Sales','Business Analysis','Project Management'] },
+        { id:52, title:'HR Business Partner',          company:'Capgemini', location:'Delhi',     experience:'3-6 years',  salary:'7-11 LPA',  type:'Non-IT', skills:['Human Resources','Operations Management','Business Analysis'] },
+
+        { id:17, title:'Finance Associate',            company:'Deloitte',  location:'Hyderabad', experience:'2-5 years',  salary:'6-11 LPA',  type:'Non-IT', skills:['Finance','Accounting','Business Analysis'] },
+        { id:53, title:'Tax Consultant',               company:'Deloitte',  location:'Mumbai',    experience:'2-5 years',  salary:'7-13 LPA',  type:'Non-IT', skills:['Finance','Accounting','Business Analysis'] },
+        { id:54, title:'Management Consultant',        company:'Deloitte',  location:'Bangalore', experience:'3-7 years',  salary:'10-18 LPA', type:'Non-IT', skills:['Business Analysis','Project Management','Operations Management'] },
+
+        { id:18, title:'Marketing Manager',            company:'Amazon',    location:'Bangalore', experience:'3-6 years',  salary:'8-14 LPA',  type:'Non-IT', skills:['Marketing','Content Writing','Sales'] },
+        { id:55, title:'Supply Chain Analyst',         company:'Amazon',    location:'Hyderabad', experience:'2-5 years',  salary:'7-12 LPA',  type:'Non-IT', skills:['Operations Management','Business Analysis','Finance'] },
+        { id:56, title:'Brand Executive',              company:'Amazon',    location:'Delhi',     experience:'1-4 years',  salary:'5-9 LPA',   type:'Non-IT', skills:['Marketing','Content Writing','Customer Support'] },
+
+        { id:19, title:'HR Executive',                 company:'IBM',       location:'Chennai',   experience:'1-3 years',  salary:'4-7 LPA',   type:'Non-IT', skills:['Human Resources','Customer Support'] },
+        { id:57, title:'Talent Acquisition Specialist',company:'IBM',       location:'Bangalore', experience:'2-5 years',  salary:'6-10 LPA',  type:'Non-IT', skills:['Human Resources','Operations Management'] },
+        { id:58, title:'Corporate Communications',     company:'IBM',       location:'Mumbai',    experience:'2-5 years',  salary:'6-11 LPA',  type:'Non-IT', skills:['Content Writing','Marketing','Business Analysis'] },
+
+        { id:14, title:'HR Manager',                   company:'Wipro',     location:'Pune',      experience:'3-6 years',  salary:'7-12 LPA',  type:'Non-IT', skills:['Human Resources','Operations Management'] },
+        { id:59, title:'Payroll Specialist',           company:'Wipro',     location:'Hyderabad', experience:'2-4 years',  salary:'5-9 LPA',   type:'Non-IT', skills:['Finance','Accounting','Human Resources'] },
+        { id:60, title:'Digital Marketing Executive',  company:'Wipro',     location:'Bangalore', experience:'1-4 years',  salary:'4-8 LPA',   type:'Non-IT', skills:['Marketing','Content Writing','Sales'] },
+
+        // ── ECE / EEE / MECH / CIVIL ──
+        { id:61, title:'VLSI Design Engineer',         company:'Qualcomm',        location:'Bangalore', experience:'1-4 years',  salary:'8-15 LPA',  type:'ECE',   skills:['VLSI','Embedded C','Verilog','FPGA'] },
+        { id:62, title:'Embedded Systems Engineer',    company:'Texas Instruments',location:'Hyderabad', experience:'1-3 years',  salary:'6-12 LPA',  type:'ECE',   skills:['Embedded C','RTOS','Microcontrollers','IoT'] },
+        { id:63, title:'RF Engineer',                  company:'Ericsson',         location:'Bangalore', experience:'2-5 years',  salary:'7-13 LPA',  type:'ECE',   skills:['RF Design','Signal Processing','Antenna Design'] },
+        { id:64, title:'Hardware Design Engineer',     company:'Intel',            location:'Bangalore', experience:'2-5 years',  salary:'10-18 LPA', type:'ECE',   skills:['PCB Design','VLSI','Verilog','FPGA'] },
+        { id:65, title:'Telecom Engineer',             company:'Nokia',            location:'Chennai',   experience:'1-4 years',  salary:'6-11 LPA',  type:'ECE',   skills:['5G','LTE','Signal Processing','Networking'] },
+        { id:66, title:'IoT Engineer',                 company:'Samsung',          location:'Noida',     experience:'1-3 years',  salary:'5-10 LPA',  type:'ECE',   skills:['IoT','Embedded C','Python','RTOS'] },
+        { id:67, title:'Signal Processing Engineer',   company:'ISRO',             location:'Bangalore', experience:'0-3 years',  salary:'7-12 LPA',  type:'ECE',   skills:['Signal Processing','MATLAB','Python','FPGA'] },
+        { id:68, title:'Electronics Test Engineer',    company:'Bosch',            location:'Pune',      experience:'1-3 years',  salary:'5-9 LPA',   type:'ECE',   skills:['PCB Design','Embedded C','Testing','Automation'] },
+        { id:69, title:'Power Electronics Engineer',   company:'ABB',              location:'Bangalore', experience:'2-5 years',  salary:'7-13 LPA',  type:'EEE',   skills:['Power Electronics','PLC','SCADA','AutoCAD Electrical'] },
+        { id:70, title:'Electrical Design Engineer',   company:'Siemens',          location:'Mumbai',    experience:'2-4 years',  salary:'6-11 LPA',  type:'EEE',   skills:['AutoCAD Electrical','PLC','SCADA','Power Systems'] },
+        { id:71, title:'Control Systems Engineer',     company:'Honeywell',        location:'Pune',      experience:'2-5 years',  salary:'8-14 LPA',  type:'EEE',   skills:['PLC','SCADA','Control Systems','Automation'] },
+        { id:72, title:'Electrical Engineer',          company:'NTPC',             location:'Delhi',     experience:'0-3 years',  salary:'6-10 LPA',  type:'EEE',   skills:['Power Systems','AutoCAD Electrical','Switchgear'] },
+        { id:73, title:'Automation Engineer',          company:'Schneider',        location:'Bangalore', experience:'1-4 years',  salary:'6-12 LPA',  type:'EEE',   skills:['PLC','SCADA','Automation','Python'] },
+        { id:74, title:'Mechanical Design Engineer',   company:'Tata Motors',      location:'Pune',      experience:'1-4 years',  salary:'5-10 LPA',  type:'MECH',  skills:['AutoCAD','SolidWorks','CATIA','FEA'] },
+        { id:75, title:'Manufacturing Engineer',       company:'Mahindra',         location:'Mumbai',    experience:'2-5 years',  salary:'6-11 LPA',  type:'MECH',  skills:['Manufacturing','Lean Manufacturing','AutoCAD','Quality Control'] },
+        { id:76, title:'Thermal Engineer',             company:'BHEL',             location:'Hyderabad', experience:'1-4 years',  salary:'5-9 LPA',   type:'MECH',  skills:['Thermal Analysis','ANSYS','AutoCAD','FEA'] },
+        { id:77, title:'Automotive Engineer',          company:'Bajaj Auto',       location:'Pune',      experience:'1-3 years',  salary:'5-9 LPA',   type:'MECH',  skills:['AutoCAD','SolidWorks','Manufacturing','Quality Control'] },
+        { id:78, title:'R&D Engineer',                 company:'Bosch',            location:'Bangalore', experience:'2-5 years',  salary:'8-14 LPA',  type:'MECH',  skills:['CATIA','FEA','ANSYS','SolidWorks'] },
+        { id:79, title:'Civil Site Engineer',          company:'Larsen & Toubro',  location:'Mumbai',    experience:'1-4 years',  salary:'4-8 LPA',   type:'CIVIL', skills:['AutoCAD Civil','Site Management','Estimation','MS Project'] },
+        { id:80, title:'Structural Engineer',          company:'L&T Technology',   location:'Chennai',   experience:'2-5 years',  salary:'5-10 LPA',  type:'CIVIL', skills:['STAAD Pro','AutoCAD Civil','Structural Analysis','Revit'] },
+        { id:81, title:'Project Engineer',             company:'Reliance',         location:'Mumbai',    experience:'2-4 years',  salary:'6-11 LPA',  type:'CIVIL', skills:['MS Project','AutoCAD Civil','Site Management','Estimation'] },
+        { id:82, title:'Telecom Network Engineer',     company:'BSNL',             location:'Delhi',     experience:'0-3 years',  salary:'4-8 LPA',   type:'ECE',   skills:['Networking','5G','LTE','Signal Processing'] },
+        { id:83, title:'Defence R&D Engineer',         company:'DRDO',             location:'Hyderabad', experience:'0-3 years',  salary:'7-12 LPA',  type:'ECE',   skills:['Signal Processing','Embedded C','MATLAB','FPGA'] },
+        { id:84, title:'Field Service Engineer',       company:'Emerson',          location:'Bangalore', experience:'1-3 years',  salary:'5-9 LPA',   type:'EEE',   skills:['PLC','SCADA','Instrumentation','Automation'] },
+        { id:85, title:'HCL Systems Engineer',         company:'HCL Tech',         location:'Noida',     experience:'1-4 years',  salary:'5-10 LPA',  type:'ECE',   skills:['Embedded C','IoT','Networking','Python'] }
+    ];
+
+    const name = new URLSearchParams(window.location.search).get('name') || '';
+    const type = new URLSearchParams(window.location.search).get('type') || 'IT';
+    const from = new URLSearchParams(window.location.search).get('from') || '';
+
+    // Set Back to Companies link to the correct tab
+    const backTab = from === 'All' ? 'All' : (type === 'Non-IT' ? 'Non-IT' : 'IT');
+    document.getElementById('backToCompaniesBtn').href = 'jobs.html?tab=' + encodeURIComponent(backTab);
+    const c    = companyData[name] || { color:'#1d4ed8', logo:'', hq:'-', founded:'-', employees:'-', about:'' };
+    // When coming from Explore All, show all jobs for this company regardless of type
+    let jobs = from === 'All'
+        ? jobsData.filter(j => j.company === name)
+        : jobsData.filter(j => j.company === name && j.type === type);
+    let ud = (() => {
+        const base = JSON.parse(localStorage.getItem('user') || '{}');
+        // Merge from scoped user key to get latest skills/experience — only current user's own data
+        const emailKey = (base.email || base.identifier || '').toLowerCase();
+        if (emailKey) {
+            const scoped = JSON.parse(localStorage.getItem('userData_' + emailKey) || '{}');
+            return Object.assign({}, base, {
+                skills:       scoped.skills       || base.skills       || [],
+                resumeSkills: scoped.resumeSkills || base.resumeSkills || [],
+                experience:   scoped.experience   !== undefined ? scoped.experience : (base.experience !== undefined ? base.experience : '')
+            });
+        }
+        return base;
+    })();
+    const userSkills = ud.skills || [];
+
+    // Navbar
+    const userNav = document.getElementById('userNav');
+    if (ud.loggedIn) {
+        userNav.innerHTML = `<button onclick="window.location.href='index.html'" style="padding:5px 14px;background:var(--primary-blue);color:#fff;border:none;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;">${ud.fullName||'Profile'}</button>`;
+    } else {
+        userNav.innerHTML = `<a href="role-select.html" class="btn-login" style="text-decoration:none;padding:0.5rem 1.5rem;">Login</a>`;
+    }
+
+    // Hero
+    document.title = name + ' - Hexinone';
+    document.getElementById('companyHero').style.background = `linear-gradient(135deg, ${c.color}ee, ${c.color}88)`;
+
+    function renderHeroAndStats() {
+        document.getElementById('companyHero').innerHTML = `
+            <div class="container">
+                <div class="company-logo-wrap">
+                    <img src="${c.logo}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="logo-fallback" style="background:${c.color};">${name.slice(0,2).toUpperCase()}</div>
+                </div>
+                <h1>${name}</h1>
+                <div style="margin-bottom:12px;">
+                    <span style="background:rgba(255,255,255,0.3);padding:5px 18px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:0.5px;">
+                        ${from === 'All' ? '<i class="fas fa-th-large"></i> All Roles' :
+                          type === 'IT' ? '<i class="fas fa-laptop-code"></i> IT Roles' :
+                          type === 'Non-IT' ? '<i class="fas fa-briefcase"></i> Non-IT Roles' :
+                          '<i class="fas fa-cogs"></i> ' + type + ' Roles'}
+                    </span>
+                </div>
+                <div class="hero-meta">
+                    <span><i class="fas fa-map-marker-alt"></i> ${c.hq}</span>
+                    <span><i class="fas fa-calendar-alt"></i> Founded ${c.founded}</span>
+                    <span><i class="fas fa-users"></i> ${c.employees}</span>
+                    <span class="open-badge">${jobs.length} open role${jobs.length!==1?'s':''}</span>
+                </div>
+            </div>`;
+
+        document.getElementById('statsRow').innerHTML = `
+            <div class="stat-card"><div class="val" style="color:${c.color}">${jobs.length}</div><div class="lbl">Open Positions</div></div>
+            <div class="stat-card"><div class="val" style="color:${c.color}">${c.employees}</div><div class="lbl">Employees</div></div>
+            <div class="stat-card"><div class="val" style="color:${c.color}">${c.founded}</div><div class="lbl">Founded</div></div>`;
+    }
+
+    // About
+    document.getElementById('aboutCard').innerHTML = `
+        <h3><i class="fas fa-info-circle" style="color:${c.color};margin-right:8px;"></i>About ${name}</h3>
+        <p>${c.about}</p>`;
+
+    const jobDescriptions = {
+        'Software Developer':        'Design, develop and maintain software applications. Work with cross-functional teams to define and ship new features.',
+        'Data Analyst':              'Analyze large datasets to extract insights. Build dashboards and reports to support business decisions.',
+        'Full Stack Developer':      'Build end-to-end web applications using modern frontend and backend technologies.',
+        'Cloud Engineer':            'Design and manage cloud infrastructure on AWS/Azure/GCP. Ensure scalability and security.',
+        'DevOps Engineer':           'Automate CI/CD pipelines, manage containerized deployments, and maintain system reliability.',
+        'AI/ML Engineer':            'Develop machine learning models and AI solutions. Work with large datasets and deep learning frameworks.',
+        'Backend Developer':         'Build robust server-side APIs and services. Optimize database queries and system performance.',
+        'Database Administrator':    'Manage and optimize relational databases. Ensure data integrity, backup, and recovery.',
+        'Software Engineer':         'Solve complex engineering problems and build scalable systems used by millions of users.',
+        'Product Manager':           'Define product vision, roadmap, and work with engineering and design teams to deliver features.',
+        'Security Analyst':          'Identify vulnerabilities, monitor threats, and implement security measures across systems.',
+        'Systems Analyst':           'Analyze business requirements and design technical solutions to improve system efficiency.',
+        'Customer Support Executive':'Handle customer queries, resolve issues, and ensure high customer satisfaction.',
+        'HR Manager':                'Oversee recruitment, employee relations, performance management, and HR policies.',
+        'Operations Manager':        'Manage day-to-day operations, optimize processes, and lead cross-functional teams.',
+        'Sales Executive':           'Drive revenue by identifying prospects, building relationships, and closing deals.',
+        'Finance Associate':         'Support financial planning, analysis, reporting, and compliance activities.',
+        'Marketing Manager':         'Plan and execute marketing campaigns, manage brand presence, and drive growth.',
+        'HR Executive':              'Support recruitment, onboarding, employee engagement, and HR administration.',
+        'Business Analyst':          'Bridge business needs and technical solutions through data analysis and process improvement.'
+    };
+
+    function viewJob(id) {
+        const job = jobsData.find(j => j.id === id);
+        if (!job) return;
+        const matched = (job.skills||[]).filter(s => userSkills.some(u => u.toLowerCase()===s.toLowerCase()));
+        const desc = jobDescriptions[job.title] || 'Work on exciting projects and grow your career with a leading organization.';
+        const eligibilityMap = {
+            'IT':     ["Bachelor's degree in Computer Science, IT, or related field", "Strong analytical and problem-solving skills", "Good communication skills", "Ability to work in a team environment"],
+            'Non-IT': ["Bachelor's degree in relevant field", "Strong communication and interpersonal skills", "Proficiency in MS Office", "Ability to work under pressure"],
+            'ECE':    ["B.E/B.Tech in Electronics & Communication Engineering", "Knowledge of circuit design and signal processing", "Hands-on experience with embedded systems or RF tools", "Good analytical and problem-solving skills"],
+            'EEE':    ["B.E/B.Tech in Electrical & Electronics Engineering", "Knowledge of power systems, PLC, and SCADA", "Familiarity with AutoCAD Electrical or similar tools", "Strong understanding of control systems"],
+            'MECH':   ["B.E/B.Tech in Mechanical Engineering", "Proficiency in CAD tools (AutoCAD, SolidWorks, CATIA)", "Knowledge of manufacturing processes and materials", "Strong analytical and design skills"],
+            'CIVIL':  ["B.E/B.Tech in Civil Engineering", "Knowledge of structural analysis and design software", "Understanding of construction methods and site management", "Proficiency in AutoCAD Civil or Revit"]
+        };
+        const eligibility = eligibilityMap[job.type] || eligibilityMap['IT'];
+
+        document.getElementById('jobDetailContent').innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <h2 style="font-size:20px;color:#1f2937;margin:0 0 3px;font-weight:800;">${job.title}</h2>
+                    <p style="color:#6b7280;font-size:13px;margin:0;"><i class="fas fa-building" style="margin-right:4px;"></i>${job.company}</p>
+                </div>
+                <span style="padding:3px 12px;background:#dcfce7;color:#166534;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;">${job.type}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+                <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;"><i class="fas fa-map-marker-alt" style="color:#ef4444;"></i>${job.location}</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;"><i class="fas fa-briefcase" style="color:#f59e0b;"></i>${job.experience}</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;"><i class="fas fa-rupee-sign" style="color:#16a34a;"></i>${job.salary}</span>
+            </div>
+            <div style="margin-bottom:14px;">
+                <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-align-left" style="color:#6b7280;margin-right:4px;"></i>Job Description</p>
+                <p style="font-size:14px;color:#374151;line-height:1.7;margin:0;">${desc}</p>
+            </div>
+            <div style="margin-bottom:14px;">
+                <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-check-circle" style="color:#16a34a;margin-right:4px;"></i>Eligibility</p>
+                <ul style="margin:0;padding-left:18px;">${eligibility.map(e=>`<li style="font-size:13px;color:#374151;margin-bottom:4px;">${e}</li>`).join('')}</ul>
+            </div>
+            <div style="margin-bottom:14px;">
+                <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-tools" style="color:#6b7280;margin-right:4px;"></i>Required Skills</p>
+                <div>${(job.skills||[]).map(s=>`<span style="display:inline-block;padding:3px 10px;background:${matched.some(m=>m.toLowerCase()===s.toLowerCase())?'#dcfce7':'#f3f4f6'};color:${matched.some(m=>m.toLowerCase()===s.toLowerCase())?'#166534':'#374151'};border-radius:12px;font-size:12px;font-weight:600;margin:2px 3px 0 0;">${s}</span>`).join('')}</div>
+                ${matched.length ? `<p style="font-size:12px;color:#166534;margin:8px 0 0;"><i class="fas fa-check-circle"></i> You match ${matched.length} of ${job.skills.length} skills</p>` : ''}
+            </div>
+            <div style="margin-bottom:20px;">
+                <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:0 0 5px;"><i class="fas fa-star" style="color:#f59e0b;margin-right:4px;"></i>Benefits</p>
+                <ul style="margin:0;padding-left:18px;">
+                    <li style="font-size:13px;color:#374151;margin-bottom:4px;">Health insurance &amp; medical benefits</li>
+                    <li style="font-size:13px;color:#374151;margin-bottom:4px;">Performance bonuses &amp; incentives</li>
+                    <li style="font-size:13px;color:#374151;margin-bottom:4px;">Learning &amp; development programs</li>
+                    <li style="font-size:13px;color:#374151;">Flexible work arrangements</li>
+                </ul>
+            </div>
+            ${(function() {
+                const histKey = 'assessmentHistory_' + (ud.identifier || 'guest');
+                const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
+                const prev = hist.find(h => h.jobTitle === job.title && h.company === job.company);
+                if (prev) {
+                    const pass = prev.pct >= 50;
+                    return `<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                        <i class="fas fa-check-circle" style="font-size:20px;color:#16a34a;flex-shrink:0;"></i>
+                        <div><p style="font-size:13px;font-weight:700;color:#166534;margin:0 0 2px;">Assessment Already Completed</p>
+                        <p style="font-size:12px;color:#374151;margin:0;">Score: <strong>${prev.pct}%</strong> — <span style="color:${pass?'#16a34a':'#dc2626'};font-weight:700;">${pass?'Qualified':'Not Qualified'}</span></p></div>
+                    </div>
+                    <button disabled style="width:100%;padding:13px;background:#e5e7eb;color:#9ca3af;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:not-allowed;">
+                        <i class="fas fa-lock"></i> Assessment Already Taken
+                    </button>`;
+                }
+                return `<button onclick="startAssessment(${job.id},'${job.title}','${job.company}')"
+                    style="width:100%;padding:13px;background:#dc2626;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(220,38,38,.35);">
+                    <i class="fas fa-play-circle"></i> Start Assessment
+                </button>`;
+            })()}`;
+        document.getElementById('jobDetailModal').style.display = 'flex';
+    }
+
+    // ── Experience helpers ────────────────────────────────────────────────────
+    // Parse "2-5 years" → { min:2, max:5 }
+    function parseExpRange(str) {
+        const m = str.match(/(\d+)\s*[-–]\s*(\d+)/);
+        if (m) return { min: parseInt(m[1]), max: parseInt(m[2]) };
+        const s = str.match(/(\d+)\+/);
+        if (s) return { min: parseInt(s[1]), max: 99 };
+        const f = str.match(/^(\d+)/);
+        if (f) return { min: 0, max: parseInt(f[1]) };
+        return { min: 0, max: 99 };
+    }
+
+    function expCategory(str) {
+        const r = parseExpRange(str);
+        if (r.max <= 1) return 'fresher';
+        if (r.min <= 3 && r.max <= 4) return 'junior';
+        if (r.min <= 6 && r.max <= 7) return 'mid';
+        return 'senior';
+    }
+
+    // User's experience in years (number) — null means unknown/not set
+    const userExpYears = (ud.experience !== undefined && ud.experience !== '' && ud.experience !== null)
+        ? parseInt(ud.experience)
+        : null;
+
+    function userMatchesExp(job) {
+        if (userExpYears === null) return false;
+        const r = parseExpRange(job.experience);
+        return userExpYears >= r.min && userExpYears <= r.max;
+    }
+
+    // filterJobs/renderJobs/initFilter removed — handled by renderCombinedMatched
+
+    function startAssessment(id, title, company) {
+        if (!ud.loggedIn) { window.location.href = 'login.html'; return; }
+
+        // Check if user already attempted this role at this company
+        const histKey = 'assessmentHistory_' + (ud.identifier || 'guest');
+        const history = JSON.parse(localStorage.getItem(histKey) || '[]');
+        const alreadyTaken = history.some(function(h) {
+            return h.jobTitle === title && h.company === company;
+        });
+        if (alreadyTaken) {
+            // Show inline block in the modal instead of alert
+            const existing = history.find(function(h) { return h.jobTitle === title && h.company === company; });
+            const pct = existing ? existing.pct : '—';
+            const pass = existing && existing.pct >= 50;
+            const alreadyDiv = document.getElementById('alreadyAttemptedMsg');
+            if (alreadyDiv) {
+                alreadyDiv.style.display = 'flex';
+                document.getElementById('alreadyAttemptedScore').textContent = pct + '%';
+                document.getElementById('alreadyAttemptedVerdict').textContent = pass ? 'Qualified' : 'Not Qualified';
+                document.getElementById('alreadyAttemptedVerdict').style.color = pass ? '#16a34a' : '#dc2626';
+            }
+            return;
+        }
+
+        localStorage.setItem('currentAssessment', JSON.stringify({ jobId:id, jobTitle:title, company, type }));
+        const planKey = 'userPlan_' + (ud.identifier || 'guest');
+        const plan = JSON.parse(localStorage.getItem(planKey)||'null');
+        const now  = Date.now();
+        let ok = false;
+        if (plan) {
+            if (plan.type==='monthly' && now < plan.expiresAt) ok=true;
+            if ((plan.type==='pack'||plan.type==='single') && plan.testsRemaining>0 && now < plan.expiresAt) ok=true;
+        }
+        document.getElementById('jobDetailModal').style.display = 'none';
+        window.location.href = ok ? 'assessment.html' : 'payment.html';
+    }
+
+    // ── Combined: Resume skills + Experience matched jobs + All openings ────────
+    function renderCombinedMatched(expFilter, locFilter) {
+        expFilter = expFilter || 'all';
+        locFilter = locFilter || 'all';
+        const resumeSkills = ud.resumeSkills || [];
+        const manualSkills = ud.skills || [];
+        // Unified: all unique skills from resume + manually added
+        const allSkills = [...new Set([...resumeSkills, ...manualSkills])];
+        const hasSkills = allSkills.length > 0;
+
+        const expLabels = { all:'All Experience', fresher:'Fresher (0–1 yr)', junior:'Junior (1–3 yrs)', mid:'Mid (3–6 yrs)', senior:'Senior (6+ yrs)' };
+        const locations = ['all', ...new Set(jobs.map(j => j.location).filter(Boolean))];
+
+        function expMatches(job) {
+            if (expFilter === 'all') return true;
+            const p  = (job.experience.match(/\d+/g) || []);
+            const lo = parseInt(p[0]||0), hi = parseInt(p[1]||p[0]||99);
+            if (expFilter === 'fresher') return lo < 2;
+            if (expFilter === 'junior')  return lo <= 3 && hi >= 1;
+            if (expFilter === 'mid')     return lo <= 6 && hi >= 3;
+            if (expFilter === 'senior')  return hi >= 6;
+            return true;
+        }
+
+        // Score matched jobs — requires BOTH skills match AND experience match
+        const scored = hasSkills ? jobs.map(job => {
+            // Experience must match user's years (if known)
+            if (userExpYears !== null) {
+                const p = (job.experience.match(/\d+/g) || []);
+                const lo = parseInt(p[0]||0), hi = parseInt(p[1]||p[0]||99);
+                // Fresher (0 yrs): match jobs requiring 0-2 yrs min
+                // Experienced: match jobs where user's years fall within range
+                const isFresher = userExpYears === 0;
+                if (isFresher && lo > 2) return null;
+                if (!isFresher && (userExpYears < lo || userExpYears > hi)) return null;
+            }
+            const jobSkillsLower = (job.skills || []).map(s => s.toLowerCase());
+            const resumeMatched  = resumeSkills.filter(s => jobSkillsLower.includes(s.toLowerCase()));
+            const allMatched     = allSkills.filter(s => jobSkillsLower.includes(s.toLowerCase()));
+            const score = resumeMatched.length * 2 + (allMatched.length - resumeMatched.length);
+            if (score === 0) return null;
+            return { ...job, score, allMatched, resumeMatched };
+        }).filter(Boolean).sort((a, b) => b.score - a.score) : [];
+
+        // All jobs filtered by exp + location
+        const filteredAll = jobs.filter(job => {
+            if (!expMatches(job)) return false;
+            if (locFilter !== 'all' && job.location !== locFilter) return false;
+            return true;
+        });
+
+        const section = document.getElementById('resumeMatchedSection');
+        document.getElementById('expMatchedSection').style.display = 'none';
+        section.style.display = 'block';
+
+        // Filter bar
+        const filterBar = `
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;padding:14px 18px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+                <i class="fas fa-filter" style="color:#6b7280;font-size:13px;"></i>
+                <span style="font-size:12px;font-weight:700;color:#6b7280;"><i class="fas fa-map-marker-alt" style="margin-right:4px;color:#ef4444;"></i>Location:</span>
+                <select onchange="renderCombinedMatched('${expFilter}',this.value)"
+                    style="padding:7px 14px;border-radius:20px;border:1.5px solid ${locFilter!=='all'?'var(--primary-blue)':'#d1d5db'};
+                           background:${locFilter!=='all'?'#eff6ff':'#fff'};color:#374151;
+                           font-size:12px;font-weight:600;outline:none;cursor:pointer;">
+                    ${locations.map(l => `<option value="${l}" ${locFilter===l?'selected':''}>${l==='all'?'All Locations':l}</option>`).join('')}
+                </select>
+                <span style="font-size:12px;font-weight:700;color:#6b7280;margin-left:6px;"><i class="fas fa-briefcase" style="margin-right:4px;color:#f59e0b;"></i>Experience:</span>
+                <select onchange="renderCombinedMatched(this.value,'${locFilter}')"
+                    style="padding:7px 14px;border-radius:20px;border:1.5px solid ${expFilter!=='all'?'var(--primary-blue)':'#d1d5db'};
+                           background:${expFilter!=='all'?'#eff6ff':'#fff'};color:#374151;
+                           font-size:12px;font-weight:600;outline:none;cursor:pointer;">
+                    ${Object.entries(expLabels).map(([val, label]) => `<option value="${val}" ${expFilter===val?'selected':''}>${label}</option>`).join('')}
+                </select>
+                ${(expFilter !== 'all' || locFilter !== 'all') ? `
+                <button onclick="renderCombinedMatched('all','all')"
+                    style="padding:6px 14px;border-radius:20px;border:1.5px solid #d1d5db;background:#f9fafb;color:#6b7280;font-size:12px;font-weight:600;cursor:pointer;">
+                    <i class="fas fa-times" style="margin-right:4px;"></i>Clear
+                </button>` : ''}
+                <span style="margin-left:auto;font-size:12px;color:#6b7280;font-weight:600;">${filteredAll.length} position${filteredAll.length!==1?'s':''} found</span>
+            </div>`;
+
+        // Resume matched section (only if user has skills)
+        const hasResume = resumeSkills.length > 0;
+        // Merge all skills — resume-detected first, then manually added (deduplicated)
+        const allUniqueSkills = [...resumeSkills, ...allSkills.filter(s => !resumeSkills.map(r => r.toLowerCase()).includes(s.toLowerCase()))];
+        let matchedHtml = '';
+        if (hasSkills && scored.length > 0) {
+            const bannerHtml = `
+                <div class="resume-banner" style="margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                    <i class="fas fa-${hasResume ? 'file-alt' : 'magic'}" style="flex-shrink:0;"></i>
+                    <div style="flex:1;">
+                        <div style="font-weight:700;margin-bottom:6px;">${hasResume ? 'Resume scanned' : 'Skills matched'} — ${allUniqueSkills.length} skill${allUniqueSkills.length!==1?'s':''} found</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                            ${allUniqueSkills.map(s => {
+                                const fromResume = resumeSkills.map(r=>r.toLowerCase()).includes(s.toLowerCase());
+                                return `<span class="skill-match-tag matched" style="${fromResume ? '' : 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'}" title="${fromResume ? 'From resume' : 'Manually added'}">${fromResume ? '<i class="fas fa-file-alt" style="font-size:9px;margin-right:3px;"></i>' : ''}${s}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            matchedHtml = bannerHtml + `
+                <div class="matched-section" style="margin-bottom:32px;">
+                    <h3 style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#1f2937;margin-bottom:16px;">
+                        <i class="fas fa-star" style="color:#f59e0b;"></i>
+                        Resume Matched Jobs
+                        <span class="match-badge">${scored.length} match${scored.length!==1?'es':''}</span>
+                        ${userExpYears !== null ? `<span style="padding:3px 10px;background:#f0fdf4;color:#166534;border-radius:12px;font-size:11px;font-weight:700;"><i class="fas fa-user-check" style="margin-right:3px;"></i>${userExpYears === 0 ? 'Fresher' : userExpYears + ' yr exp'}</span>` : ''}
+                    </h3>
+                    <div class="jobs-grid">
+                        ${scored.map(job => {
+                            const histKey = 'assessmentHistory_' + (ud.identifier || 'guest');
+                            const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
+                            const prev = hist.find(h => h.jobTitle === job.title && h.company === job.company);
+                            const takenBadge = prev ? `<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:${prev.pct>=50?'#dcfce7':'#fee2e2'};color:${prev.pct>=50?'#166534':'#991b1b'};border-radius:12px;font-size:11px;font-weight:700;margin-bottom:6px;"><i class="fas fa-${prev.pct>=50?'check':'times'}-circle"></i> ${prev.pct}% · ${prev.pct>=50?'Qualified':'Not Qualified'}</div>` : '';
+                            const applyBtn = prev
+                                ? `<button class="btn-apply" disabled style="background:#e5e7eb;color:#9ca3af;cursor:not-allowed;"><i class="fas fa-lock"></i> Already Taken</button>`
+                                : `<button class="btn-apply" onclick="viewJob(${job.id})"><i class="fas fa-eye"></i> View Details</button>`;
+                            return `<div class="job-card" style="border-left:4px solid #16a34a;">
+                                <div class="matched-label">
+                                    ${job.resumeMatched.length > 0
+                                        ? `<i class="fas fa-file-alt"></i> ${job.resumeMatched.length} resume skill${job.resumeMatched.length>1?'s':''} matched`
+                                        : `<i class="fas fa-check-circle"></i> ${job.allMatched.length} skill${job.allMatched.length>1?'s':''} matched`}
+                                </div>
+                                ${takenBadge}
+                                <h3>${job.title}</h3>
+                                <div class="details">
+                                    <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+                                    <span><i class="fas fa-briefcase"></i> ${job.experience}</span>
+                                    <span><i class="fas fa-rupee-sign"></i> ${job.salary}</span>
+                                </div>
+                                <div style="margin-top:4px;">
+                                    ${(job.skills||[]).map(s => {
+                                        const isResume = job.resumeMatched.map(r=>r.toLowerCase()).includes(s.toLowerCase());
+                                        const isManual = !isResume && job.allMatched.map(r=>r.toLowerCase()).includes(s.toLowerCase());
+                                        return `<span class="skill-match-tag ${isResume||isManual?'matched':''}">${isResume?'<i class="fas fa-file-alt" style="font-size:9px;"></i> ':''}${s}</span>`;
+                                    }).join('')}
+                                </div>
+                                ${applyBtn}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+                <hr style="border:none;border-top:1.5px solid #e5e7eb;margin:0 0 28px;">`;
+        }
+
+        // All open positions section (filtered)
+        const matchedIds = new Set(scored.map(j => j.id));
+        let allJobsHtml = '';
+        if (!filteredAll.length) {
+            allJobsHtml = `<div style="text-align:center;padding:32px;color:#9ca3af;background:#f9fafb;border-radius:12px;">
+                <i class="fas fa-search" style="font-size:2rem;margin-bottom:10px;display:block;"></i>
+                No positions match the selected filters.
+            </div>`;
+        } else {
+            allJobsHtml = `
+                <div class="matched-section">
+                    <h3 style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#1f2937;margin-bottom:16px;">
+                        <i class="fas fa-briefcase" style="color:${c.color};"></i>
+                        All Open Positions at ${name}
+                        <span style="padding:3px 10px;background:#f3f4f6;color:#374151;border-radius:12px;font-size:11px;font-weight:700;">${filteredAll.length} role${filteredAll.length!==1?'s':''}</span>
+                    </h3>
+                    <div class="jobs-grid">
+                        ${filteredAll.map(job => {
+                            const isMatched = matchedIds.has(job.id);
+                            const histKey = 'assessmentHistory_' + (ud.identifier || 'guest');
+                            const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
+                            const prev = hist.find(h => h.jobTitle === job.title && h.company === job.company);
+                            const takenBadge = prev ? `<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:${prev.pct>=50?'#dcfce7':'#fee2e2'};color:${prev.pct>=50?'#166534':'#991b1b'};border-radius:12px;font-size:11px;font-weight:700;margin-bottom:6px;"><i class="fas fa-${prev.pct>=50?'check':'times'}-circle"></i> ${prev.pct}% · ${prev.pct>=50?'Qualified':'Not Qualified'}</div>` : '';
+                            const matchedSkills = hasSkills ? (allSkills.filter(s => (job.skills||[]).map(x=>x.toLowerCase()).includes(s.toLowerCase()))) : [];
+                            const matchBadge = isMatched ? `<div class="matched-label"><i class="fas fa-check-circle"></i> ${matchedSkills.length} skill${matchedSkills.length!==1?'s':''} matched</div>` : '';
+                            const applyBtn = prev
+                                ? `<button class="btn-apply" disabled style="background:#e5e7eb;color:#9ca3af;cursor:not-allowed;"><i class="fas fa-lock"></i> Already Taken</button>`
+                                : `<button class="btn-apply" onclick="viewJob(${job.id})"><i class="fas fa-eye"></i> View Details</button>`;
+                            return `<div class="job-card" style="${isMatched?'border-left:4px solid #3b82f6;':''}">
+                                ${matchBadge}
+                                ${takenBadge}
+                                <h3>${job.title}</h3>
+                                <div class="details">
+                                    <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+                                    <span><i class="fas fa-briefcase"></i> ${job.experience}</span>
+                                    <span><i class="fas fa-rupee-sign"></i> ${job.salary}</span>
+                                </div>
+                                <div style="margin-top:4px;">${(job.skills||[]).map(s=>`<span class="skill-match-tag ${matchedSkills.map(m=>m.toLowerCase()).includes(s.toLowerCase())?'matched':''}">${s}</span>`).join('')}</div>
+                                ${applyBtn}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        section.innerHTML = filterBar + matchedHtml + allJobsHtml;
+    }
+    // Run on load — filter inactive jobs from DB first, then localStorage fallback, then render
+    fetch('/api/jobs/inactive/' + encodeURIComponent(name))
+        .then(r => r.json())
+        .then(data => {
+            const inactiveTitles = data.inactiveTitles || [];
+            if (inactiveTitles.length) {
+                jobs = jobs.filter(j => inactiveTitles.indexOf(j.title.toLowerCase()) === -1);
+            }
+            renderHeroAndStats();
+            renderCombinedMatched('all');
+        })
+        .catch(() => {
+            // Server offline — read from localStorage saved by admin panel
+            var lsKey = 'jobStatuses_' + name.toLowerCase();
+            var statusMap = JSON.parse(localStorage.getItem(lsKey) || '{}');
+            var inactiveTitles = Object.keys(statusMap).filter(function(t) { return statusMap[t] === 'inactive'; });
+            if (inactiveTitles.length) {
+                jobs = jobs.filter(j => inactiveTitles.indexOf(j.title.toLowerCase()) === -1);
+            }
+            renderHeroAndStats();
+            renderCombinedMatched('all');
+        });
+    </script>
+
+    <!-- Previous button -->
+    <button onclick="history.back()" style="position:fixed;bottom:24px;left:24px;z-index:990;display:flex;align-items:center;gap:8px;padding:10px 18px;background:#fff;color:var(--primary-blue);border:2px solid var(--primary-blue);border-radius:24px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.12);transition:all 0.2s;">
+        <i class="fas fa-arrow-left"></i> Previous
+    </button>
+
+    <!-- Chatbot -->
+    <div class="chatbot-icon" id="chatbotIcon" onclick="toggleChatbot(event)">
+        <i class="fas fa-robot"></i>
+    </div>
+    <div class="chatbot-popup" id="chatbotPopup" style="display:none;">
+        <iframe src="AI chatbot.html" style="width:100%;height:100%;border:none;"></iframe>
+    </div>
+    <style>
+        .chatbot-icon{position:fixed;bottom:20px;right:20px;width:60px;height:60px;background:#00ff88;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,0.3);z-index:999;}
+        .chatbot-popup{position:fixed;bottom:90px;right:20px;width:360px;height:520px;border-radius:15px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.4);z-index:999;}
+    </style>
+    <script>
+    function toggleChatbot(e) {
+        if (e) e.stopPropagation();
+        var p = document.getElementById('chatbotPopup');
+        p.style.display = p.style.display === 'block' ? 'none' : 'block';
+    }
+    document.addEventListener('click', function(e) {
+        var p = document.getElementById('chatbotPopup');
+        var icon = document.getElementById('chatbotIcon');
+        if (p && p.style.display === 'block' && icon && !p.contains(e.target) && !icon.contains(e.target)) {
+            p.style.display = 'none';
+        }
+    });
+    window.addEventListener('scroll', function() {
+        var p = document.getElementById('chatbotPopup');
+        if (p) p.style.display = 'none';
+    });
+    </script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

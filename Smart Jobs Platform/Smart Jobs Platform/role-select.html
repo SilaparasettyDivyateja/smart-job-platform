@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Hexinone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #14532d 0%, #16a34a 60%, #4ade80 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* decorative circles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -100px; right: -100px;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -120px; left: -80px;
+            width: 360px; height: 360px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            pointer-events: none;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 48px 40px 40px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.22);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* brand */
+        .brand { text-align: center; margin-bottom: 36px; }
+        .brand img { height: 46px; margin-bottom: 14px; }
+        .brand h1 { font-size: 22px; font-weight: 800; color: #111827; margin-bottom: 6px; }
+        .brand p  { font-size: 14px; color: #6b7280; }
+
+        /* mode toggle */
+        .mode-toggle {
+            display: flex;
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 32px;
+            gap: 4px;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #6b7280;
+            background: transparent;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .mode-btn.active {
+            background: #fff;
+            color: #16a34a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* role cards */
+        .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+        .role-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .role-card:hover { border-color: #16a34a; background: #f0fdf4; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(22,163,74,0.12); }
+        .role-card.selected { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 4px 16px rgba(22,163,74,0.15); }
+        .role-card.selected::after {
+            content: '\f058';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 10px; right: 12px;
+            font-size: 16px;
+            color: #16a34a;
+        }
+        .role-icon {
+            width: 60px; height: 60px;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 14px;
+            transition: all .2s;
+        }
+        .role-card:nth-child(1) .role-icon { background: #f0fdf4; color: #16a34a; }
+        .role-card:nth-child(2) .role-icon { background: #fef9c3; color: #d97706; }
+        .role-card.selected .role-icon { transform: scale(1.08); }
+        .role-name { font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 5px; }
+        .role-desc { font-size: 12px; color: #6b7280; line-height: 1.4; }
+
+        /* CTA button */
+        .btn-proceed {
+            width: 100%;
+            padding: 14px;
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background .15s, transform .1s;
+            letter-spacing: 0.2px;
+        }
+        .btn-proceed:hover { background: #15803d; }
+        .btn-proceed:active { transform: scale(0.98); }
+        .btn-proceed:disabled { background: #d1d5db; color: #9ca3af; cursor: not-allowed; transform: none; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #6b7280;
+            text-decoration: none;
+        }
+        .back-link:hover { color: #16a34a; }
+
+        /* error */
+        .err-msg { background: #fee2e2; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #991b1b; margin-bottom: 16px; display: none; }
+
+        @media(max-width: 420px) {
+            .card { padding: 36px 22px 30px; }
+            .roles { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="brand">
+        <img src="Hexinonee1_logo.jpeg" alt="Hexinone">
+        <h1>Welcome to Hexinone</h1>
+        <p>Tell us who you are to get started</p>
+    </div>
+
+    <!-- Login / Sign Up toggle -->
+    <div class="mode-toggle">
+        <button class="mode-btn active" id="modeLogin" onclick="setMode('login')">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <button class="mode-btn" id="modeSignup" onclick="setMode('signup')">
+            <i class="fas fa-user-plus"></i> Sign Up
+        </button>
+    </div>
+
+    <!-- Role selection -->
+    <div class="roles">
+        <div class="role-card" id="roleUser" onclick="selectRole('user')">
+            <div class="role-icon"><i class="fas fa-user-tie"></i></div>
+            <div class="role-name">Job Seeker</div>
+            <div class="role-desc">Browse jobs, take assessments and track your interviews</div>
+        </div>
+        <div class="role-card" id="roleAdmin" onclick="selectRole('admin')">
+            <div class="role-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="role-name">Admin / Employer</div>
+            <div class="role-desc">Post jobs, manage candidates and schedule interviews</div>
+        </div>
+    </div>
+
+    <div class="err-msg" id="errMsg"><i class="fas fa-exclamation-circle" style="margin-right:6px;"></i>Please select a role to continue.</div>
+
+    <button class="btn-proceed" id="proceedBtn" onclick="proceed()">
+        <i class="fas fa-arrow-right"></i> <span id="proceedLabel">Continue</span>
+    </button>
+
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left" style="margin-right:4px;"></i>Back to Home</a>
+</div>
+
+<script>
+    var currentMode = 'login';
+    var currentRole = null;
+
+    // Read ?mode=signup from URL if coming from a "Sign Up" button
+    (function() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'signup') setMode('signup');
+    })();
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('modeLogin').classList.toggle('active', mode === 'login');
+        document.getElementById('modeSignup').classList.toggle('active', mode === 'signup');
+        updateProceedLabel();
+    }
+
+    function selectRole(role) {
+        currentRole = role;
+        document.getElementById('roleUser').classList.toggle('selected', role === 'user');
+        document.getElementById('roleAdmin').classList.toggle('selected', role === 'admin');
+        document.getElementById('errMsg').style.display = 'none';
+        updateProceedLabel();
+    }
+
+    function updateProceedLabel() {
+        var label = document.getElementById('proceedLabel');
+        if (!currentRole) { label.textContent = 'Continue'; return; }
+        var action = currentMode === 'login' ? 'Login' : 'Sign Up';
+        var who    = currentRole === 'user' ? 'as Job Seeker' : 'as Admin';
+        label.textContent = action + ' ' + who;
+    }
+
+    function proceed() {
+        if (!currentRole) {
+            document.getElementById('errMsg').style.display = 'block';
+            return;
+        }
+        var routes = {
+            login:  { user: 'login.html',        admin: 'admin-login.html'  },
+            signup: { user: 'signup.html',        admin: 'admin-signup.html' }
+        };
+        window.location.href = routes[currentMode][currentRole];
+    }
+</script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

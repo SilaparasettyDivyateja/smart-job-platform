@@ -1,0 +1,612 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Update Profile - Hexinone</title>
+<link rel="stylesheet" href="styles.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<style>
+body{min-height:100vh;display:flex;flex-direction:column;background:#f3f4f6;}
+.page-bg{position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,var(--primary-blue),var(--dark-blue));opacity:.1;}
+.navbar{position:relative;z-index:10;}
+.wrapper{width:100%;padding:36px 20px;position:relative;z-index:1;}
+.card{background:#fff;border-radius:16px;padding:36px;max-width:640px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.12);}
+.card-title{font-size:20px;font-weight:700;color:#1f2937;margin-bottom:4px;}
+.card-sub{font-size:13px;color:#6b7280;margin-bottom:28px;}
+.section-label{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.6px;margin:24px 0 14px;padding-bottom:6px;border-bottom:1.5px solid #e5e7eb;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;}
+.form-group input,.form-group select{width:100%;padding:11px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:14px;outline:none;background:#fff;transition:border .2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary-blue);}
+.form-group input[readonly]{background:#f9fafb;color:#6b7280;cursor:not-allowed;}
+.input-icon{position:relative;}
+.input-icon i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:13px;}
+.input-icon input{padding-left:36px;}
+/* skills */
+.skills-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:10px;}
+.skill-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:#eff6ff;border:1.5px solid var(--primary-blue);border-radius:20px;font-size:13px;color:var(--primary-blue);font-weight:600;}
+.skill-tag button{background:none;border:none;cursor:pointer;color:inherit;font-size:14px;line-height:1;padding:0;}
+.custom-skill-row{display:flex;gap:8px;margin-top:10px;}
+.custom-skill-row input{flex:1;padding:9px 12px;border:1.5px solid #d1d5db;border-radius:8px;font-size:13px;outline:none;}
+.custom-skill-row input:focus{border-color:var(--primary-blue);}
+.custom-skill-row button{padding:9px 16px;background:var(--primary-blue);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+/* photo */
+.img-upload-box{width:100%;height:130px;border:2px dashed #d1d5db;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:border-color .2s,background .2s;background:#fafafa;position:relative;}
+.img-upload-box:hover{border-color:var(--primary-blue);background:#eff6ff;}
+.img-upload-box.has-image{border-style:solid;border-color:#86efac;background:#f0fdf4;}
+/* buttons */
+.btn-row{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;}
+.btn-save{flex:1;padding:13px;background:var(--primary-blue);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s;}
+.btn-save:hover{background:var(--dark-blue);}
+.btn-cancel{padding:13px 22px;background:#f3f4f6;color:#374151;border:1.5px solid #d1d5db;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;}
+.btn-cancel:hover{background:#e5e7eb;}
+/* toast */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:11px 24px;border-radius:30px;font-size:14px;font-weight:600;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.success{background:#166534;}
+#toast.error{background:#991b1b;}
+/* spinner */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:500px){.form-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<nav class="navbar">
+  <div class="container">
+    <div class="logo"><img src="Hexinonee1_logo.jpeg" alt="Hexinone Logo" width="120"/></div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="jobs.html">Jobs</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrapper">
+<div class="card">
+  <p class="card-title"><i class="fas fa-user-edit" style="color:var(--primary-blue);margin-right:8px;"></i>Update Profile</p>
+  <p class="card-sub">Edit your details below. Email cannot be changed.</p>
+
+  <form id="profileForm" onsubmit="saveProfile(event)">
+
+    <!-- Personal -->
+    <div class="section-label"><i class="fas fa-user"></i> Personal Information</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <div class="input-icon"><i class="fas fa-user"></i>
+          <input type="text" id="fullName" placeholder="Full name" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number *</label>
+        <div class="input-icon"><i class="fas fa-phone"></i>
+          <input type="tel" id="mobile" pattern="[0-9]{10}" placeholder="10-digit mobile" required/>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Email (read-only)</label>
+        <div class="input-icon"><i class="fas fa-envelope"></i>
+          <input type="email" id="email" readonly/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Aadhaar Number</label>
+        <div class="input-icon"><i class="fas fa-id-card"></i>
+          <input type="text" id="aadhaar" pattern="[0-9]{12}" placeholder="12-digit Aadhaar"/>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>PAN ID</label>
+        <div class="input-icon"><i class="fas fa-credit-card"></i>
+          <input type="text" id="panId" placeholder="PAN number"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="">-- Select --</option>
+          <option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <div class="input-icon"><i class="fas fa-map-marker-alt"></i>
+        <input type="text" id="address" placeholder="House no, Street, Area" style="padding-left:36px;"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>City</label>
+        <div class="input-icon"><i class="fas fa-city"></i>
+          <input type="text" id="city" placeholder="City"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>State</label>
+        <select id="state">
+          <option value="">-- Select State --</option>
+          <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+          <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+          <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+          <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+          <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+          <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+          <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+          <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+          <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+          <option>West Bengal</option><option>Delhi</option><option>Jammu &amp; Kashmir</option>
+          <option>Ladakh</option><option>Puducherry</option><option>Chandigarh</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Pincode</label>
+        <div class="input-icon"><i class="fas fa-map-pin"></i>
+          <input type="text" id="pincode" pattern="[0-9]{6}" placeholder="6-digit pincode"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Country</label>
+        <div class="input-icon"><i class="fas fa-globe"></i>
+          <input type="text" id="country" value="India" readonly/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="section-label"><i class="fas fa-graduation-cap"></i> Education</div>
+    <div class="form-group">
+      <label>Highest Qualification</label>
+      <select id="eduLevel" onchange="onEduLevelChange()">
+        <option value="">-- Select --</option>
+        <option value="UG">UG (Under Graduate)</option>
+        <option value="PG">PG (Post Graduate)</option>
+        <option value="Diploma">Diploma</option>
+        <option value="Graduate">Graduate (Completed Degree)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Degree / Course</label>
+        <select id="degree">
+          <option value="">-- Select --</option>
+          <option value="btech">B.Tech</option><option value="be">B.E</option>
+          <option value="bsc">B.Sc</option><option value="bcom">B.Com</option>
+          <option value="bba">BBA</option><option value="mba">MBA</option>
+          <option value="mtech">M.Tech</option>
+          <option value="diploma_cs">Diploma in Computer Science</option>
+          <option value="diploma_it">Diploma in Information Technology</option>
+          <option value="diploma_ec">Diploma in Electronics & Communication</option>
+          <option value="diploma_ee">Diploma in Electrical Engineering</option>
+          <option value="diploma_mech">Diploma in Mechanical Engineering</option>
+          <option value="diploma_civil">Diploma in Civil Engineering</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Domain / Specialization</label>
+        <input type="text" id="domain" placeholder="e.g. Computer Science"/>
+      </div>
+    </div>
+    <div class="form-row" id="semesterRow">
+      <div class="form-group">
+        <label>Semester</label>
+        <div class="input-icon"><i class="fas fa-layer-group"></i>
+          <input type="text" id="semester" placeholder="e.g. 6th Semester"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Year of Joining</label>
+        <div class="input-icon"><i class="fas fa-calendar-plus"></i>
+          <input type="number" id="joiningYear" min="2000" max="2030" placeholder="e.g. 2022" maxlength="4" oninput="if(this.value.length>4)this.value=this.value.slice(0,4)"/>
+        </div>
+      </div>
+    </div>
+    <div class="form-row" id="graduateYearRow" style="display:none;">
+      <div class="form-group">
+        <label>Year of Graduation</label>
+        <div class="input-icon"><i class="fas fa-graduation-cap"></i>
+          <input type="number" id="graduateYear" min="2000" max="2030" placeholder="e.g. 2023" oninput="if(this.value.length>4)this.value=this.value.slice(0,4)"/>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Passing Year</label>
+        <div class="input-icon"><i class="fas fa-calendar"></i>
+          <input type="text" id="passingYear" placeholder="e.g. 2025"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>College / University</label>
+        <div class="input-icon"><i class="fas fa-university"></i>
+          <input type="text" id="college" placeholder="College name"/>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Years of Experience</label>
+        <select id="experience">
+          <option value="">-- Select Experience --</option>
+          <option value="0">Fresher (0 years)</option>
+          <option value="1">1 year</option><option value="2">2 years</option>
+          <option value="3">3 years</option><option value="4">4 years</option>
+          <option value="5">5 years</option><option value="6">6 years</option>
+          <option value="7">7 years</option><option value="8">8+ years</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Employment Status</label>
+        <select id="employmentStatus">
+          <option value="">-- Select Status --</option>
+          <option value="Fresher">Fresher / Student</option>
+          <option value="Employed">Currently Employed</option>
+          <option value="Self-Employed">Self-Employed</option>
+          <option value="Unemployed">Unemployed</option>
+        </select>
+      </div>
+    </div>
+    <!-- Previous work -->
+    <div class="form-group" id="prevWorkSection">
+      <label>Have you worked in any company previously?</label>
+      <div style="display:flex;gap:24px;margin-top:8px;">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+          <input type="radio" name="prevWork" value="yes" onchange="togglePrevWork(this)"> Yes
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+          <input type="radio" name="prevWork" value="no" onchange="togglePrevWork(this)" checked> No
+        </label>
+      </div>
+    </div>
+    <div id="prevWorkDetails" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:16px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Previous Company Name</label>
+        <div class="input-icon"><i class="fas fa-building"></i>
+          <input type="text" id="companyName" placeholder="Previous company name"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo -->
+    <div class="section-label"><i class="fas fa-image"></i> Profile Photo</div>
+    <div class="form-group">
+      <div class="img-upload-box" id="photoBox" onclick="document.getElementById('photoFile').click()">
+        <img id="photoPreview" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;"/>
+        <div id="photoPlaceholder">
+          <i class="fas fa-user-circle" style="font-size:36px;color:#d1d5db;margin-bottom:6px;"></i>
+          <p style="font-size:12px;color:#9ca3af;margin:0;">Click to change photo</p>
+        </div>
+      </div>
+      <input type="file" id="photoFile" accept="image/*" style="display:none;" onchange="previewPhoto(this)"/>
+    </div>
+
+    <!-- Resume -->
+    <div class="section-label"><i class="fas fa-file-alt"></i> Resume</div>
+    <div class="form-group">
+      <label>Upload Resume (PDF, DOC, DOCX)</label>
+      <div id="resumeBox" style="border:2px dashed #d1d5db;border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#fafafa;transition:border-color .2s;" onclick="document.getElementById('resumeFile').click()">
+        <i class="fas fa-cloud-upload-alt" style="font-size:28px;color:#9ca3af;margin-bottom:6px;display:block;"></i>
+        <p id="resumeLabel" style="font-size:13px;color:#6b7280;margin:0;">Click to upload resume</p>
+      </div>
+      <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="display:none;" onchange="handleResumeUpload(this)"/>
+    </div>
+
+    <!-- Skills -->
+    <div class="section-label"><i class="fas fa-tools"></i> Skills</div>    <div class="form-group">
+      <select id="skillsDropdown" onchange="addSkillFromDropdown(this)" style="width:100%;padding:11px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:14px;outline:none;background:#fff;">
+        <option value="">-- Select a skill to add --</option>
+        <optgroup label="IT / Tech">
+          <option>JavaScript</option><option>Python</option><option>Java</option>
+          <option>React</option><option>Node.js</option><option>SQL</option>
+          <option>Machine Learning</option><option>Data Analysis</option>
+          <option>Cloud (AWS/Azure/GCP)</option><option>DevOps</option>
+          <option>Cybersecurity</option><option>UI/UX Design</option>
+          <option>Android Development</option><option>iOS Development</option>
+        </optgroup>
+        <optgroup label="Non-IT / Business">
+          <option>Sales</option><option>Marketing</option><option>Finance</option>
+          <option>Human Resources</option><option>Operations Management</option>
+          <option>Business Analysis</option><option>Customer Support</option>
+          <option>Content Writing</option><option>Accounting</option><option>Project Management</option>
+        </optgroup>
+      </select>
+      <div class="custom-skill-row">
+        <input type="text" id="customSkillInput" placeholder="Type a custom skill and press Add"/>
+        <button type="button" onclick="addCustomSkill()"><i class="fas fa-plus"></i> Add</button>
+      </div>
+      <div class="skills-tags" id="skillsTags">
+        <p id="skillsPlaceholder" style="font-size:12px;color:#9ca3af;margin:6px 0 0;">No skills added yet.</p>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-cancel" onclick="const f=new URLSearchParams(window.location.search).get('from');window.location.href=f||document.referrer||'dashboard.html'">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+      <button type="submit" class="btn-save" id="saveBtn">
+        <i class="fas fa-save"></i> Save Changes
+      </button>
+    </div>
+  </form>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script src="sync-user.js"></script>
+<script>
+const API = 'http://localhost:5001';
+let skills = [];
+let photoData = '';
+let resumeData = '';   // base64 of uploaded resume
+let resumeFileName = '';
+
+// ── Load user from localStorage on page load
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  if (!user.loggedIn) {
+    window.location.href = 'role-select.html';
+    return;
+  }
+  // Sync from DB first, then fill form with latest data
+  syncUserFromDB(function(freshUser) {
+    fillForm(freshUser);
+  });
+});
+
+function fillForm(u) {
+  setValue('fullName',    u.fullName    || '');
+  setValue('mobile',      u.mobile      || '');
+  setValue('email',       u.identifier  || u.email || '');
+  setValue('aadhaar',     u.aadhaar     || '');
+  setValue('panId',       u.panId       || '');
+  setValue('gender',      u.gender      || '');
+  setValue('address',     u.address     || '');
+  setValue('city',        u.city        || '');
+  setValue('state',       u.state       || '');
+  setValue('pincode',     u.pincode     || '');
+  setValue('country',     u.country     || 'India');
+  setValue('eduLevel',    u.eduLevel    || '');
+  setValue('degree',      u.degree      || '');
+  setValue('domain',      u.domain      || '');
+  setValue('semester',    u.semester    || '');
+  setValue('joiningYear', u.joiningYear || '');
+  setValue('graduateYear',u.graduateYear|| '');
+  setValue('passingYear', u.passingYear || '');
+  setValue('college',     u.college     || '');
+  setValue('experience',  u.experience  !== undefined ? String(u.experience) : '');
+
+  // prevWork
+  const prevWork = u.prevWork || 'no';
+  const radio = document.querySelector(`input[name="prevWork"][value="${prevWork}"]`);
+  if (radio) radio.checked = true;
+  setValue('companyName', u.companyName || '');
+  document.getElementById('prevWorkDetails').style.display = prevWork === 'yes' ? '' : 'none';
+
+  // Show/hide edu rows
+  onEduLevelChange();
+
+  // Photo
+  if (u.photoData) {
+    photoData = u.photoData;
+    showPhotoPreview(u.photoData);
+  }
+
+  // Resume
+  if (u.resumeName) {
+    resumeFileName = u.resumeName;
+    document.getElementById('resumeLabel').textContent = '📎 ' + u.resumeName + ' (uploaded)';
+    document.getElementById('resumeBox').style.borderColor = '#86efac';
+    document.getElementById('resumeBox').style.background = '#f0fdf4';
+  }
+
+  // Skills
+  skills = [...(u.skills || []), ...(u.resumeSkills || [])];
+  skills = [...new Set(skills)];
+  renderSkills();
+}
+
+function setValue(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = val;
+}
+
+// ── Resume upload
+function handleResumeUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  resumeFileName = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    resumeData = e.target.result;
+    document.getElementById('resumeLabel').textContent = '📎 ' + file.name;
+    document.getElementById('resumeBox').style.borderColor = '#86efac';
+    document.getElementById('resumeBox').style.background = '#f0fdf4';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Photo preview
+function previewPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoData = e.target.result;
+    showPhotoPreview(photoData);
+  };
+  reader.readAsDataURL(file);
+}
+
+function showPhotoPreview(src) {
+  const prev = document.getElementById('photoPreview');
+  const ph   = document.getElementById('photoPlaceholder');
+  const box  = document.getElementById('photoBox');
+  prev.src = src;
+  prev.style.display = 'block';
+  ph.style.display = 'none';
+  box.classList.add('has-image');
+}
+
+// ── Skills
+function renderSkills() {
+  const container = document.getElementById('skillsTags');
+  const ph = document.getElementById('skillsPlaceholder');
+  container.innerHTML = '';
+  if (skills.length === 0) {
+    container.appendChild(Object.assign(document.createElement('p'), {
+      id: 'skillsPlaceholder',
+      textContent: 'No skills added yet.',
+      style: 'font-size:12px;color:#9ca3af;margin:6px 0 0;'
+    }));
+    return;
+  }
+  skills.forEach(s => {
+    const tag = document.createElement('div');
+    tag.className = 'skill-tag';
+    tag.innerHTML = `${s} <button type="button" onclick="removeSkill('${s}')" title="Remove">×</button>`;
+    container.appendChild(tag);
+  });
+}
+
+function addSkillFromDropdown(sel) {
+  const val = sel.value.trim();
+  if (val && !skills.includes(val)) { skills.push(val); renderSkills(); }
+  sel.value = '';
+}
+
+function addCustomSkill() {
+  const inp = document.getElementById('customSkillInput');
+  const val = inp.value.trim();
+  if (val && !skills.includes(val)) { skills.push(val); renderSkills(); }
+  inp.value = '';
+}
+
+function removeSkill(s) {
+  skills = skills.filter(x => x !== s);
+  renderSkills();
+}
+
+document.getElementById('customSkillInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addCustomSkill(); }
+});
+
+// ── Edu level toggle
+function onEduLevelChange() {
+  const val = document.getElementById('eduLevel').value;
+  const showSemester = val === 'UG' || val === 'Diploma';
+  const showGradYear = val === 'Graduate';
+  document.getElementById('semesterRow').style.display     = showSemester ? '' : 'none';
+  document.getElementById('graduateYearRow').style.display = showGradYear ? '' : 'none';
+}
+
+function togglePrevWork(radio) {
+  document.getElementById('prevWorkDetails').style.display = radio.value === 'yes' ? '' : 'none';
+}
+
+// ── Save profile
+async function saveProfile(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+  const user  = JSON.parse(localStorage.getItem('user') || '{}');
+  const email = document.getElementById('email').value.trim();
+  const prevWorkVal = (document.querySelector('input[name="prevWork"]:checked') || {}).value || 'no';
+
+  const payload = {
+    email,
+    fullName:     document.getElementById('fullName').value.trim(),
+    mobile:       document.getElementById('mobile').value.trim(),
+    aadhaar:      document.getElementById('aadhaar').value.trim(),
+    panId:        document.getElementById('panId').value.trim(),
+    gender:       document.getElementById('gender').value,
+    address:      document.getElementById('address').value.trim(),
+    city:         document.getElementById('city').value.trim(),
+    state:        document.getElementById('state').value,
+    pincode:      document.getElementById('pincode').value.trim(),
+    country:      document.getElementById('country').value.trim(),
+    eduLevel:     document.getElementById('eduLevel').value,
+    degree:       document.getElementById('degree').value,
+    domain:       document.getElementById('domain').value.trim(),
+    semester:     document.getElementById('semester').value.trim(),
+    joiningYear:  document.getElementById('joiningYear').value,
+    graduateYear: document.getElementById('graduateYear').value,
+    passingYear:  document.getElementById('passingYear').value.trim(),
+    college:      document.getElementById('college').value.trim(),
+    experience:   document.getElementById('experience').value,
+    prevWork:     prevWorkVal,
+    companyName:  prevWorkVal === 'yes' ? document.getElementById('companyName').value.trim() : '',
+    skills,
+    photoData,
+    ...(resumeData ? { resumeData, resumeName: resumeFileName } : resumeFileName ? { resumeName: resumeFileName } : {})
+  };
+
+  try {
+    const res  = await fetch(`${API}/api/auth/update-profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Update failed');
+
+    // Save resume separately if uploaded (avoids large payload issues)
+    if (resumeData && resumeFileName) {
+      const rRes = await fetch(`${API}/api/user/save-resume`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, resumeName: resumeFileName, resumeData })
+      });
+      const rData = await rRes.json();
+      if (!rRes.ok) throw new Error('Resume save failed: ' + (rData.error || rRes.status));
+    }
+
+    // Sync updated fields back into localStorage session
+    const updated = { ...user, ...payload, identifier: email };
+    if (resumeFileName) updated.resumeName = resumeFileName;
+    localStorage.setItem('user', JSON.stringify(updated));
+
+    showToast('✅ Profile & resume saved successfully!', 'success');
+    // Redirect back to the page that opened update-profile
+    const from = new URLSearchParams(window.location.search).get('from');
+    const back = from || document.referrer || 'dashboard.html';
+    setTimeout(() => window.location.href = back, 1500);
+  } catch (err) {
+    showToast('❌ ' + err.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+  }
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = '', 3500);
+}
+
+function logout() {
+  localStorage.removeItem('user');
+  window.location.href = 'index.html';
+}
+</script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

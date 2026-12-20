@@ -1,0 +1,554 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Support Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <style>
+        /* ── Mobile frame compact styles ── */
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f0f0f;
+            margin: 0;
+            padding: 0;
+            font-size: 13px;
+        }
+        .chat-logo { display: none; }
+        .chat-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #121212;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: #00ff88;
+            color: black;
+            padding: 10px 14px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 12px;
+            background: #0f0f0f;
+        }
+        .bot-message {
+            background: #1f1f1f;
+            color: #00ff88;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            max-width: 88%;
+            border: 1px solid #00ff88;
+            font-size: 12px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .user-message {
+            background: #00ff88;
+            color: black;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            margin-left: auto;
+            max-width: 88%;
+            font-size: 12px;
+            word-break: break-word;
+        }
+        .chat-input {
+            display: flex;
+            border-top: 1px solid #00ff88;
+            flex-shrink: 0;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 9px 10px;
+            border: none;
+            outline: none;
+            background: #121212;
+            color: white;
+            font-size: 12px;
+            min-width: 0;
+        }
+        .chat-input button {
+            background: #00ff88;
+            color: black;
+            border: none;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🤖 Robot Logo -->
+<div class="chat-logo" onclick="toggleChat(event)">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+
+        <!-- Head -->
+        <rect x="5" y="7" width="14" height="10" rx="3"
+              stroke="#00ff88" stroke-width="2"/>
+
+        <!-- Eyes -->
+        <circle cx="9" cy="12" r="1.2" fill="#00ff88"/>
+        <circle cx="15" cy="12" r="1.2" fill="#00ff88"/>
+
+        <!-- Mouth -->
+        <line x1="9" y1="15" x2="15" y2="15"
+              stroke="#00ff88" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Antenna -->
+        <line x1="12" y1="7" x2="12" y2="4"
+              stroke="#00ff88" stroke-width="2"/>
+        <circle cx="12" cy="3" r="1" fill="#00ff88"/>
+
+    </svg>
+</div>
+
+<!-- Chatbox -->
+<div class="chat-container" id="chatBox" style="display:flex;">
+    <div class="chat-header">Hexinone Support (24/7)</div>
+
+    <div class="chat-messages" id="messages">
+        <div class="bot-message">
+            Hello 👋 Welcome to Hexinone Support.<br>
+            How can I assist you today?
+        </div>
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type your issue here...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+
+let chatBox = document.getElementById("chatBox");
+
+function toggleChat(event) {
+    event.stopPropagation();
+    chatBox.style.display = chatBox.style.display === "flex" ? "none" : "flex";
+}
+
+/* Close when clicking outside — disabled for fullscreen iframe mode */
+// document.addEventListener("click", function(event) {
+//     let isInside = chatBox.contains(event.target) || event.target.closest(".chat-logo");
+//     if (!isInside) {
+//         chatBox.style.display = "none";
+//     }
+// });
+
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+    if (message === "") return;
+
+    let messages = document.getElementById("messages");
+
+    let userMsg = document.createElement("div");
+    userMsg.className = "user-message";
+    userMsg.innerText = message;
+    messages.appendChild(userMsg);
+
+    input.value = "";
+
+    let botMsg = document.createElement("div");
+    botMsg.className = "bot-message";
+    botMsg.innerHTML = getBotResponse(message.toLowerCase());
+
+    setTimeout(() => {
+        messages.appendChild(botMsg);
+        messages.scrollTop = messages.scrollHeight;
+    }, 600);
+}
+
+function getBotResponse(message) {
+
+   if (message.includes("login")) {
+        return "If you are facing login issues:<br>✔Check your internet connection.<br>✔Ensure correct Registration ID and Password.<br>✔Clear browser cache and try again.<br>✔If problem persists, contact admin.";
+    }
+
+    else if (message.includes("camera") || message.includes("webcam")) {
+        return "Webcam access is mandatory for exam security.<br>✔Please allow camera permission in your browser settings and refresh the page.";
+    }
+
+    else if (message.includes("submit")) {
+        return "To submit your exam:<br>✔Click the 'Submit Exam' button.<br>✔Confirm submission.<br>✔Wait for auto-generation of response verification page.";
+    }
+
+    else if (message.includes("network") || message.includes("internet")) {
+        return "Network issue detected?<br>✔ Switch to stable WiFi.<br>✔ Avoid mobile hotspot if weak.<br>✔ Do not refresh repeatedly.<br>Your answers are auto-saved every 30 seconds.";
+    }
+
+    else if (message.includes("navigation")) {
+        return "Use the question panel to move between questions.<br>Green: Answered<br>Red: Not Answered<br>Gray: Not Visited";
+    }
+    else if(message.includes("instructions")||message.includes("warnings")){
+        return "warnings detected? instructions<br>✔ background should be clear.<br>✔ no background sounds.<br>✔ multiple faces should not appear.<br>✔ looking away frequently.<br>✔ no Screen switching.<br>✔camera should be on till exam is completed.<br>✔The recommended distance to keep from your computer screen is 20 to 30 inches.";
+    }
+    else if (message.includes("other issues")){
+       return "facing any other issues?<br> ✔do not panic.<br>✔Contact support.<br>✔document support.";
+    }
+    else if (message.includes("steps for online exam")){
+        return "steps to attend online exam?<br>✔ go to login page.<br>✔enter the details asked.<br>✔click on login.<br>go to job profile.<br>✔choose your interested company.<br>✔choose interested role.<br>✔start exam.";
+    }
+    else if (message.includes("payment")){
+        return "payment failed?<br>✔Check your internet connection.<br>✔Refresh the payment page.<br>✔Try the payment again.<br>✔Use another payment method (UPI / Debit card / Credit card)";
+    }
+    else if(message.includes("money")){
+        return "Money Deducted but Exam Not Activated?.<br>✔Wait 5–10 minutes for the system to update.<br>✔Refresh the dashboard.<br>✔Log out and log in again.<br>✔If the exam is still not activated, contact support with:<br>1.Payment ID.<br>2.Transaction screenshot";
+    }
+    else if (message.includes("page loading")){
+        return "Payment Page Not Loading?.<br>✔Refresh the page.<br>✔Clear browser cache.<br>✔Use Google Chrome / Microsoft Edge.<br>Disable ad blockers or VPN.";
+    }
+    else if (message.includes("confirmation not recieved")){
+        return "Payment Completed but Confirmation Not Received?.<br>✔Check email and SMS for confirmation.<br>✔Verify the transaction ID in your bank app.<br>✔If confirmation is not received, contact support with payment proof.";
+    }
+    else if (message.includes("submission")){
+        return "Submit button not working?.<br>✔please check your internet connection and click submit again.<br>✔if the issue persists refresh the page and login again";
+    }
+    else if (message.includes("exam")){
+        return "Exam Not Submitting?.<br>✔Wait a few seconds and retry submission.<br>✔Check if the time limit has ended.<br>✔Refresh the page and submit again.<br>✔Ensure your internet connection is stable.";
+    }
+    else if (message.includes("auto submitted")){
+        return "Exam Auto Submitted?.<br>✔The exam automatically submits when the time limit ends.<br>✔Review the results in the Results Dashboard.";
+    }
+    else if (message.includes("register") || message.includes("signup")) {
+    return "Having trouble registering?<br>✔Fill all required details correctly.<br>✔Use a valid email and phone number.<br>✔Check for OTP verification.<br>✔Try again after refreshing.";
+}
+
+else if (message.includes("forgot password") || message.includes("reset password")) {
+    return "Forgot your password?<br>✔Click on 'Forgot Password'.<br>✔Enter your registered email.<br>✔Follow reset link instructions.<br>✔Create a new secure password.";
+}
+
+else if (message.includes("otp")) {
+    return "OTP not received?<br>✔Check your network signal.<br>✔Wait for a few seconds.<br>✔Check spam messages.<br>✔Request OTP again.";
+}
+
+else if (message.includes("browser")) {
+    return "Browser compatibility issue?<br>✔Use Google Chrome or Microsoft Edge.<br>✔Update your browser.<br>✔Disable extensions.<br>✔Clear cache.";
+}
+
+else if (message.includes("fullscreen")) {
+    return "Fullscreen is required for exam.<br>✔Press F11 to enable fullscreen.<br>✔Do not exit fullscreen during exam.<br>✔Violation may lead to disqualification.";
+}
+
+else if (message.includes("tab switch") || message.includes("switching tabs")) {
+    return "Tab switching detected?<br>✔Do not switch tabs during exam.<br>✔It will be recorded as malpractice.<br>✔Stay on exam window.";
+}
+
+else if (message.includes("face detection")) {
+    return "Face not detected?<br>✔Sit in proper lighting.<br>✔Keep face visible to camera.<br>✔Avoid multiple faces.<br>✔Adjust webcam position.";
+}
+
+else if (message.includes("audio")) {
+    return "Audio recording issue?<br>✔Allow microphone permission.<br>✔Check device settings.<br>✔Speak clearly during recording.";
+}
+
+else if (message.includes("time limit") || message.includes("timer")) {
+    return "Exam time limit issue?<br>✔Check timer on screen.<br>✔Exam auto-submits after time ends.<br>✔Manage time properly.";
+}
+
+else if (message.includes("refresh")) {
+    return "Page refresh issue?<br>✔Avoid refreshing frequently.<br>✔Answers are auto-saved.<br>✔Refresh only if necessary.";
+}
+
+else if (message.includes("logout")) {
+    return "Logged out automatically?<br>✔Check internet stability.<br>✔Login again immediately.<br>✔Continue exam if allowed.";
+}
+
+else if (message.includes("results")) {
+    return "Results not visible?<br>✔Wait for evaluation process.<br>✔Check results dashboard.<br>✔Contact support if delayed.";
+}
+
+else if (message.includes("score")) {
+    return "Score calculation?<br>✔Based on correct answers.<br>✔Negative marking if applicable.<br>✔Check final report.";
+}
+
+else if (message.includes("profile")) {
+    return "Profile update issue?<br>✔Edit details in profile section.<br>✔Save changes properly.<br>✔Refresh page.";
+}
+
+else if (message.includes("email")) {
+    return "Email not received?<br>✔Check spam folder.<br>✔Verify email ID.<br>✔Wait for few minutes.";
+}
+
+else if (message.includes("mobile") || message.includes("phone")) {
+    return "Mobile number issue?<br>✔Enter correct number.<br>✔Check OTP verification.<br>✔Update in profile.";
+}
+
+else if (message.includes("system requirements")) {
+    return "System requirements:<br>✔Laptop/Desktop required.<br>✔Stable internet.<br>✔Webcam and microphone.<br>✔Updated browser.";
+}
+
+else if (message.includes("keyboard") || message.includes("typing")) {
+    return "Keyboard not working?<br>✔Check system keyboard.<br>✔Try external keyboard.<br>✔Restart browser.";
+}
+
+else if (message.includes("mouse")) {
+    return "Mouse issue?<br>✔Check connection.<br>✔Try another mouse.<br>✔Restart system if needed.";
+}
+
+else if (message.includes("delay") || message.includes("slow")) {
+    return "System running slow?<br>✔Close background apps.<br>✔Use stable internet.<br>✔Restart browser.";
+}
+
+else if (message.includes("cheating") || message.includes("malpractice")) {
+    return "Cheating is strictly prohibited.<br>✔Do not switch tabs.<br>✔No external help allowed.<br>✔Violations may lead to disqualification.";
+}
+
+else if (message.includes("multiple login")) {
+    return "Multiple login detected?<br>✔Login from one device only.<br>✔Avoid sharing credentials.";
+}
+
+else if (message.includes("id proof")) {
+    return "ID verification issue?<br>✔Upload valid ID proof.<br>✔Ensure clarity in image.<br>✔Match details correctly.";
+}
+
+else if (message.includes("photo upload")) {
+    return "Photo upload issue?<br>✔Allow camera access.<br>✔Ensure proper lighting.<br>✔Capture clear image.";
+}
+
+else if (message.includes("technical issue")) {
+    return "Facing technical issues?<br>✔Restart browser.<br>✔Check internet.<br>✔Contact support if unresolved.";
+}
+else if (message.includes("question not loading")) {
+    return "Questions not loading?<br>✔Check your internet connection.<br>✔Wait a few seconds.<br>✔Refresh the page once.<br>✔Avoid multiple refresh attempts.";
+}
+
+else if (message.includes("blank screen")) {
+    return "Seeing a blank screen?<br>✔Refresh the page.<br>✔Check browser compatibility.<br>✔Disable extensions.<br>✔Restart browser.";
+}
+
+else if (message.includes("answer not saving")) {
+    return "Answer not saving?<br>✔Check internet connection.<br>✔Wait for auto-save confirmation.<br>✔Do not switch tabs frequently.";
+}
+
+else if (message.includes("question skipped")) {
+    return "Question skipped automatically?<br>✔Check if timer moved to next question.<br>✔Navigate back using panel.<br>✔Ensure proper clicks.";
+}
+
+else if (message.includes("next button not working")) {
+    return "Next button not working?<br>✔Click once and wait.<br>✔Check network stability.<br>✔Refresh if needed.";
+}
+
+else if (message.includes("previous button")) {
+    return "Unable to go back to previous question?<br>✔Use navigation panel.<br>✔Check if exam allows backward navigation.";
+}
+
+else if (message.includes("session expired")) {
+    return "Session expired?<br>✔Login again immediately.<br>✔Ensure stable internet.<br>✔Avoid inactivity.";
+}
+
+else if (message.includes("auto logout")) {
+    return "Auto logout issue?<br>✔Check internet connection.<br>✔Avoid idle time.<br>✔Login again quickly.";
+}
+
+else if (message.includes("page stuck")) {
+    return "Page is stuck or frozen?<br>✔Wait for a few seconds.<br>✔Refresh once.<br>✔Close background apps.";
+}
+
+else if (message.includes("loading slow")) {
+    return "Page loading slowly?<br>✔Check internet speed.<br>✔Close unused tabs.<br>✔Use stable WiFi.";
+}
+
+else if (message.includes("internet disconnected")) {
+    return "Internet disconnected?<br>✔Reconnect immediately.<br>✔Do not panic.<br>✔Answers are auto-saved.";
+}
+
+else if (message.includes("wifi problem")) {
+    return "WiFi issue?<br>✔Restart router.<br>✔Move closer to router.<br>✔Switch network if needed.";
+}
+
+else if (message.includes("hotspot")) {
+    return "Using mobile hotspot?<br>✔Ensure strong signal.<br>✔Avoid weak connections.<br>✔Prefer WiFi if possible.";
+}
+
+else if (message.includes("battery") || message.includes("power")) {
+    return "Low battery issue?<br>✔Charge your device immediately.<br>✔Keep charger connected during exam.";
+}
+
+else if (message.includes("device hang")) {
+    return "Device hanging?<br>✔Close background apps.<br>✔Restart if necessary before exam.<br>✔Use updated system.";
+}
+
+else if (message.includes("screen freeze")) {
+    return "Screen frozen?<br>✔Wait a few seconds.<br>✔Try refreshing once.<br>✔Check system performance.";
+}
+
+else if (message.includes("voice not recording")) {
+    return "Voice not recording?<br>✔Allow microphone access.<br>✔Check mic settings.<br>✔Restart browser.";
+}
+
+else if (message.includes("camera not working")) {
+    return "Camera not working?<br>✔Allow camera permission.<br>✔Close other apps using camera.<br>✔Restart browser.";
+}
+
+else if (message.includes("permission denied")) {
+    return "Permission denied error?<br>✔Allow camera and microphone access.<br>✔Check browser settings.";
+}
+
+else if (message.includes("multiple faces")) {
+    return "Multiple faces detected?<br>✔Ensure only one person is present.<br>✔Remove others from frame.";
+}
+
+else if (message.includes("lighting")) {
+    return "Poor lighting issue?<br>✔Sit in well-lit area.<br>✔Face should be clearly visible.";
+}
+
+else if (message.includes("head movement")) {
+    return "Excessive head movement detected?<br>✔Stay focused on screen.<br>✔Avoid looking away frequently.";
+}
+
+else if (message.includes("warning message")) {
+    return "Warning messages during exam?<br>✔Follow instructions carefully.<br>✔Avoid violations.<br>✔Continue exam calmly.";
+}
+
+else if (message.includes("exam paused")) {
+    return "Exam paused?<br>✔Check for rule violation.<br>✔Follow instructions to resume.<br>✔Contact support if needed.";
+}
+
+else if (message.includes("resume exam")) {
+    return "Resume exam issue?<br>✔Login again.<br>✔Click resume option.<br>✔Ensure stable internet.";
+}
+
+else if (message.includes("submission failed")) {
+    return "Submission failed?<br>✔Check internet.<br>✔Try again after few seconds.<br>✔Do not close page.";
+}
+
+else if (message.includes("final submit")) {
+    return "Final submission process:<br>✔Click submit once.<br>✔Wait for confirmation.<br>✔Do not refresh page.";
+}
+
+else if (message.includes("server busy") || message.includes("high traffic")) {
+    return "Server experiencing high traffic?<br>✔Please wait for a few moments.<br>✔Avoid repeated clicks or refresh.<br>✔Try again after some time.";
+}
+
+else if (message.includes("exam not starting")) {
+    return "Unable to start the exam?<br>✔Ensure all instructions are completed.<br>✔Check permissions.<br>✔Refresh once and try again.";
+}
+
+else if (message.includes("access denied")) {
+    return "Access denied to exam?<br>✔Verify your login credentials.<br>✔Ensure correct exam link.<br>✔Contact support if needed.";
+}
+
+else if (message.includes("invalid credentials")) {
+    return "Invalid login credentials?<br>✔Re-check Registration ID and Password.<br>✔Ensure no extra spaces.<br>✔Use 'Forgot Password' option.";
+}
+
+else if (message.includes("already attempted")) {
+    return "Exam already attempted?<br>✔Only one attempt is allowed.<br>✔Check your results in dashboard.";
+}
+
+else if (message.includes("time slot") || message.includes("missed exam")) {
+    return "Missed your exam slot?<br>✔Check exam schedule carefully.<br>✔Late access may not be allowed.<br>✔Contact support.";
+}
+
+else if (message.includes("screen sharing") || message.includes("screen recording")) {
+    return "Screen sharing/recording detected?<br>✔Disable such applications.<br>✔Close unauthorized tools.<br>✔Violations may lead to disqualification.<br>✔In such cases exam will be auto submitted.";
+}
+
+else if (message.includes("copy paste") || message.includes("clipboard")) {
+    return "Copy-paste functionality restricted?<br>✔This is disabled for exam security.<br>✔Please type answers manually.";
+}
+
+else if (message.includes("file upload")) {
+    return "File upload issue?<br>✔Check file format and size.<br>✔Ensure stable internet connection.<br>✔Try again after refreshing.";
+}
+
+else if (message.includes("device not supported") || message.includes("mobile not supported")) {
+    return "Unsupported device detected?<br>✔Use a laptop or desktop.<br>✔Mobile devices may not support all features.";
+}
+
+else if (message.includes("vpn") || message.includes("proxy")) {
+    return "VPN/Proxy detected?<br>✔Disable VPN or proxy.<br>✔Reconnect using direct network.<br>✔Access may be blocked otherwise.";
+}
+
+else if (message.includes("something went wrong") || message.includes("unexpected error")) {
+    return "Unexpected error occurred?<br>✔Refresh the page once.<br>✔Check your internet connection.<br>✔Try again after a few moments.";
+}
+
+else if (message.includes("verification failed")) {
+    return "Verification failed?<br>✔Ensure proper lighting.<br>✔Keep face aligned with camera.<br>✔Retry verification carefully.";
+}
+
+else if (message.includes("exam locked")) {
+    return "Exam locked due to policy violation?<br>✔Follow exam rules strictly.<br>✔Contact support for clarification.";
+}
+
+else if (message.includes("question unclear") || message.includes("language issue")) {
+    return "Difficulty understanding a question?<br>✔Read carefully.<br>✔Refer to instructions.<br>✔Proceed with best possible answer.";
+}
+
+else if (message.includes("interview eligibility") || message.includes("eligible for interview")) {
+    return "Interview eligibility criteria:<br>✔Candidates scoring 70% or above in the assessment are eligible.<br>✔Check your score in the results dashboard.<br>✔Eligible candidates will see interview details in the Interview Panel.";
+}
+
+else if (message.includes("qualified") || message.includes("passed exam")) {
+    return "Congratulations on qualifying! <br>✔You have scored 70% or above.<br>✔You are eligible for the next interview round.<br>✔Check the Interview Panel in the navigation bar for details.";
+}
+
+else if (message.includes("interview details") || message.includes("interview panel")) {
+    return "Looking for interview details?<br>✔Go to the 'Interview Panel' in the navigation bar.<br>✔You will find date, time, and meeting link there.<br>✔Make sure to check it regularly for updates.";
+}
+
+else if (message.includes("interview date") || message.includes("schedule interview")) {
+    return "Interview schedule info:<br>✔Date and time will be displayed in the Interview Panel.<br>✔Keep checking the dashboard for updates.<br>✔Be available at the scheduled time.";
+}
+
+else if (message.includes("zoom") || message.includes("meeting link")) {
+    return "Interview will be conducted via Zoom.<br>✔Meeting link will be available in Interview Panel.<br>✔Join 10 minutes before scheduled time.<br>✔Ensure stable internet and working camera.";
+}
+
+else if (message.includes("interview preparation") || message.includes("prepare interview")) {
+    return "Interview preparation tips:<br>✔Revise core subject concepts.<br>✔Practice common interview questions.<br>✔Test your camera and microphone.<br>✔Ensure quiet environment.";
+}
+
+else if (message.includes("miss interview") || message.includes("missed interview")) {
+    return "Missed your interview?<br>✔Check if reschedule option is available.<br>✔Contact support immediately.<br>✔Keep notifications enabled for updates.";
+}
+
+else if (message.includes("reschedule interview")) {
+    return "Interview rescheduling:<br>✔Check Interview Panel for reschedule option.<br>✔If not available, contact support.<br>✔Reschedule requests may be limited.";
+}
+
+else if (message.includes("interview instructions")) {
+    return "Interview instructions:<br>✔Join via Zoom link from Interview Panel.<br>✔Keep camera ON.<br>✔Dress professionally.<br>✔Sit in a quiet environment.<br>✔Avoid interruptions.";
+}
+
+else if (message.includes("documents for interview")) {
+    return "Documents required for interview:<br>✔Updated Resume<br>✔ID Proof<br>✔Academic Certificates (if required)<br>✔Keep soft copies ready.";
+}
+
+else if (message.includes("interview result")) {
+    return "Interview result info:<br>✔Results will be updated in your dashboard.<br>✔You may also receive email notification.<br>✔Keep checking regularly.";
+}
+
+else if (message.includes("next round")) {
+    return "Next round information:<br>✔Score 70%+ to qualify.<br>✔Interview conducted via Zoom.<br>✔Details available in Interview Panel.<br>✔Prepare well and attend on time.";
+}
+
+else if (message.includes("interview result")) {
+    return "Interview result update:<br>✔Check your Interview Panel.<br>✔Status will show Selected / Not Selected.<br>✔Further steps will be mentioned there.";
+}
+    else {
+        return "Thank you for contacting Secure Exam Support.<br>Please describe your issue clearly (Login / Network / Camera / Submission / Navigation).";
+    }
+}
+</script>
+
+<script src="mobile-view.js"></script>
+</body>
+</html>

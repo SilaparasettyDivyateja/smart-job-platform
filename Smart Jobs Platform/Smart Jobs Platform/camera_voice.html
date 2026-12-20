@@ -1,0 +1,411 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Camera & Voice Verification</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0f0f1a;color:#eee;display:flex;flex-direction:column;align-items:center;padding:30px 16px;min-height:100vh}
+h2{color:#e94560;font-size:1.4rem;margin-bottom:4px}
+.sub{color:#666;font-size:.8rem;margin-bottom:22px}
+
+/* intro card */
+#card{background:#16213e;border:1px solid #1a3a6e;border-radius:12px;padding:30px 36px;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+#card p{color:#aaa;font-size:.87rem;line-height:1.75}
+#card ul{list-style:none;text-align:left;color:#aaa;font-size:.85rem;line-height:2.2}
+#startBtn{padding:13px 40px;background:#e94560;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:bold;cursor:pointer;transition:background .2s}
+#startBtn:hover:not(:disabled){background:#c0304a}
+#startBtn:disabled{background:#444;cursor:not-allowed}
+#msg{font-size:.82rem;color:#aaa;min-height:18px}
+
+/* exam UI */
+#exam{display:none;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:520px}
+
+/* video + canvas */
+#wrap{position:relative;display:inline-block}
+#video{display:block;width:480px;height:360px;border-radius:10px;border:3px solid #e94560;background:#111;object-fit:cover;transform:scaleX(-1)}
+#faceCanvas{position:absolute;top:0;left:0;width:480px;height:360px;border-radius:10px;pointer-events:none;transform:scaleX(-1)}
+#dot{position:absolute;top:10px;right:12px;width:10px;height:10px;border-radius:50%;background:#e94560;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* status */
+#status{padding:10px 28px;border-radius:8px;font-size:.93rem;background:#16213e;border:1.5px solid #333;min-width:360px;text-align:center;transition:all .3s}
+.ok {border-color:#00b894!important;color:#00b894!important}
+.warn{border-color:#fdcb6e!important;color:#fdcb6e!important}
+.err {border-color:#e94560!important;color:#e94560!important}
+
+/* warning pips */
+#pips{display:flex;align-items:center;gap:10px;font-size:.82rem;color:#888}
+.pip{width:22px;height:22px;border-radius:50%;border:2px solid #444;transition:all .3s}
+.pip.on{background:#e94560;border-color:#e94560}
+
+/* noise bar */
+#nrow{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#888}
+#nbg{width:150px;height:8px;background:#222;border-radius:4px;overflow:hidden}
+#nb{height:100%;width:0%;background:#00b894;border-radius:4px;transition:width .08s,background .2s}
+
+/* warning log */
+#warnLog{width:100%;max-width:480px;background:#16213e;border:1px solid #e9456044;border-radius:10px;padding:14px 18px;display:none;flex-direction:column;gap:8px}
+#warnLog h4{color:#e94560;font-size:.85rem;margin-bottom:2px}
+.warnItem{display:flex;align-items:flex-start;gap:10px;background:#1e2d50;border-left:3px solid #e94560;border-radius:6px;padding:8px 12px;font-size:.82rem;color:#eee;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.warnItem .wnum{color:#e94560;font-weight:bold;min-width:22px}
+.warnItem .wreason{color:#ddd;line-height:1.5}
+.warnItem .wtime{color:#666;font-size:.75rem;margin-left:auto;white-space:nowrap}
+
+/* inline warning banner */
+#warnBanner{display:none;width:100%;max-width:480px;background:#e9456022;border:1.5px solid #e94560;border-radius:8px;padding:10px 16px;text-align:center;font-size:.88rem;color:#e94560;font-weight:bold;animation:pulse .6s ease}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* buttons */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{padding:11px 26px;border:none;border-radius:8px;font-size:.9rem;font-weight:bold;cursor:pointer;transition:background .2s}
+.btn-blue{background:#0984e3;color:#fff}.btn-blue:hover{background:#0773c5}
+.btn-red{background:#e94560;color:#fff}.btn-red:hover{background:#c0304a}
+.btn-green{background:#00b894;color:#fff}.btn-green:hover{background:#009e7f}
+
+/* photo canvas */
+#photoCanvas{width:480px;border-radius:10px;border:2px solid #1a3a6e;display:none;margin-top:4px}
+
+/* audio */
+#audioPlayback{width:100%;max-width:480px;margin-top:4px}
+
+/* voice section */
+#voiceSection{background:#16213e;border:1px solid #1a3a6e;border-radius:10px;padding:18px 24px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px}
+#voiceSection p{color:#aaa;font-size:.85rem;line-height:1.7}
+
+/* overlay */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px}
+#overlay h3{color:#e94560;font-size:1.6rem}
+#overlay p{color:#aaa;font-size:.9rem;text-align:center;max-width:400px}
+#overlayReasons{background:#16213e;border:1px solid #e9456055;border-radius:10px;padding:16px 20px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:8px}
+#overlayReasons h4{color:#e94560;font-size:.85rem;margin-bottom:4px}
+.oItem{font-size:.83rem;color:#ddd;padding:6px 10px;background:#1e2d50;border-left:3px solid #e94560;border-radius:4px}
+</style>
+</head>
+<body>
+
+<h2>🎓 Online Exam Monitoring</h2>
+<p class="sub">Camera · Microphone · Face Detection · Noise Detection</p>
+
+<!-- Intro card -->
+<div id="card">
+  <div style="font-size:2.4rem">📋</div>
+  <p>Sit in a quiet, well-lit room.<br>Camera and microphone will be active throughout the exam.</p>
+  <ul>
+    <li>✅ Camera ON — face must stay visible</li>
+    <li>✅ Microphone ON — noise is monitored</li>
+    <li>⚠️ 3 violations = exam closed automatically</li>
+  </ul>
+  <button id="startBtn" onclick="startExam()">▶ Start Exam</button>
+  <div id="msg"></div>
+</div>
+
+<!-- Exam UI -->
+<div id="exam">
+  <div id="wrap">
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="faceCanvas"></canvas>
+    <div id="dot"></div>
+  </div>
+
+  <div id="status" class="ok">Initializing…</div>
+
+  <div id="pips">
+    Warnings:
+    <div class="pip" id="p1"></div>
+    <div class="pip" id="p2"></div>
+    <div class="pip" id="p3"></div>
+  </div>
+
+  <div id="nrow">
+    🎙 Noise:
+    <div id="nbg"><div id="nb"></div></div>
+    <span id="nlbl">0%</span>
+  </div>
+
+  <!-- Inline warning banner -->
+  <div id="warnBanner"></div>
+
+  <!-- Warning log -->
+  <div id="warnLog">
+    <h4>⚠️ Violation Log</h4>
+  </div>
+
+  <!-- Photo capture -->
+  <div class="btn-row">
+    <button class="btn btn-blue" onclick="capturePhoto()">📷 Capture Photo</button>
+  </div>
+  <canvas id="photoCanvas"></canvas>
+
+  <!-- Voice recording -->
+  <div id="voiceSection">
+    <p>🎤 <strong style="color:#eee">Voice Recording</strong><br>
+    Say: <em style="color:#74b9ff;">"I am ready to begin the assessment."</em></p>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="startRecording()">⏺ Start Recording</button>
+      <button class="btn btn-red"   onclick="stopRecording()">⏹ Stop Recording</button>
+    </div>
+    <audio id="audioPlayback" controls></audio>
+  </div>
+</div>
+
+<!-- Terminated overlay -->
+<div id="overlay">
+  <div style="font-size:4rem">🚫</div>
+  <h3>Exam Closed</h3>
+  <p>You exceeded 3 warnings. Your session has been terminated.</p>
+  <div id="overlayReasons">
+    <h4>Violation Reasons:</h4>
+  </div>
+</div>
+
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+const video       = $('video');
+const faceCanvas  = $('faceCanvas');
+const ctx         = faceCanvas.getContext('2d');
+const photoCanvas = $('photoCanvas');
+const photoCtx    = photoCanvas.getContext('2d');
+
+const MAX = 3, NO_FACE_T = 10, MULTI_T = 5, NOISE_LVL = 55, NOISE_CD = 5000;
+let warns = 0, noFaceF = 0, multiF = 0, closed = false, noiseCd = false;
+let warnHistory = [];
+
+let mediaRecorder, audioChunks = [];
+
+function setStatus(txt, cls) {
+  $('status').textContent = txt;
+  $('status').className = cls;
+}
+
+function now() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function showBanner(msg) {
+  const b = $('warnBanner');
+  b.textContent = msg;
+  b.style.display = 'block';
+  clearTimeout(b._t);
+  b._t = setTimeout(() => { b.style.display = 'none'; }, 4000);
+}
+
+function addToLog(num, reason, time) {
+  const log = $('warnLog');
+  log.style.display = 'flex';
+  const item = document.createElement('div');
+  item.className = 'warnItem';
+  item.innerHTML = `<span class="wnum">#${num}</span><span class="wreason">${reason}</span><span class="wtime">${time}</span>`;
+  log.appendChild(item);
+}
+
+function giveWarn(reason) {
+  if (closed || warns >= MAX) return;
+  warns++;
+  const t = now();
+  warnHistory.push({ num: warns, reason, time: t });
+
+  $('p' + warns).classList.add('on');
+  setStatus(`⚠️ Warning ${warns}/3: ${reason}`, 'warn');
+  showBanner(`⚠️ Warning ${warns}/3 — ${reason}`);
+  addToLog(warns, reason, t);
+
+  if (warns >= MAX) {
+    setTimeout(endExam, 800);
+  }
+}
+
+function endExam() {
+  closed = true;
+  const ol = $('overlayReasons');
+  warnHistory.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'oItem';
+    d.textContent = `Warning ${w.num}: ${w.reason} (${w.time})`;
+    ol.appendChild(d);
+  });
+  $('overlay').style.display = 'flex';
+  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+}
+
+/* noise monitor */
+function startNoise(stream) {
+  try {
+    const ac = new AudioContext();
+    const mic = ac.createMediaStreamSource(stream);
+    const an = ac.createAnalyser();
+    mic.connect(an);
+    an.fftSize = 512;
+    const buf = new Uint8Array(an.frequencyBinCount);
+    (function loop() {
+      if (closed) return;
+      an.getByteFrequencyData(buf);
+      const vol = buf.reduce((a, b) => a + b) / buf.length;
+      const pct = Math.min(100, Math.round(vol / 128 * 100));
+      $('nb').style.width = pct + '%';
+      $('nb').style.background = vol > NOISE_LVL ? '#e94560' : '#00b894';
+      $('nlbl').textContent = pct + '%';
+      if (vol > NOISE_LVL && !noiseCd) {
+        noiseCd = true;
+        giveWarn('Noise detected — please stay quiet');
+        setTimeout(() => noiseCd = false, NOISE_CD);
+      }
+      requestAnimationFrame(loop);
+    })();
+  } catch (e) {
+    $('nlbl').textContent = 'N/A';
+  }
+}
+
+/* draw face boxes */
+function drawFaces(detections, W, H) {
+  ctx.clearRect(0, 0, W, H);
+  detections.forEach(d => {
+    const bb = d.boundingBox;
+    const x = bb.xCenter * W - (bb.width * W) / 2;
+    const y = bb.yCenter * H - (bb.height * H) / 2;
+    const w = bb.width * W, h = bb.height * H;
+    ctx.strokeStyle = '#00b894';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(x, y, w, h);
+    const s = 16;
+    ctx.strokeStyle = '#00cec9';
+    ctx.lineWidth = 3;
+    [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * s, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * s);
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#74b9ff';
+    (d.keypoints || []).forEach(kp => {
+      ctx.beginPath();
+      ctx.arc(kp.x * W, kp.y * H, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.fillStyle = '#00b894';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('✓ Face', x + 4, y > 18 ? y - 6 : y + 16);
+  });
+}
+
+/* face detection results */
+function onResults(results) {
+  if (closed) return;
+  const W = faceCanvas.width, H = faceCanvas.height;
+  const dets = results.detections || [];
+  drawFaces(dets, W, H);
+
+  if (dets.length === 0) {
+    noFaceF++;
+    multiF = 0;
+    if (noFaceF === NO_FACE_T) {
+      giveWarn('No face detected — stay in front of the camera');
+    } else if (noFaceF < NO_FACE_T) {
+      setStatus('👀 Looking for face…', 'warn');
+    }
+  } else if (dets.length > 1) {
+    noFaceF = 0;
+    multiF++;
+    setStatus(`⚠️ Multiple faces (${dets.length}) detected`, 'warn');
+    if (multiF === MULTI_T) {
+      giveWarn(`Multiple faces detected (${dets.length} people) — only one person allowed`);
+      multiF = 0; // reset so it can trigger again if persists
+    }
+  } else {
+    noFaceF = 0;
+    multiF = 0;
+    if (!closed) setStatus('✅ Monitoring active — face detected', 'ok');
+  }
+}
+
+/* photo capture */
+function capturePhoto() {
+  if (closed) { showBanner('❌ Session terminated.'); return; }
+  photoCanvas.width = video.videoWidth || 480;
+  photoCanvas.height = video.videoHeight || 360;
+  photoCtx.save();
+  photoCtx.translate(photoCanvas.width, 0);
+  photoCtx.scale(-1, 1);
+  photoCtx.drawImage(video, 0, 0, photoCanvas.width, photoCanvas.height);
+  photoCtx.restore();
+  photoCanvas.style.display = 'block';
+  showBanner('📷 Photo captured successfully.');
+}
+
+/* voice recording */
+function startRecording() {
+  if (closed) { showBanner('❌ Session terminated.'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    mediaRecorder.start();
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      $('audioPlayback').src = URL.createObjectURL(blob);
+    };
+    showBanner('⏺ Recording started…');
+  }).catch(() => showBanner('❌ Microphone permission required'));
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    showBanner('⏹ Voice recording completed.');
+  }
+}
+
+/* start exam */
+async function startExam() {
+  const btn = $('startBtn'), msg = $('msg');
+  btn.disabled = true;
+  try {
+    msg.textContent = 'Requesting camera & microphone…';
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    } catch (e) {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    }
+    video.srcObject = stream;
+    await new Promise(res => { video.onloadedmetadata = () => { video.play(); res(); }; });
+
+    const W = video.videoWidth || 640, H = video.videoHeight || 480;
+    faceCanvas.width = W; faceCanvas.height = H;
+
+    $('card').style.display = 'none';
+    $('exam').style.display = 'flex';
+    msg.textContent = '';
+    setStatus('Starting face detection…', 'ok');
+
+    startNoise(stream);
+
+    const faceDetection = new FaceDetection({
+      locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+    });
+    faceDetection.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+    faceDetection.onResults(onResults);
+
+    const camera = new Camera(video, {
+      onFrame: async () => { if (!closed) await faceDetection.send({ image: video }); },
+      width: W, height: H
+    });
+    camera.start();
+    setStatus('✅ Monitoring active — face detected', 'ok');
+  } catch (e) {
+    btn.disabled = false;
+    msg.textContent = '❌ ' + e.message;
+    console.error(e);
+  }
+}
+</script>
+<script src="mobile-view.js"></script>
+</body>
+</html>

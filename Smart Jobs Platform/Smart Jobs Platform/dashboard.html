@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hexinone</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <!-- Dashboard Navigation -->
+    <nav class="dashboard-nav">
+        <div class="logo">
+            <img src="Hexinonee1_logo.jpeg" alt="Hexinone Logo" class="logo-img">
+            <span class="logo-text"></span>
+        </div>
+        
+        <!-- Job Categories -->
+<section class="categories">
+<div class="container">
+
+<h2>Explore Opportunities</h2>
+
+<div class="category-grid">
+
+<div class="category-card" onclick="exploreJobs('IT')">
+<i class="fas fa-laptop-code"></i>
+<h3>IT Jobs</h3>
+<p>Software, Data, Cloud & more</p>
+</div>
+
+<div class="category-card" onclick="exploreJobs('Non-IT')">
+<i class="fas fa-briefcase"></i>
+<h3>Non-IT Jobs</h3>
+<p>Finance, HR, Marketing & more</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- Job Listings -->
+<section class="job-listings" id="jobs">
+<div class="container">
+
+<h2>Featured Jobs</h2>
+
+<div class="jobs-grid" id="jobsGrid"></div>
+
+<div class="login-prompt">
+<p><i class="fas fa-lock"></i> Create an account to apply for jobs and take assessments</p>
+<button class="btn-primary" onclick="showSignup()">Get Started</button>
+</div>
+
+</div>
+</section>
+
+</div>
+</section>
+
+<!-- Previous Page Button -->
+<button class="back-button" onclick="goBack()">
+    <i class="fas fa-arrow-left"></i> Previous
+</button>
+
+<!-- ── Assessment & Interview Summary ── -->
+<div id="dashSummary" style="max-width:900px;margin:24px auto 0;padding:0 20px;"></div>
+
+<style>
+.back-button{
+position:fixed;
+bottom:20px;
+left:20px;
+background:#00ff88;
+color:black;
+border:none;
+padding:12px 18px;
+border-radius:30px;
+font-size:14px;
+cursor:pointer;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+z-index:9999;
+}
+.back-button:hover{ background:#00cc6a; }
+
+/* Summary cards */
+.dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:24px; }
+@media(max-width:600px){ .dash-grid { grid-template-columns:1fr; } }
+.dash-card { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,0.07); border:1.5px solid #e5e7eb; }
+.dash-card h3 { font-size:14px; font-weight:700; color:#374151; margin:0 0 14px; display:flex; align-items:center; gap:8px; }
+.dash-card h3 i { color:#16a34a; }
+.assessment-card { background:#f9fafb; border-radius:10px; padding:12px 14px; margin-bottom:10px; border:1px solid #e5e7eb; }
+.assessment-card:last-child { margin-bottom:0; }
+.assessment-card h4 { font-size:14px; font-weight:700; color:#1f2937; margin:0 0 2px; }
+.detail-row { display:flex; justify-content:space-between; align-items:flex-start; padding:8px 0; border-bottom:1px solid #f3f4f6; font-size:13px; }
+.detail-row:last-child { border-bottom:none; }
+.detail-row label { color:#6b7280; font-weight:600; min-width:110px; }
+.detail-row span  { color:#1f2937; text-align:right; flex:1; }
+</style>
+
+<script>
+function goBack(){
+  if (document.referrer && document.referrer !== window.location.href) {
+    window.history.back();
+  } else {
+    window.location.href = 'index.html';
+  }
+}
+
+// Inject summary after DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!user.loggedIn) return;
+
+    const container = document.getElementById('dashSummary');
+    if (!container) return;
+
+    container.innerHTML = `
+        <div class="dash-grid">
+            <div class="dash-card">
+                <h3><i class="fas fa-chart-bar"></i> Recent Assessments
+                    <a href="results.html" style="margin-left:auto;font-size:12px;color:#2563eb;font-weight:600;text-decoration:none;">View All</a>
+                </h3>
+                <div id="assessmentsList"><p style="color:#9ca3af;font-size:13px;">Loading...</p></div>
+            </div>
+            <div class="dash-card">
+                <h3><i class="fas fa-calendar-check"></i> Interview Schedule
+                    <a href="interview.html" style="margin-left:auto;font-size:12px;color:#7c3aed;font-weight:600;text-decoration:none;">View All</a>
+                </h3>
+                <div id="interviewsList"><p style="color:#9ca3af;font-size:13px;">Loading...</p></div>
+            </div>
+        </div>
+        <div class="dash-card" style="margin-bottom:24px;">
+            <h3><i class="fas fa-user"></i> My Profile
+                <a href="update-profile.html?from=dashboard.html" style="margin-left:auto;font-size:12px;color:#2563eb;font-weight:600;text-decoration:none;">Edit</a>
+            </h3>
+            <div id="profileDetails"></div>
+        </div>
+    `;
+
+    // Load real data
+    loadAssessments(user);
+    loadInterviews(user);
+    loadProfile(user);
+});
+</script>
+
+    <script src="dashboard.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+
+            // Welcome banner
+            if (userData.loggedIn) {
+                const banner = document.createElement('div');
+                banner.id = 'userWelcomeBanner';
+                banner.innerHTML = `
+                    <i class="fas fa-user-circle"></i>
+                    Welcome, <strong>${userData.fullName || userData.identifier}</strong>
+                    <span class="login-time-badge"><i class="fas fa-clock"></i> ${userData.loginTime || ''}</span>
+                    <a href="update-profile.html?from=dashboard.html" class="logout-btn" style="text-decoration:none;"><i class="fas fa-user-edit"></i> Edit Profile</a>
+                    <button onclick="logoutUser()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                `;
+                document.body.insertBefore(banner, document.body.firstChild);
+
+                // Show apply buttons on job cards
+                document.querySelectorAll('.job-card').forEach(card => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-apply';
+                    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Apply Now';
+                    btn.onclick = () => applyJob(btn);
+                    card.appendChild(btn);
+                });
+            } else {
+                // Not logged in - show login prompt on job cards
+                document.querySelectorAll('.job-card').forEach(card => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-apply locked';
+                    btn.innerHTML = '<i class="fas fa-lock"></i> Login to Apply';
+                    btn.onclick = () => window.location.href = 'login.html';
+                    card.appendChild(btn);
+                });
+            }
+        });
+
+        function applyJob(btn) {
+            btn.innerHTML = '<i class="fas fa-check"></i> Applied!';
+            btn.style.background = '#166534';
+            btn.disabled = true;
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <style>
+        #userWelcomeBanner {
+            background: linear-gradient(90deg, #166534, #16a34a);
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            flex-wrap: wrap;
+        }
+        #userWelcomeBanner i.fa-user-circle { font-size: 22px; }
+        #userWelcomeBanner strong { color: #fff; }
+        .login-time-badge { color: rgba(255,255,255,0.75); font-size: 13px; margin-left: auto; }
+        .logout-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 5px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+        .logout-btn:hover { background: rgba(255,255,255,0.25); }
+        .btn-apply { margin-top: 12px; width: 100%; padding: 9px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .btn-apply:hover:not(:disabled) { background: #166534; }
+        .btn-apply.locked { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+        .btn-apply.locked:hover { background: #e5e7eb; }
+    </style>
+<script src="mobile-view.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:latest
+    container_name: hexinone-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: hexinone
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - hexinone-network
+
+  # Backend API
+  api:
+    build: .
+    container_name: hexinone-api
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://admin:password123@mongodb:27017/hexinone?authSource=admin
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    networks:
+      - hexinone-network
+
+  # Redis (for caching and sessions)
+  redis:
+    image: redis:alpine
+    container_name: hexinone-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - hexinone-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  hexinone-network:
+    driver: bridge

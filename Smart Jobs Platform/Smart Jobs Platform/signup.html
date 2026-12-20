@@ -1,0 +1,1536 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Hexinone</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        body { min-height:100vh; display:flex; flex-direction:column; background:var(--gray-50); }
+        .page-bg { position:fixed; inset:0; z-index:0; background:linear-gradient(135deg,var(--primary-blue),var(--dark-blue)); opacity:.12; }
+        .navbar { position:relative; z-index:10; }
+        .auth-wrapper { width:100%; display:block; padding:40px 20px; position:relative; z-index:1; }
+        .auth-card { background:#fff; border-radius:16px; padding:36px; width:100%; max-width:580px; margin:0 auto; box-shadow:0 20px 60px rgba(0,0,0,.15); }
+
+        /* ── Stepper ── */
+        .stepper { display:flex; align-items:center; justify-content:center; margin-bottom:32px; gap:0; }
+        .step-item { display:flex; flex-direction:column; align-items:center; position:relative; flex:1; }
+        .step-item:not(:last-child)::after {
+            content:''; position:absolute; top:18px; left:calc(50% + 18px);
+            width:calc(100% - 36px); height:2px; background:#e5e7eb; z-index:0;
+        }
+        .step-item.done:not(:last-child)::after { background:var(--primary-blue); }
+        .step-circle {
+            width:36px; height:36px; border-radius:50%; border:2px solid #d1d5db;
+            background:#fff; display:flex; align-items:center; justify-content:center;
+            font-size:13px; font-weight:700; color:#9ca3af; z-index:1; transition:all .3s;
+        }
+        .step-item.active .step-circle { border-color:var(--primary-blue); background:var(--primary-blue); color:#fff; }
+        .step-item.done .step-circle { border-color:var(--primary-blue); background:var(--primary-blue); color:#fff; }
+        .step-label { font-size:11px; color:#9ca3af; margin-top:5px; font-weight:600; text-align:center; white-space:nowrap; }
+        .step-item.active .step-label, .step-item.done .step-label { color:var(--primary-blue); }
+
+        /* ── Step panels ── */
+        .step-panel { display:none; }
+        .step-panel.active { display:block; }
+
+        /* ── Form elements ── */
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .form-group { margin-bottom:16px; }
+        .form-group label { display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:6px; }
+        .form-group input, .form-group select {
+            width:100%; padding:11px 14px; border:1.5px solid #d1d5db;
+            border-radius:8px; font-size:14px; outline:none; background:#fff; transition:border .2s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color:var(--primary-blue); }
+        .input-icon { position:relative; }
+        .input-icon i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:13px; }
+        .input-icon input { padding-left:36px; }
+        .step-title { font-size:18px; font-weight:700; color:#1f2937; margin-bottom:4px; }
+        .step-sub { font-size:13px; color:#6b7280; margin-bottom:22px; }
+        .error-text { color:#ef4444; font-size:12px; margin-top:4px; }
+
+        /* ── Nav buttons ── */
+        .step-nav { display:flex; gap:12px; margin-top:20px; }
+        .btn-next { flex:1; padding:12px; background:var(--primary-blue); color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; transition:background .2s; }
+        .btn-next:hover { background:var(--dark-blue); }
+        .btn-back { padding:12px 20px; background:#f3f4f6; color:#374151; border:1.5px solid #d1d5db; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; }
+        .btn-back:hover { background:#e5e7eb; }
+        .btn-save { padding:12px 18px; background:#f0fdf4; color:#166534; border:1.5px solid #86efac; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; transition:background .2s; }
+        .btn-save:hover { background:#dcfce7; }
+        /* Save toast */
+        #saveToast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px); background:#1f2937; color:#fff; padding:10px 22px; border-radius:30px; font-size:14px; font-weight:600; opacity:0; transition:all .3s; z-index:9999; pointer-events:none; white-space:nowrap; }
+        #saveToast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+        .btn-secondary { padding:9px 16px; background:#f3f4f6; color:#374151; border:1.5px solid #d1d5db; border-radius:8px; font-size:13px; cursor:pointer; margin-right:8px; margin-top:6px; }
+        .btn-secondary:hover { background:#e5e7eb; }
+
+        /* ── Skills ── */
+        .skills-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; min-height:10px; }
+        .skill-tag { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; background:#eff6ff; border:1.5px solid var(--primary-blue); border-radius:20px; font-size:13px; color:var(--primary-blue); font-weight:600; }
+        .skill-tag.from-resume { background:#f0fdf4; border-color:#16a34a; color:#166534; }
+        .skill-tag button { background:none; border:none; cursor:pointer; color:inherit; font-size:14px; line-height:1; padding:0; }
+        .custom-skill-row { display:flex; gap:8px; margin-top:10px; }
+        .custom-skill-row input { flex:1; padding:9px 12px; border:1.5px solid #d1d5db; border-radius:8px; font-size:13px; outline:none; }
+        .custom-skill-row input:focus { border-color:var(--primary-blue); }
+        .custom-skill-row button { padding:9px 16px; background:var(--primary-blue); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+        .resume-scan-status { font-size:12px; margin-top:6px; padding:6px 10px; border-radius:6px; display:none; }
+        .resume-scan-status.scanning { background:#fefce8; color:#92400e; display:block; }
+        .resume-scan-status.done { background:#f0fdf4; color:#166534; display:block; }
+        .resume-scan-status.error { background:#fef2f2; color:#991b1b; display:block; }
+
+        /* ── OTP Modal ── */
+        .otp-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:999; align-items:center; justify-content:center; }
+        .otp-overlay.active { display:flex; }
+        .otp-card { background:#fff; border-radius:16px; padding:36px; max-width:380px; width:90%; text-align:center; }
+        .otp-card h3 { font-size:20px; margin-bottom:8px; }
+        .otp-card p { color:#6b7280; font-size:14px; margin-bottom:20px; }
+        .otp-inputs { display:flex; gap:12px; justify-content:center; margin-bottom:16px; }
+        .otp-inputs input { width:48px; height:52px; text-align:center; font-size:20px; border:1.5px solid #d1d5db; border-radius:8px; outline:none; }
+        .otp-inputs input:focus { border-color:var(--primary-blue); }
+        .auth-footer { text-align:center; margin-top:18px; font-size:14px; color:#6b7280; }
+        .auth-footer a { color:var(--primary-blue); font-weight:600; text-decoration:none; }
+        audio { margin-top:8px; width:100%; }
+        #voiceStatus { font-size:13px; color:#6b7280; margin-left:8px; }
+        video, #capturedImage { border-radius:8px; margin-top:8px; }
+
+        /* ── Image upload preview boxes ── */
+        .img-upload-box {
+            width:100%; height:130px;
+            border:2px dashed #d1d5db; border-radius:10px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            cursor:pointer; overflow:hidden; transition:border-color .2s, background .2s;
+            background:#fafafa; position:relative;
+        }
+        .img-upload-box:hover { border-color:var(--primary-blue); background:#eff6ff; }
+        .img-upload-box.has-image { border-style:solid; border-color:#86efac; background:#f0fdf4; }
+        .sig-box { height:100px; }
+        .img-upload-box .change-btn {
+            display:none; position:absolute; bottom:6px; right:6px;
+            padding:3px 10px; background:rgba(0,0,0,0.55); color:#fff;
+            border-radius:6px; font-size:11px; font-weight:600;
+        }
+        .img-upload-box.has-image .change-btn { display:block; }
+        @media(max-width:500px) { .form-row { grid-template-columns:1fr; } .step-label { display:none; } }
+    </style>
+</head>
+<body>
+<div class="page-bg"></div>
+<nav class="navbar">
+    <div class="container">
+        <div class="logo"><img src="Hexinonee1_logo.jpeg" alt="Hexinone Logo" width="120"></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="jobs.html">Job Explore</a>
+            <a href="results.html">My Assessment</a>
+            <a href="role-select.html" class="btn-login" style="text-decoration:none;padding:.5rem 1.5rem;">Login</a>
+            <a href="role-select.html?mode=signup" class="btn-signup" style="text-decoration:none;padding:.5rem 1.5rem;">Sign Up</a>
+        </div>
+    </div>
+</nav>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <!-- Stepper -->
+    <div class="stepper" id="stepper">
+      <div class="step-item active" id="si1"><div class="step-circle" id="sc1">1</div><div class="step-label">Personal</div></div>
+      <div class="step-item" id="si2"><div class="step-circle" id="sc2">2</div><div class="step-label">Education</div></div>
+      <div class="step-item" id="si3"><div class="step-circle" id="sc3">3</div><div class="step-label">Documents</div></div>
+      <div class="step-item" id="si4"><div class="step-circle" id="sc4">4</div><div class="step-label">Verification</div></div>
+      <div class="step-item" id="si5"><div class="step-circle" id="sc5">5</div><div class="step-label">Password</div></div>
+    </div>
+
+    <form id="signupForm" onsubmit="handleSignup(event)">
+
+      <!-- ══ STEP 1: Personal Info ══ -->
+      <div class="step-panel active" id="step1">
+        <p class="step-title">Personal Information</p>
+        <p class="step-sub">Basic details and address</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <div class="input-icon"><i class="fas fa-user"></i>
+              <input type="text" id="fullName" placeholder="Your full name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <div class="input-icon"><i class="fas fa-phone"></i>
+              <input type="tel" id="mobile" pattern="[0-9]{10}" placeholder="10-digit mobile">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>WhatsApp Number *</label>
+            <div class="input-icon"><i class="fas fa-phone"></i>
+              <input type="tel" id="whatsapp" pattern="[0-9]{10}" placeholder="10-digit WhatsApp number">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email ID *</label>
+            <div class="input-icon"><i class="fas fa-envelope"></i>
+              <input type="email" id="email" placeholder="you@email.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Aadhaar Number *</label>
+            <div class="input-icon"><i class="fas fa-id-card"></i>
+              <input type="text" id="aadhaar" pattern="[0-9]{12}" placeholder="12-digit Aadhaar">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>PAN ID *</label>
+            <div class="input-icon"><i class="fas fa-credit-card"></i>
+              <input type="text" id="panId" placeholder="PAN number">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Date of Birth *</label>
+            <div class="input-icon"><i class="fas fa-calendar-alt"></i>
+              <input type="date" id="dob" onchange="calcAge()" max="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Age</label>
+            <div class="input-icon"><i class="fas fa-user-clock"></i>
+              <input type="number" id="age" min="16" max="60" placeholder="Auto-filled from DOB" readonly style="background:#f9fafb;color:#374151;">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Gender *</label>
+            <select id="gender">
+              <option value="">-- Select Gender --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address *</label>
+          <div class="input-icon"><i class="fas fa-map-marker-alt"></i>
+            <input type="text" id="address" placeholder="House no, Street, Area" style="padding-left:36px;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirm Address *</label>
+          <div class="input-icon"><i class="fas fa-map-marker-alt"></i>
+            <input type="text" id="confirmAddress" placeholder="Re-enter your address" style="padding-left:36px;">
+          </div>
+          <p id="addressError" class="error-text"></p>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>City *</label>
+            <div class="input-icon"><i class="fas fa-city"></i>
+              <input type="text" id="city" placeholder="City">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>State *</label>
+            <select id="state">
+              <option value="">-- Select State --</option>
+              <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+              <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+              <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+              <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+              <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+              <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+              <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+              <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+              <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+              <option>West Bengal</option><option>Delhi</option><option>Jammu &amp; Kashmir</option>
+              <option>Ladakh</option><option>Puducherry</option><option>Chandigarh</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pincode *</label>
+            <div class="input-icon"><i class="fas fa-map-pin"></i>
+              <input type="text" id="pincode" pattern="[0-9]{6}" placeholder="6-digit pincode">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <div class="input-icon"><i class="fas fa-globe"></i>
+              <input type="text" id="country" value="India" readonly style="background:#f9fafb;color:#6b7280;">
+            </div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn-save" onclick="saveProgress(1)"><i class="fas fa-save"></i> Save</button>
+          <button type="button" class="btn-next" onclick="goStep(2)">Next: Education <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 2: Education ══ -->
+      <div class="step-panel" id="step2">
+        <p class="step-title">Education Details</p>
+        <p class="step-sub">Your academic background</p>
+        <!-- Highest Qualification dropdown -->
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>Highest Qualification *</label>
+          <select id="eduLevel" onchange="onEduLevelChange()">
+            <option value="">-- Select Qualification --</option>
+            <option value="UG">UG (Under Graduate)</option>
+            <option value="PG">PG (Post Graduate)</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Graduate">Graduate (Completed Degree)</option>
+          </select>
+        </div>
+
+        <div class="form-row" id="degreeRow" style="display:none;">
+          <div class="form-group">
+            <label>Degree / Course *</label>
+            <select id="degree" onchange="updateDomains(); updateSemesters(); calcPassingYear()">
+              <option value="">-- Select Qualification First --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Domain / Specialization *</label>
+            <select id="domain">
+              <option value="">-- Select Degree First --</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" id="semesterRow" style="display:none;">
+          <div class="form-group">
+            <label>Current Semester *</label>
+            <select id="semester">
+              <option value="">-- Select Degree First --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year of Joining *</label>
+            <div class="input-icon"><i class="fas fa-calendar-plus"></i>
+              <input type="number" id="joiningYear" min="2000" max="2030" placeholder="e.g. 2022" oninput="if(this.value.length>4)this.value=this.value.slice(0,4); if(parseInt(this.value)>new Date().getFullYear())this.value=new Date().getFullYear(); calcPassingYear()">
+            </div>
+          </div>
+        </div>
+        <div class="form-row" id="joiningRowPG" style="display:none;">
+          <div class="form-group">
+            <label>Year of Joining *</label>
+            <div class="input-icon"><i class="fas fa-calendar-plus"></i>
+              <input type="number" id="joiningYearPG" min="2000" max="2030" placeholder="e.g. 2022" oninput="if(this.value.length>4)this.value=this.value.slice(0,4); if(parseInt(this.value)>new Date().getFullYear())this.value=new Date().getFullYear(); calcPassingYear()">
+            </div>
+          </div>
+        </div>
+        <!-- Graduate: year of graduation only (no semester/joining) -->
+        <div class="form-row" id="graduateYearRow" style="display:none;">
+          <div class="form-group">
+            <label>Year of Graduation *</label>
+            <div class="input-icon"><i class="fas fa-graduation-cap"></i>
+              <input type="number" id="graduateYear" min="2000" max="2025" placeholder="e.g. 2023" oninput="if(this.value.length>4)this.value=this.value.slice(0,4); if(parseInt(this.value)>2025)this.value='2025'; calcPassingYear()">
+            </div>
+          </div>
+        </div>
+        <div class="form-row" id="passingYearRow">
+          <div class="form-group">
+            <label>Passing Year</label>
+            <div class="input-icon"><i class="fas fa-graduation-cap"></i>
+              <input type="number" id="passingYear" placeholder="Auto-filled" readonly style="background:#f9fafb;color:#374151;">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>College / University *</label>
+          <div class="input-icon"><i class="fas fa-university"></i>
+            <input type="text" id="college" placeholder="College name">
+          </div>
+        </div>
+
+        <!-- Work Experience Radio -->
+        <div id="workSection" class="form-group" style="margin-top:8px;">
+          <label>Have you worked in any company previously? *</label>
+          <div style="display:flex;gap:24px;margin-top:8px;">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+              <input type="radio" name="prevWork" value="yes" onchange="toggleWorkDetails(this)"> Yes
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+              <input type="radio" name="prevWork" value="no" onchange="toggleWorkDetails(this)" checked> No
+            </label>
+          </div>
+        </div>
+
+        <!-- Work details (shown only if Yes) -->
+        <div id="workDetails" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:16px;">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Company Name *</label>
+            <div class="input-icon"><i class="fas fa-building"></i>
+              <input type="text" id="companyName" placeholder="Previous company name">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Years of Experience *</label>
+            <select id="experience">
+              <option value="">-- Select Experience --</option>
+              <option value="0" style="display:none;">0 years (Fresher)</option>
+              <option value="1">1 year</option>
+              <option value="2">2 years</option>
+              <option value="3">3 years</option>
+              <option value="4">4 years</option>
+              <option value="5">5 years</option>
+              <option value="6">6 years</option>
+              <option value="7">7 years</option>
+              <option value="8">8+ years</option>
+            </select>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn-back" onclick="goStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn-save" onclick="saveProgress(2)"><i class="fas fa-save"></i> Save</button>
+          <button type="button" class="btn-next" onclick="goStep(3)">Next: Documents <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 3: Documents & Skills ══ -->
+      <div class="step-panel" id="step3">
+        <p class="step-title">Documents &amp; Skills</p>
+        <p class="step-sub">Upload your files and add your skills</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Upload Resume *</label>
+            <input type="file" id="resume" accept=".pdf,.doc,.docx,.txt" onchange="scanResume(this)">
+            <div id="resumeScanStatus" class="resume-scan-status"></div>
+          </div>
+          <div class="form-group">
+            <label>Upload Photo *</label>
+            <div class="img-upload-box" onclick="document.getElementById('photo').click()">
+              <img id="photoPreview" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px;">
+              <div id="photoPlaceholder">
+                <i class="fas fa-user-circle" style="font-size:36px;color:#d1d5db;margin-bottom:6px;"></i>
+                <p style="font-size:12px;color:#9ca3af;margin:0;">Click to upload photo</p>
+                <p style="font-size:11px;color:#d1d5db;margin:3px 0 0;">JPG, PNG accepted</p>
+              </div>
+            </div>
+            <input type="file" id="photo" accept="image/*" style="display:none;" onchange="previewImage('photo','photoPreview','photoPlaceholder')">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>10th Marksheet *</label>
+            <input type="file" id="marksheet10" accept=".pdf,image/*">
+            <p style="font-size:11px;color:#9ca3af;margin-top:3px;">PDF or image accepted</p>
+          </div>
+          <div class="form-group">
+            <label>Inter / 12th Certificate *</label>
+            <input type="file" id="marksheet12" accept=".pdf,image/*">
+            <p style="font-size:11px;color:#9ca3af;margin-top:3px;">PDF or image accepted</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Signature *</label>
+            <div class="img-upload-box sig-box" onclick="document.getElementById('signature').click()">
+              <img id="sigPreview" src="" alt="" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:8px;padding:6px;">
+              <div id="sigPlaceholder">
+                <i class="fas fa-pen-nib" style="font-size:28px;color:#d1d5db;margin-bottom:6px;"></i>
+                <p style="font-size:12px;color:#9ca3af;margin:0;">Click to upload signature</p>
+                <p style="font-size:11px;color:#d1d5db;margin:3px 0 0;">JPG or PNG accepted</p>
+              </div>
+            </div>
+            <input type="file" id="signature" accept="image/jpeg,image/jpg,image/png" style="display:none;" onchange="previewImage('signature','sigPreview','sigPlaceholder')">
+            <p id="sigError" class="error-text"></p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Your Skills</label>
+          <p style="font-size:12px;color:#6b7280;margin:0 0 10px;">
+            <i class="fas fa-magic" style="color:#16a34a;"></i>
+            Upload resume above — skills auto-detected. Or pick from list / type your own.
+          </p>
+          <select id="skillsDropdown" onchange="addSkillFromDropdown(this)" style="width:100%;padding:11px 14px;border:1.5px solid #d1d5db;border-radius:8px;font-size:14px;outline:none;background:#fff;">
+            <option value="">-- Select a skill to add --</option>
+            <optgroup label="IT / Tech">
+              <option>JavaScript</option><option>Python</option><option>Java</option>
+              <option>React</option><option>Node.js</option><option>SQL</option>
+              <option>Machine Learning</option><option>Data Analysis</option>
+              <option>Cloud (AWS/Azure/GCP)</option><option>DevOps</option>
+              <option>Cybersecurity</option><option>UI/UX Design</option>
+              <option>Android Development</option><option>iOS Development</option>
+            </optgroup>
+            <optgroup label="Non-IT / Business">
+              <option>Sales</option><option>Marketing</option><option>Finance</option>
+              <option>Human Resources</option><option>Operations Management</option>
+              <option>Business Analysis</option><option>Customer Support</option>
+              <option>Content Writing</option><option>Accounting</option><option>Project Management</option>
+            </optgroup>
+          </select>
+          <div class="custom-skill-row">
+            <input type="text" id="customSkillInput" placeholder="Type a custom skill and press Add or Enter">
+            <button type="button" onclick="addCustomSkill()"><i class="fas fa-plus"></i> Add</button>
+          </div>
+          <div class="skills-tags" id="skillsTags">
+            <p id="skillsPlaceholder" style="font-size:12px;color:#9ca3af;margin:6px 0 0;">No skills added yet.</p>
+          </div>
+          <input type="hidden" id="selectedSkills">
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn-back" onclick="goStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn-save" onclick="saveProgress(3)"><i class="fas fa-save"></i> Save</button>
+          <button type="button" class="btn-next" onclick="goStep(4)">Next: Verification <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 4: Verification ══ -->
+      <div class="step-panel" id="step4">
+        <p class="step-title">Identity Verification</p>
+        <p class="step-sub">Camera photo and voice recording</p>
+        <div class="form-group">
+          <label>Live Camera Verification</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <button type="button" class="btn-secondary" onclick="startCamera()"><i class="fas fa-camera"></i> Start Camera</button>
+            <button type="button" class="btn-secondary" onclick="capturePhoto()"><i class="fas fa-circle"></i> Capture</button>
+            <button type="button" id="retakeBtn" onclick="retakePhoto()" style="display:none;padding:9px 16px;background:var(--primary-blue);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;"><i class="fas fa-redo"></i> Retake</button>
+            <button type="button" class="btn-secondary" id="deleteCamBtn" onclick="deleteCapture()" style="display:none;color:#ef4444;border-color:#ef4444;"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+          <video id="cameraVideo" width="100%" height="240" autoplay style="display:none;"></video>
+          <canvas id="canvas" style="display:none;"></canvas>
+          <img id="capturedImage" style="width:100%;display:none;border-radius:8px;margin-top:6px;">
+        </div>
+        <div class="form-group">
+          <label>Voice Verification *</label>
+          <div id="voiceScriptBox" style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+            <p style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;margin:0 0 8px;"><i class="fas fa-book-open"></i> Please read the following text aloud:</p>
+            <p id="voiceScriptText" style="font-size:14px;color:#1f2937;line-height:1.8;margin:0;font-weight:500;"></p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <button type="button" class="btn-secondary" onclick="startVoice()"><i class="fas fa-microphone"></i> Start Mic</button>
+            <button type="button" class="btn-secondary" id="recordBtn" onclick="startRecording()" style="display:none;"><i class="fas fa-circle" style="color:red"></i> Record</button>
+            <button type="button" class="btn-secondary" id="stopBtn" onclick="stopRecording()" style="display:none;"><i class="fas fa-stop"></i> Stop</button>
+            <button type="button" id="reRecordBtn" onclick="reRecord()" style="display:none;padding:9px 16px;background:var(--primary-blue);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;"><i class="fas fa-redo"></i> Re-record</button>
+            <button type="button" class="btn-secondary" id="deleteVoiceBtn" onclick="deleteVoice()" style="display:none;color:#ef4444;border-color:#ef4444;"><i class="fas fa-trash"></i> Delete</button>
+            <span id="voiceStatus"></span>
+          </div>
+          <audio id="voicePlayback" controls style="display:none;"></audio>
+          <p id="voiceText" style="font-size:13px;color:#374151;margin-top:6px;"></p>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn-back" onclick="goStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn-save" onclick="saveProgress(4)"><i class="fas fa-save"></i> Save</button>
+          <button type="button" class="btn-next" onclick="goStep(5)">Next: Password <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 5: Password ══ -->
+      <div class="step-panel" id="step5">
+        <p class="step-title">Set Your Password</p>
+        <p class="step-sub">Create a strong password to secure your account</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="input-icon"><i class="fas fa-lock"></i>
+              <input type="password" id="password" placeholder="Create password">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <div class="input-icon"><i class="fas fa-lock"></i>
+              <input type="password" id="confirmPassword" placeholder="Repeat password">
+            </div>
+          </div>
+        </div>
+        <div id="pwHints" style="font-size:12px;color:#6b7280;margin-bottom:12px;line-height:1.8;">
+          Password must be at least 8 characters with uppercase, lowercase, number and special character.
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn-back" onclick="goStep(4)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="button" class="btn-save" onclick="saveProgress(5)"><i class="fas fa-save"></i> Save</button>
+          <button type="submit" class="btn-next"><i class="fas fa-user-plus"></i> Create Account</button>
+        </div>
+      </div>
+
+    </form>
+
+    <div class="auth-footer">Already have an account? <a href="role-select.html">Login</a></div>
+  </div>
+</div>
+
+<!-- OTP Modal -->
+<div class="otp-overlay" id="otpOverlay">
+  <div class="otp-card">
+    <i class="fas fa-shield-alt" style="font-size:40px;color:#16a34a;margin-bottom:12px;"></i>
+    <h3>Verify Your Account</h3>
+    <p>Enter the 6-digit OTPs sent to your email and mobile</p>
+    <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#166534;text-align:left;">
+      <p style="margin:0 0 4px;font-weight:700;"><i class="fas fa-key"></i> Your OTPs (valid 10 min)</p>
+      <p id="otpEmailHint" style="margin:4px 0;font-size:15px;font-weight:700;letter-spacing:2px;"></p>
+      <p id="otpMobileHint" style="margin:4px 0;font-size:15px;font-weight:700;letter-spacing:2px;"></p>
+    </div>
+    <p id="otpError" style="color:#ef4444;font-size:13px;min-height:18px;margin-bottom:8px;"></p>
+    <form onsubmit="verifyOTP(event)">
+      <label style="font-size:13px;font-weight:600;color:#374151;">Email OTP</label>
+      <div class="otp-inputs" id="emailOtpInputs">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1">
+      </div>
+      <label style="font-size:13px;font-weight:600;color:#374151;">Mobile OTP</label>
+      <div class="otp-inputs" id="mobileOtpInputs">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1" oninput="otpNext(this)">
+        <input type="text" maxlength="1">
+      </div>
+      <button type="submit" class="btn-next" style="margin-top:16px;">Verify &amp; Continue</button>
+    </form>
+  </div>
+</div>
+
+<!-- Save toast -->
+<div id="saveToast"><i class="fas fa-check-circle"></i> Progress saved</div>
+
+<script>
+// ── Stepper ──────────────────────────────────────────────────────
+// Set max DOB to today
+document.addEventListener('DOMContentLoaded', () => {
+  const dobInput = document.getElementById('dob');
+  if (dobInput) dobInput.max = new Date().toISOString().split('T')[0];
+});
+
+function calcAge() {
+  const dob = document.getElementById('dob').value;
+  const ageInput = document.getElementById('age');
+  if (!dob) { ageInput.value = ''; return; }
+  const today = new Date();
+  const birth = new Date(dob);
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  ageInput.value = age >= 0 ? age : '';
+}
+
+let currentStep = 1;
+
+function goStep(n) {
+    try {
+        if (n > currentStep && !validateStep(currentStep)) return;
+        clearStepError();
+        document.getElementById('step' + currentStep).classList.remove('active');
+        document.getElementById('si' + currentStep).classList.remove('active');
+        if (n > currentStep) document.getElementById('si' + currentStep).classList.add('done');
+        else document.getElementById('si' + currentStep).classList.remove('done');
+        currentStep = n;
+        document.getElementById('step' + n).classList.add('active');
+        document.getElementById('si' + n).classList.add('active');
+        for (let i = n + 1; i <= 5; i++) document.getElementById('si' + i).classList.remove('done');
+        if (n === 4) updateVoiceScript();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch(e) {
+        console.error('goStep error:', e);
+    }
+}
+
+// ── Image preview ─────────────────────────────────────────────────
+function previewImage(inputId, previewId, placeholderId) {
+    const file = document.getElementById(inputId).files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById(previewId);
+        const placeholder = document.getElementById(placeholderId);
+        const box = preview.closest('.img-upload-box');
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        box.classList.add('has-image');
+        // Add change label if not already there
+        if (!box.querySelector('.change-btn')) {
+            const btn = document.createElement('span');
+            btn.className = 'change-btn';
+            btn.textContent = '✎ Change';
+            box.appendChild(btn);
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+// ── Save Progress ─────────────────────────────────────────────────
+function saveProgress(step) {
+    const draft = JSON.parse(localStorage.getItem('signupDraft') || '{}');
+
+    if (step === 1) {
+        draft.fullName       = document.getElementById('fullName').value.trim();
+        draft.mobile         = document.getElementById('mobile').value.trim();
+        draft.email          = document.getElementById('email').value.trim();
+        draft.aadhaar        = document.getElementById('aadhaar').value.trim();
+        draft.panId          = document.getElementById('panId').value.trim();
+        draft.age            = document.getElementById('age').value.trim();
+        draft.gender         = document.getElementById('gender').value;
+        draft.address        = document.getElementById('address').value.trim();
+        draft.confirmAddress = document.getElementById('confirmAddress').value.trim();
+        draft.city           = document.getElementById('city').value.trim();
+        draft.state          = document.getElementById('state').value;
+        draft.pincode        = document.getElementById('pincode').value.trim();
+        draft.country        = document.getElementById('country').value.trim();
+    } else if (step === 2) {
+        const eduLevelVal  = document.getElementById('eduLevel').value;
+        const isPG         = eduLevelVal === 'PG';
+        const isGraduate   = eduLevelVal === 'Graduate';
+        draft.eduLevel     = eduLevelVal;
+        draft.degree       = document.getElementById('degree').value;
+        draft.domain       = document.getElementById('domain').value;
+        draft.semester     = (!isPG && !isGraduate) ? document.getElementById('semester').value : '';
+        draft.joiningYear  = isPG ? document.getElementById('joiningYearPG').value : (isGraduate ? '' : document.getElementById('joiningYear').value);
+        draft.graduateYear = isGraduate ? document.getElementById('graduateYear').value : '';
+        draft.passingYear  = document.getElementById('passingYear').value;
+        draft.college      = document.getElementById('college').value.trim();
+        const prevWork = document.querySelector('input[name="prevWork"]:checked');
+        draft.prevWork     = prevWork ? prevWork.value : 'no';
+        draft.companyName  = document.getElementById('companyName').value.trim();
+        draft.experience   = document.getElementById('experience').value;
+    } else if (step === 3) {
+        draft.skills = document.getElementById('selectedSkills').value;
+        const resumeEl = document.getElementById('resume');
+        if (resumeEl.files[0]) draft.resumeName = resumeEl.files[0].name;
+        const photoEl = document.getElementById('photo');
+        if (photoEl.files[0]) draft.photoName = photoEl.files[0].name;
+    } else if (step === 4) {
+        const img = document.getElementById('capturedImage');
+        if (img && img.src && img.style.display !== 'none') draft.capturedPhoto = img.src;
+        const audio = document.getElementById('voicePlayback');
+        if (audio && audio.src) draft.voiceSaved = true;
+    } else if (step === 5) {
+        // Don't save password — just note the step reached
+        draft.stepReached = 5;
+    }
+
+    draft.lastStep = step;
+    draft.savedAt  = new Date().toLocaleString();
+    localStorage.setItem('signupDraft', JSON.stringify(draft));
+    showSaveToast('Step ' + step + ' saved');
+}
+
+function showSaveToast(msg) {
+    const t = document.getElementById('saveToast');
+    t.innerHTML = '<i class="fas fa-check-circle" style="color:#4ade80;margin-right:6px;"></i>' + msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Restore draft on load ─────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+    const draft = JSON.parse(localStorage.getItem('signupDraft') || '{}');
+    if (!draft.fullName) return;
+    // Restore step 1
+    if (draft.fullName)       document.getElementById('fullName').value       = draft.fullName;
+    if (draft.mobile)         document.getElementById('mobile').value         = draft.mobile;
+    if (draft.email)          document.getElementById('email').value          = draft.email;
+    if (draft.aadhaar)        document.getElementById('aadhaar').value        = draft.aadhaar;
+    if (draft.panId)          document.getElementById('panId').value          = draft.panId;
+    if (draft.age)            document.getElementById('age').value            = draft.age;
+    if (draft.gender)         document.getElementById('gender').value         = draft.gender;
+    if (draft.address)        document.getElementById('address').value        = draft.address;
+    if (draft.confirmAddress) document.getElementById('confirmAddress').value = draft.confirmAddress;
+    if (draft.city)           document.getElementById('city').value           = draft.city;
+    if (draft.state)          document.getElementById('state').value          = draft.state;
+    if (draft.pincode)        document.getElementById('pincode').value        = draft.pincode;
+    // Restore step 2 (after degree dropdowns are populated)
+    setTimeout(() => {
+        if (draft.eduLevel) {
+            const sel = document.getElementById('eduLevel');
+            if (sel) { sel.value = draft.eduLevel; onEduLevelChange(); }
+        }
+        if (draft.degree) {
+            document.getElementById('degree').value = draft.degree;
+            updateDomains(); updateSemesters();
+            setTimeout(() => {
+                if (draft.domain)   document.getElementById('domain').value   = draft.domain;
+                if (draft.semester) document.getElementById('semester').value = draft.semester;
+                const isPG = draft.eduLevel === 'PG';
+                const isGraduate = draft.eduLevel === 'Graduate';
+                if (isGraduate) {
+                    if (draft.graduateYear) document.getElementById('graduateYear').value = draft.graduateYear;
+                } else {
+                    const joiningEl = isPG ? document.getElementById('joiningYearPG') : document.getElementById('joiningYear');
+                    if (draft.joiningYear && joiningEl) { joiningEl.value = draft.joiningYear; calcPassingYear(); }
+                }
+                if (draft.passingYear) document.getElementById('passingYear').value = draft.passingYear;
+        if (draft.prevWork === 'yes') {
+            document.querySelector('input[name="prevWork"][value="yes"]').checked = true;
+            document.getElementById('workDetails').style.display = 'block';
+            if (draft.companyName) document.getElementById('companyName').value = draft.companyName;
+            if (draft.experience)  document.getElementById('experience').value  = draft.experience;
+        }
+            }, 100);
+        }
+        if (draft.college) document.getElementById('college').value = draft.college;
+        // Restore skills
+        if (draft.skills) {
+            document.getElementById('selectedSkills').value = draft.skills;
+            draft.skills.split(',').filter(Boolean).forEach(s => addSkill(s.trim(), false));
+        }
+    }, 200);
+    if (draft.savedAt) showSaveToast('Draft restored from ' + draft.savedAt);
+});
+
+function showStepError(msg) {
+    let el = document.getElementById('stepError');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'stepError';
+        el.style.cssText = 'background:#fee2e2;color:#991b1b;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px;border:1.5px solid #fca5a5;';
+        // insert at top of current active step panel
+        const panel = document.getElementById('step' + currentStep);
+        panel.insertBefore(el, panel.firstChild);
+    }
+    el.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function clearStepError() {
+    const el = document.getElementById('stepError');
+    if (el) el.remove();
+}
+
+function validateStep(s) {
+    clearStepError();
+    if (s === 1) {
+        const fn = document.getElementById('fullName').value.trim();
+        if (!fn) { showStepError('Full name is required'); document.getElementById('fullName').focus(); return false; }
+
+        const mob = document.getElementById('mobile').value.trim();
+        if (!/^[0-9]{10}$/.test(mob)) { showStepError('Enter a valid 10-digit mobile number'); document.getElementById('mobile').focus(); return false; }
+
+        // WhatsApp validation
+        const wa = document.getElementById('whatsapp').value.trim();
+        if (!wa) { showStepError('Please enter your WhatsApp number'); document.getElementById('whatsapp').focus(); return false; }
+        if (!/^[0-9]{10}$/.test(wa)) { showStepError('Enter a valid 10-digit WhatsApp number'); document.getElementById('whatsapp').focus(); return false; }
+
+        const em = document.getElementById('email').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { showStepError('Enter a valid email address'); document.getElementById('email').focus(); return false; }
+
+        const adh = document.getElementById('aadhaar').value.trim();
+        if (!/^[0-9]{12}$/.test(adh)) { showStepError('Enter a valid 12-digit Aadhaar number'); document.getElementById('aadhaar').focus(); return false; }
+
+        const pan = document.getElementById('panId').value.trim();
+        if (!pan) { showStepError('PAN ID is required'); document.getElementById('panId').focus(); return false; }
+
+        const age = document.getElementById('age').value.trim();
+        if (!age || isNaN(age) || age < 16 || age > 60) { showStepError('Please enter a valid age (16–60)'); document.getElementById('age').focus(); return false; }
+
+        if (!document.getElementById('gender').value) { showStepError('Please select your gender'); return false; }
+
+        const addr = document.getElementById('address').value.trim();
+        if (!addr) { showStepError('Address is required'); document.getElementById('address').focus(); return false; }
+
+        const caddr = document.getElementById('confirmAddress').value.trim();
+        if (!caddr) { showStepError('Please confirm your address'); document.getElementById('confirmAddress').focus(); return false; }
+        if (addr !== caddr) { showStepError('Addresses do not match'); document.getElementById('confirmAddress').focus(); return false; }
+
+        if (!document.getElementById('city').value.trim()) { showStepError('City is required'); document.getElementById('city').focus(); return false; }
+        if (!document.getElementById('state').value) { showStepError('Please select your state'); return false; }
+
+        const pin = document.getElementById('pincode').value.trim();
+        if (!/^[0-9]{6}$/.test(pin)) { showStepError('Enter a valid 6-digit pincode'); document.getElementById('pincode').focus(); return false; }
+
+        return true;
+    }
+    if (s === 2) {
+        if (!document.getElementById('degree').value) { showStepError('Please select your degree'); return false; }
+        if (!document.getElementById('domain').value) { showStepError('Please select your domain/specialization'); return false; }
+        const eduLevelVal = document.getElementById('eduLevel').value;
+        if (!eduLevelVal) { showStepError('Please select your highest qualification'); return false; }
+        const isUG = eduLevelVal === 'UG', isPG = eduLevelVal === 'PG';
+        const isDiploma = eduLevelVal === 'Diploma', isGraduate = eduLevelVal === 'Graduate';
+        if (isGraduate) {
+            if (!document.getElementById('degree').value) { showStepError('Please select your degree'); return false; }
+            if (!document.getElementById('domain').value) { showStepError('Please select your domain/specialization'); return false; }
+            if (!document.getElementById('graduateYear').value) { showStepError('Please enter your year of graduation'); return false; }
+            if (parseInt(document.getElementById('graduateYear').value) > 2025) { showStepError('Year of graduation must be 2025 or earlier'); return false; }
+        } else {
+            if (!document.getElementById('degree').value) { showStepError('Please select your degree'); return false; }
+            if (!document.getElementById('domain').value) { showStepError('Please select your domain/specialization'); return false; }
+            if ((isUG || isDiploma) && !document.getElementById('semester').value) { showStepError('Please select your current semester'); return false; }
+            const joiningVal = isPG ? document.getElementById('joiningYearPG').value : document.getElementById('joiningYear').value;
+            if (!joiningVal) { showStepError('Please enter your year of joining'); return false; }
+            // Block if already passed out under UG/Diploma
+            const qualWarn = document.getElementById('qualWarning');
+            if ((isUG || isDiploma) && qualWarn && qualWarn.style.display !== 'none') {
+                showStepError('You appear to have already completed this course. Please select "Graduate (Completed Degree)" instead.');
+                return false;
+            }
+        }
+        if (!document.getElementById('college').value.trim()) { showStepError('College/University name is required'); document.getElementById('college').focus(); return false; }
+        const prevWork = document.querySelector('input[name="prevWork"]:checked');
+        if (prevWork && prevWork.value === 'yes') {
+            if (!document.getElementById('companyName').value.trim()) { showStepError('Please enter your previous company name'); return false; }
+            if (!document.getElementById('experience').value) { showStepError('Please select your years of experience'); return false; }
+        }
+        return true;
+    }
+    if (s === 3) {
+        if (!document.getElementById('resume').files[0]) { showStepError('Please upload your resume'); return false; }
+        if (!document.getElementById('photo').files[0]) { showStepError('Please upload your photo'); return false; }
+        if (!document.getElementById('marksheet10').files[0]) { showStepError('Please upload 10th marksheet'); return false; }
+        if (!document.getElementById('marksheet12').files[0]) { showStepError('Please upload 12th certificate'); return false; }
+        if (!document.getElementById('signature').files[0]) { showStepError('Please upload your signature'); return false; }
+        return true;
+    }
+    return true;
+}
+
+// ── Degree / Semester / Domain ────────────────────────────────────
+const ugDegrees = ['bcom','be','btech','bsc','bba','other'];
+const pgDegrees = ['mba','mtech'];
+const diplomaDegrees = ['diploma_cs','diploma_ee','diploma_mech','diploma_civil','diploma_ec','diploma_it','diploma_other'];
+const degreeMap = { bcom:6, bsc:6, bba:6, be:8, btech:8, mba:4, mtech:4, other:8,
+    diploma_cs:6, diploma_ee:6, diploma_mech:6, diploma_civil:6, diploma_ec:6, diploma_it:6, diploma_other:6 };
+
+const ugDegreeOptions = [
+    { value:'btech', label:'B.Tech' }, { value:'be', label:'B.E' },
+    { value:'bsc',   label:'B.Sc'  }, { value:'bcom', label:'B.Com' },
+    { value:'bba',   label:'BBA'   }, { value:'other', label:'Other' }
+];
+const pgDegreeOptions = [
+    { value:'mba',   label:'MBA'   }, { value:'mtech', label:'M.Tech' }
+];
+const diplomaDegreeOptions = [
+    { value:'diploma_cs',    label:'Diploma in Computer Science' },
+    { value:'diploma_it',    label:'Diploma in Information Technology' },
+    { value:'diploma_ec',    label:'Diploma in Electronics & Communication' },
+    { value:'diploma_ee',    label:'Diploma in Electrical Engineering' },
+    { value:'diploma_mech',  label:'Diploma in Mechanical Engineering' },
+    { value:'diploma_civil', label:'Diploma in Civil Engineering' },
+    { value:'diploma_other', label:'Diploma (Other)' }
+];
+
+const domainMap = {
+    btech: ['Computer Science','Information Technology','Electronics & Communication','Electrical Engineering','Mechanical Engineering','Civil Engineering','Chemical Engineering','Aerospace Engineering','Biotechnology','Data Science','Artificial Intelligence','Cybersecurity','Other'],
+    be:    ['Computer Science','Information Technology','Electronics & Communication','Electrical Engineering','Mechanical Engineering','Civil Engineering','Chemical Engineering','Aerospace Engineering','Other'],
+    bsc:   ['Computer Science','Mathematics','Physics','Chemistry','Biology','Statistics','Data Science','Biotechnology','Environmental Science','Other'],
+    bcom:  ['General','Accounting & Finance','Banking & Insurance','Computer Applications','Taxation','Business Management','Other'],
+    bba:   ['General Management','Finance','Marketing','Human Resources','International Business','Entrepreneurship','Other'],
+    mba:   ['Finance','Marketing','Human Resources','Operations','Information Technology','Business Analytics','International Business','Healthcare Management','Other'],
+    mtech: ['Computer Science','Data Science','Artificial Intelligence','VLSI Design','Power Systems','Structural Engineering','Thermal Engineering','Robotics','Cybersecurity','Other'],
+    diploma_cs:    ['Computer Science','Software Development','Web Development','Other'],
+    diploma_it:    ['Information Technology','Networking','Cybersecurity','Other'],
+    diploma_ec:    ['Electronics','Communication','Embedded Systems','Other'],
+    diploma_ee:    ['Electrical Engineering','Power Systems','Industrial Automation','Other'],
+    diploma_mech:  ['Mechanical Engineering','Manufacturing','Automobile','Other'],
+    diploma_civil: ['Civil Engineering','Construction','Surveying','Other'],
+    diploma_other: ['General','Other'],
+    other: ['General','Other']
+};
+
+const graduateProgramMap = {};
+
+function onGraduateCompanyChange() {}
+
+function onEduLevelChange() {
+    const val = document.getElementById('eduLevel').value;
+    const isUG       = val === 'UG';
+    const isPG       = val === 'PG';
+    const isDiploma  = val === 'Diploma';
+    const isGraduate = val === 'Graduate';
+    const showDegree   = val !== '';
+    const showSemester = isUG || isDiploma;
+
+    // Show/hide rows
+    document.getElementById('degreeRow').style.display       = showDegree   ? '' : 'none';
+    document.getElementById('semesterRow').style.display     = showSemester ? '' : 'none';
+    document.getElementById('joiningRowPG').style.display    = isPG         ? '' : 'none';
+    document.getElementById('graduateYearRow').style.display = isGraduate   ? '' : 'none';
+    // Graduate: passing year = graduation year, no need to show it separately
+    document.getElementById('passingYearRow').style.display  = isGraduate   ? 'none' : '';
+
+    // PG always shows the work experience section (they may have worked before)
+    const workSection = document.getElementById('workSection');
+    if (isPG && workSection) workSection.style.display = '';
+
+    // Populate degree dropdown
+    if (!showDegree) return;
+    let options = isUG ? ugDegreeOptions : (isDiploma ? diplomaDegreeOptions : (isPG ? pgDegreeOptions : [...ugDegreeOptions, ...pgDegreeOptions, ...diplomaDegreeOptions]));
+    const degSel = document.getElementById('degree');
+    degSel.innerHTML = '<option value="">-- Select Degree --</option>';
+    options.forEach(function(d) {
+        const o = document.createElement('option');
+        o.value = d.value; o.textContent = d.label; degSel.appendChild(o);
+    });
+    document.getElementById('domain').innerHTML   = '<option value="">-- Select Degree First --</option>';
+    document.getElementById('semester').innerHTML = '<option value="">-- Select Degree First --</option>';
+    hideQualWarning();
+    calcPassingYear();
+}
+
+function updateDomains() {
+    const deg = document.getElementById('degree').value;
+    const sel = document.getElementById('domain');
+    sel.innerHTML = '<option value="">-- Select Domain --</option>';
+    const domains = domainMap[deg] || ['General','Other'];
+    domains.forEach(d => {
+        const o = document.createElement('option');
+        o.value = d; o.textContent = d; sel.appendChild(o);
+    });
+    updateSemesters();
+}
+
+function updateSemesters() {
+    const deg = document.getElementById('degree').value;
+    const level = document.getElementById('eduLevel') ? document.getElementById('eduLevel').value : '';
+    const showSemester = level === 'UG' || level === 'Diploma';
+    const sel = document.getElementById('semester');
+    sel.innerHTML = '<option value="">-- Select Semester --</option>';
+    if (!deg || !showSemester) return;
+    const count = degreeMap[deg] || 8;
+    for (let i = 1; i <= count; i++) {
+        const o = document.createElement('option');
+        o.value = i;
+        o.textContent = i + (i===1?'st':i===2?'nd':i===3?'rd':'th') + ' Semester';
+        sel.appendChild(o);
+    }
+    calcPassingYear();
+}
+
+// Degree duration in years (semesters / 2)
+const degreeDuration = { bcom:3, bsc:3, bba:3, be:4, btech:4, mba:2, mtech:2, other:4,
+    diploma_cs:3, diploma_it:3, diploma_ec:3, diploma_ee:3, diploma_mech:3, diploma_civil:3, diploma_other:3 };
+
+function calcPassingYear() {
+    const deg = document.getElementById('degree').value;
+    const level = document.getElementById('eduLevel') ? document.getElementById('eduLevel').value : '';
+    const isPG = level === 'PG';
+    const isGraduate = level === 'Graduate';
+    const isUG = level === 'UG';
+    const isDiploma = level === 'Diploma';
+
+    if (isGraduate) {
+        const gy = document.getElementById('graduateYear').value;
+        if (gy) document.getElementById('passingYear').value = gy;
+        const gyInt = parseInt(gy, 10);
+        if (gyInt && gyInt >= new Date().getFullYear()) {
+            setFresher(true, document.getElementById('passingYear'));
+        } else if (gyInt) {
+            setFresher(false);
+        }
+        return;
+    }
+
+    const joiningEl = isPG ? document.getElementById('joiningYearPG') : document.getElementById('joiningYear');
+    const joining = joiningEl ? parseInt(joiningEl.value, 10) : NaN;
+    const pyInput = document.getElementById('passingYear');
+
+    if (deg && joining && joining >= 2000) {
+        const duration = degreeDuration[deg] || 4;
+        const passingYear = joining + duration;
+        pyInput.value = passingYear;
+        const currentYear = new Date().getFullYear();
+
+        if ((isUG || isDiploma) && passingYear < currentYear) {
+            // Already passed out in a previous year — should be Graduate, not UG/Diploma
+            showQualWarning(
+                'Based on your joining year, you have already completed this course (passed out ' +
+                passingYear + '). Please select <strong>Graduate (Completed Degree)</strong> instead.'
+            );
+            setFresher(false);
+        } else {
+            hideQualWarning();
+            if (passingYear >= currentYear) {
+                setFresher(true, pyInput);
+            } else {
+                setFresher(false);
+            }
+        }
+    } else {
+        pyInput.value = '';
+        hideQualWarning();
+        setFresher(false);
+    }
+}
+
+function showQualWarning(msg) {
+    let w = document.getElementById('qualWarning');
+    if (!w) {
+        w = document.createElement('div');
+        w.id = 'qualWarning';
+        w.style.cssText = 'font-size:12px;color:#92400e;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:6px;padding:8px 12px;margin-top:8px;';
+        const joiningRow = document.getElementById('semesterRow');
+        if (joiningRow) joiningRow.parentElement.insertBefore(w, joiningRow.nextSibling);
+    }
+    w.innerHTML = '<i class="fas fa-exclamation-triangle" style="margin-right:5px;"></i>' + msg;
+    w.style.display = 'block';
+}
+
+function hideQualWarning() {
+    const w = document.getElementById('qualWarning');
+    if (w) w.style.display = 'none';
+}
+
+function setFresher(isFresher, pyInput) {
+    const workSection  = document.getElementById('workSection');
+    const workDetails  = document.getElementById('workDetails');
+    const fresherBadge = document.getElementById('fresherBadge') || createFresherBadge(pyInput);
+    const isPG = document.getElementById('eduLevel') && document.getElementById('eduLevel').value === 'PG';
+
+    if (isFresher && !isPG) {
+        // Hide the entire "Have you worked..." section (not for PG — they may have prior work exp)
+        if (workSection) workSection.style.display = 'none';
+        if (workDetails) workDetails.style.display = 'none';
+        document.getElementById('experience').value = '0';
+        const noRadio = document.querySelector('input[name="prevWork"][value="no"]');
+        if (noRadio) noRadio.checked = true;
+        if (fresherBadge) fresherBadge.style.display = 'block';
+    } else {
+        if (workSection) workSection.style.display = '';
+        if (fresherBadge) fresherBadge.style.display = 'none';
+        if (!isPG && document.getElementById('experience').value === '0')
+            document.getElementById('experience').value = '';
+    }
+}
+
+function createFresherBadge(pyInput) {
+    let badge = document.getElementById('fresherBadge');
+    if (badge) return badge;
+    badge = document.createElement('p');
+    badge.id = 'fresherBadge';
+    badge.style.cssText = 'font-size:12px;color:#166534;background:#f0fdf4;border:1.5px solid #86efac;border-radius:6px;padding:6px 10px;margin-top:6px;display:none;';
+    badge.innerHTML = '<i class="fas fa-info-circle"></i> You are a fresher — experience set to 0 years automatically.';
+    if (pyInput) pyInput.parentElement.parentElement.appendChild(badge);
+    return badge;
+}
+
+function toggleWorkDetails(radio) {
+    const isYes = radio.value === 'yes';
+    document.getElementById('workDetails').style.display = isYes ? 'block' : 'none';
+    if (!isYes) document.getElementById('experience').value = '0';
+}
+
+// ── WhatsApp helpers ──────────────────────────────────────────────
+function getWhatsappNumber() {
+    return document.getElementById('whatsapp').value.trim();
+}
+
+// ── Voice script ──────────────────────────────────────────────────
+const VOICE_SCRIPTS = [
+    'Strong communication skills and continuous improvement are essential for success in today\'s competitive environment.',
+    'The ability to learn continuously and communicate effectively plays a crucial role in personal and professional growth.',
+    'Success in a competitive world requires dedication, adaptability, and effective communication.',
+    'Continuous learning and clear communication are key factors in achieving long-term career goals.',
+    'In today\'s dynamic environment, effective communication and ongoing learning are more important than ever.',
+    'The combination of effective communication and lifelong learning significantly contributes to professional excellence.',
+    'Developing strong communication skills along with a commitment to learning ensures sustainable success.',
+    'In a rapidly changing world, adaptability and communication are essential for achieving desired outcomes.',
+    'Continuous self-improvement and effective interaction are vital for success in modern workplaces.',
+    'The importance of communication and continuous learning cannot be overlooked in today\'s competitive landscape.',
+    'Achieving success in today\'s fast-paced world requires a balance of effective communication and continuous skill development.',
+    'The ability to communicate clearly and learn consistently is fundamental to thriving in competitive environments.',
+    'Professional success depends largely on one\'s ability to adapt, communicate, and continuously improve.',
+    'In the modern era, individuals must focus on both communication skills and lifelong learning to remain competitive.',
+    'Sustained success is driven by a combination of clear communication, critical thinking, and continuous learning.',
+];
+
+function updateVoiceScript() {
+    const name = document.getElementById('fullName').value.trim();
+    const greeting = name
+        ? '<span style="background:#fef08a;color:#92400e;font-weight:800;padding:1px 6px;border-radius:4px;">Hi ' + name + '</span>'
+        : '<span style="background:#fef08a;color:#92400e;font-weight:800;padding:1px 6px;border-radius:4px;">Hi there</span>';
+    // Pick prompt based on name so it's consistent per user but different across users
+    const idx = name.length % VOICE_SCRIPTS.length;
+    document.getElementById('voiceScriptText').innerHTML =
+        greeting + '<br>' + VOICE_SCRIPTS[idx];
+}
+document.getElementById('fullName').addEventListener('input', updateVoiceScript);
+// Also update when city, degree, college fields change
+['city','degree','college'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', updateVoiceScript);
+    if (el) el.addEventListener('input', updateVoiceScript);
+});
+updateVoiceScript();
+
+// ── Camera ────────────────────────────────────────────────────────
+let stream;
+function startCamera() {
+    const video = document.getElementById('cameraVideo');
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(s => { stream = s; video.srcObject = s; video.style.display = 'block'; })
+        .catch(() => alert('Camera permission required'));
+}
+function capturePhoto() {
+    const video = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('canvas');
+    const image = document.getElementById('capturedImage');
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    image.src = canvas.toDataURL('image/png');
+    image.style.display = 'block';
+    document.getElementById('deleteCamBtn').style.display = 'inline-block';
+    document.getElementById('retakeBtn').style.display = 'inline-block';
+    if (stream) { stream.getTracks().forEach(t => t.stop()); video.style.display = 'none'; }
+}
+function deleteCapture() {
+    const image = document.getElementById('capturedImage');
+    image.src = ''; image.style.display = 'none';
+    document.getElementById('deleteCamBtn').style.display = 'none';
+    document.getElementById('retakeBtn').style.display = 'none';
+    stream = null;
+}
+function retakePhoto() { deleteCapture(); startCamera(); }
+
+// ── Voice ─────────────────────────────────────────────────────────
+let voiceStream, recorder, chunks = [];
+function startVoice() {
+    navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(s => { voiceStream = s; document.getElementById('voiceStatus').textContent = 'Mic ready'; document.getElementById('recordBtn').style.display = 'inline-block'; })
+        .catch(() => alert('Microphone permission required'));
+}
+function startRecording() {
+    recorder = new MediaRecorder(voiceStream); chunks = [];
+    recorder.start();
+    document.getElementById('voiceStatus').textContent = 'Recording...';
+    document.getElementById('stopBtn').style.display = 'inline-block';
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+        const audio = document.getElementById('voicePlayback');
+        audio.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+        audio.style.display = 'block';
+        document.getElementById('voiceStatus').textContent = 'Recorded';
+        document.getElementById('deleteVoiceBtn').style.display = 'inline-block';
+        voiceStream.getTracks().forEach(t => t.stop());
+    };
+}
+function stopRecording() {
+    if (recorder && recorder.state === 'recording') recorder.stop();
+    document.getElementById('stopBtn').style.display = 'none';
+    document.getElementById('reRecordBtn').style.display = 'inline-block';
+    // Auto-generate confirmation text instead of voice-to-text
+    const scriptText = document.getElementById('voiceScriptText')?.innerText || '';
+    document.getElementById('voiceText').innerHTML =
+        '<i class="fas fa-check-circle" style="color:#16a34a;margin-right:5px;"></i>' +
+        '<span style="color:#166534;font-weight:600;">Voice recorded successfully.</span> ' +
+        '<span style="color:#6b7280;font-size:12px;">Text: ' + scriptText.replace(/^Hi\s+\w+[\s,]*/i,'').trim() + '</span>';
+}
+function deleteVoice() {
+    const audio = document.getElementById('voicePlayback');
+    audio.src = ''; audio.style.display = 'none';
+    document.getElementById('voiceText').textContent = '';
+    document.getElementById('voiceStatus').textContent = '';
+    document.getElementById('deleteVoiceBtn').style.display = 'none';
+    document.getElementById('reRecordBtn').style.display = 'none';
+    document.getElementById('recordBtn').style.display = 'none';
+    chunks = []; recorder = null; voiceStream = null;
+}
+function reRecord() { deleteVoice(); startVoice(); }
+</script>
+
+<script>
+// ── Skills ────────────────────────────────────────────────────────
+let selectedSkills = [];
+const ALL_SKILLS = [
+    'JavaScript','TypeScript','Python','Java','C++','C#','PHP','Ruby','Swift','Kotlin','Go','Rust','Scala',
+    'React','Angular','Vue','Node.js','Express','Django','Flask','Spring','Laravel',
+    'SQL','MySQL','PostgreSQL','MongoDB','Redis','Oracle','Firebase',
+    'HTML','CSS','Bootstrap','Tailwind',
+    'Machine Learning','Deep Learning','Data Analysis','Data Science','NLP','Computer Vision','TensorFlow','PyTorch','Pandas','NumPy',
+    'Cloud (AWS/Azure/GCP)','AWS','Azure','GCP','Docker','Kubernetes','DevOps','CI/CD','Jenkins','Terraform',
+    'Cybersecurity','Network Security','Penetration Testing',
+    'UI/UX Design','Figma','Adobe XD','Photoshop',
+    'Android Development','iOS Development','React Native','Flutter',
+    'Project Management','Agile','Scrum','JIRA',
+    'Business Analysis','Operations Management','Finance','Accounting',
+    'Human Resources','Sales','Marketing','Content Writing','Customer Support',
+    'Excel','Power BI','Tableau','SAP'
+];
+
+function renderSkillTags() {
+    const container = document.getElementById('skillsTags');
+    if (selectedSkills.length === 0) {
+        container.innerHTML = '<p id="skillsPlaceholder" style="font-size:12px;color:#9ca3af;margin:6px 0 0;">No skills added yet.</p>';
+        document.getElementById('selectedSkills').value = '';
+        return;
+    }
+    container.innerHTML = selectedSkills.map(s => `
+        <span class="skill-tag ${s.fromResume ? 'from-resume' : ''}">
+            ${s.fromResume ? '<i class="fas fa-file-alt" style="font-size:10px;"></i> ' : ''}${s.name}
+            <button type="button" onclick="removeSkill('${s.name.replace(/'/g,"\\'")}')"><i class="fas fa-times"></i></button>
+        </span>`).join('');
+    document.getElementById('selectedSkills').value = selectedSkills.map(s => s.name).join(',');
+}
+function addSkill(name, fromResume = false) {
+    if (!name) return;
+    if (!selectedSkills.find(s => s.name.toLowerCase() === name.toLowerCase())) {
+        selectedSkills.push({ name, fromResume }); renderSkillTags();
+    }
+}
+function addSkillFromDropdown(sel) { const v = sel.value; if (!v) return; addSkill(v, false); sel.value = ''; }
+function addCustomSkill() { const i = document.getElementById('customSkillInput'); const v = i.value.trim(); if (!v) return; addSkill(v, false); i.value = ''; }
+document.getElementById('customSkillInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); addCustomSkill(); } });
+function removeSkill(name) { selectedSkills = selectedSkills.filter(s => s.name !== name); renderSkillTags(); }
+
+// ── Resume scan ───────────────────────────────────────────────────
+async function scanResume(input) {
+    const file = input.files[0]; if (!file) return;
+    const status = document.getElementById('resumeScanStatus');
+    status.className = 'resume-scan-status scanning';
+    status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning resume for skills...';
+    try {
+        let text = '';
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext === 'pdf') text = await extractTextFromPDF(file);
+        else if (ext === 'txt') text = await file.text();
+        else text = await extractTextFromBinary(file);
+        const found = extractSkillsFromText(text);
+        selectedSkills = selectedSkills.filter(s => !s.fromResume);
+        found.forEach(s => addSkill(s, true));
+        if (found.length > 0) {
+            status.className = 'resume-scan-status done';
+            status.innerHTML = `<i class="fas fa-check-circle"></i> Found <strong>${found.length} skills</strong> from resume.`;
+        } else {
+            status.className = 'resume-scan-status error';
+            status.innerHTML = '<i class="fas fa-info-circle"></i> No known skills detected. Add manually.';
+        }
+    } catch(e) {
+        status.className = 'resume-scan-status error';
+        status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Could not read resume. Add skills manually.';
+    }
+}
+async function extractTextFromPDF(file) {
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        let text = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map(item => item.str).join(' ') + ' ';
+        }
+        return text;
+    }
+    throw new Error('pdf.js not loaded');
+}
+async function extractTextFromBinary(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let text = '';
+    for (let i = 0; i < bytes.length; i++) {
+        const c = bytes[i];
+        if ((c >= 32 && c < 127) || c === 10 || c === 13) text += String.fromCharCode(c);
+    }
+    return text;
+}
+function extractSkillsFromText(text) {
+    var lower = text.toLowerCase();
+    var SPECIAL = /[.*+?^${}()|[\]\\]/g;
+    return ALL_SKILLS.filter(function(skill) {
+        var s = skill.toLowerCase();
+        if (SPECIAL.test(s)) { SPECIAL.lastIndex = 0; return lower.indexOf(s) >= 0; }
+        SPECIAL.lastIndex = 0;
+        try { return new RegExp("\\b" + s + "\\b").test(lower); }
+        catch(e) { return lower.indexOf(s) >= 0; }
+    });
+}
+
+// ── Password validation ───────────────────────────────────────────
+function validatePassword(pw) {
+    if (pw.length < 8)            return 'Password must be at least 8 characters.';
+    if (!/[A-Z]/.test(pw))        return 'Must contain at least one uppercase letter.';
+    if (!/[a-z]/.test(pw))        return 'Must contain at least one lowercase letter.';
+    if (!/[0-9]/.test(pw))        return 'Must contain at least one digit.';
+    if (!/[^A-Za-z0-9]/.test(pw)) return 'Must contain at least one special character.';
+    return null;
+}
+
+// ── OTP helpers ───────────────────────────────────────────────────
+let pendingOTPs = {};
+function generateOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function otpNext(input) { if (input.value.length === 1 && input.nextElementSibling) input.nextElementSibling.focus(); }
+function getOtpValue(id) { return [...document.querySelectorAll('#' + id + ' input')].map(i => i.value).join(''); }
+
+// ── Submit ────────────────────────────────────────────────────────
+function handleSignup(event) {
+    event.preventDefault();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    if (password !== confirmPassword) { alert('Passwords do not match!'); return; }
+    const pwErr = validatePassword(password);
+    if (pwErr) { alert(pwErr); return; }
+
+    const email    = document.getElementById('email').value.trim().toLowerCase();
+    const mobile   = document.getElementById('mobile').value.trim();
+    const fullName = document.getElementById('fullName').value.trim();
+    const resumeFile = document.getElementById('resume').files[0];
+    const photoFile  = document.getElementById('photo').files[0];
+    const sigFile    = document.getElementById('signature').files[0];
+    const ms10File   = document.getElementById('marksheet10').files[0];
+    const ms12File   = document.getElementById('marksheet12').files[0];
+
+    const userData = {
+        fullName, email, mobile, password,
+        whatsapp:    getWhatsappNumber(),
+        aadhaar:     document.getElementById('aadhaar').value.trim(),
+        panId:       document.getElementById('panId').value.trim(),
+        age:         document.getElementById('age').value.trim(),
+        gender:      document.getElementById('gender').value,
+        address:     document.getElementById('address').value.trim(),
+        city:        document.getElementById('city').value.trim(),
+        state:       document.getElementById('state').value,
+        pincode:     document.getElementById('pincode').value.trim(),
+        country:     'India',
+        degree:      document.getElementById('degree').value,
+        domain:      document.getElementById('domain').value,
+        semester:    document.getElementById('semester').value,
+        joiningYear: (document.getElementById('eduLevel').value === 'PG' ? document.getElementById('joiningYearPG').value : (document.getElementById('eduLevel').value === 'Graduate' ? '' : document.getElementById('joiningYear').value)),
+        graduateYear: document.getElementById('eduLevel').value === 'Graduate' ? document.getElementById('graduateYear').value : '',
+        passingYear: document.getElementById('passingYear').value,
+        college:     document.getElementById('college').value.trim(),
+        experience:  document.getElementById('experience').value,
+        prevWork:    (document.querySelector('input[name="prevWork"]:checked') || {}).value || 'no',
+        companyName: document.getElementById('companyName').value.trim(),
+        skills:      selectedSkills.map(s => s.name),
+        resumeSkills: selectedSkills.filter(s => s.fromResume).map(s => s.name),
+        resumeName:      resumeFile ? resumeFile.name : '',
+        marksheet10Name: ms10File   ? ms10File.name   : '',
+        marksheet12Name: ms12File   ? ms12File.name   : '',
+        photoData: '', signatureData: ''
+    };
+
+    function readAsBase64(file, cb) {
+        if (!file) { cb(''); return; }
+        const r = new FileReader();
+        r.onload = e => cb(e.target.result);
+        r.readAsDataURL(file);
+    }
+
+    readAsBase64(photoFile, photoData => {
+        userData.photoData = photoData;
+        readAsBase64(sigFile, sigData => {
+            userData.signatureData = sigData;
+
+            // Generate OTPs locally — no server dependency
+            const emailOTP  = generateOTP();
+            const mobileOTP = generateOTP();
+
+            pendingOTPs[email] = { emailOTP, mobileOTP, userData, expiresAt: Date.now() + 10 * 60 * 1000 };
+
+            // Show OTPs in the modal hint box — user reads and types them manually
+            document.getElementById('otpEmailHint').innerHTML =
+                '<i class="fas fa-envelope"></i> Email OTP: <strong style="font-size:18px;letter-spacing:3px;">' + emailOTP + '</strong>';
+            document.getElementById('otpMobileHint').innerHTML =
+                '<i class="fas fa-mobile-alt"></i> Mobile OTP: <strong style="font-size:18px;letter-spacing:3px;">' + mobileOTP + '</strong>';
+
+            document.getElementById('otpError').textContent = '';
+            document.getElementById('otpOverlay').classList.add('active');
+            // Focus first email OTP box
+            const firstInput = document.querySelector('#emailOtpInputs input');
+            if (firstInput) firstInput.focus();
+        });
+    });
+}
+
+function verifyOTP(event) {
+    event.preventDefault();
+    const email     = document.getElementById('email').value.trim().toLowerCase();
+    const emailOTP  = getOtpValue('emailOtpInputs');
+    const mobileOTP = getOtpValue('mobileOtpInputs');
+    const record = pendingOTPs[email];
+    if (!record) { document.getElementById('otpError').textContent = 'Session expired. Please fill the form again.'; return; }
+    if (Date.now() > record.expiresAt) { delete pendingOTPs[email]; document.getElementById('otpError').textContent = 'OTP expired. Please sign up again.'; return; }
+    if (record.emailOTP !== emailOTP || record.mobileOTP !== mobileOTP) { document.getElementById('otpError').textContent = 'Incorrect OTP. Try again.'; return; }
+    // OTP matched — save and redirect
+    delete pendingOTPs[email];
+    saveAndRedirect(record.userData);
+}
+function saveAndRedirect(ud) {
+    // Show saving indicator
+    const btn = document.querySelector('#otpOverlay button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    // Save to MongoDB FIRST — this is the primary store
+    fetch('/api/auth/register-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ud)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) {
+            document.getElementById('otpError').textContent = data.error || 'Registration failed. Please try again.';
+            if (btn) { btn.disabled = false; btn.textContent = 'Verify & Register'; }
+            return;
+        }
+        // MongoDB saved — now set session in localStorage (login state only)
+        localStorage.setItem('user', JSON.stringify({
+            identifier:    ud.email,
+            fullName:      ud.fullName,
+            mobile:        ud.mobile,
+            address:       ud.address,
+            city:          ud.city,
+            state:         ud.state,
+            pincode:       ud.pincode,
+            country:       ud.country,
+            eduLevel:      ud.eduLevel,
+            degree:        ud.degree,
+            domain:        ud.domain,
+            semester:      ud.semester,
+            joiningYear:   ud.joiningYear,
+            graduateYear:  ud.graduateYear,
+            passingYear:   ud.passingYear,
+            college:       ud.college,
+            experience:    ud.experience !== undefined && ud.experience !== '' ? ud.experience : '0',
+            prevWork:      ud.prevWork,
+            companyName:   ud.companyName,
+            aadhaar:       ud.aadhaar,
+            panId:         ud.panId,
+            age:           ud.age,
+            gender:        ud.gender,
+            skills:        ud.skills || [],
+            resumeSkills:  ud.resumeSkills || [],
+            photoData:     ud.photoData,
+            signatureData: ud.signatureData,
+            resumeName:    ud.resumeName,
+            marksheet10Name: ud.marksheet10Name,
+            marksheet12Name: ud.marksheet12Name,
+            loggedIn:  true,
+            loginTime: new Date().toLocaleString()
+        }));
+        localStorage.removeItem('signupDraft');
+        window.location.href = 'index.html';
+    })
+    .catch(() => {
+        document.getElementById('otpError').textContent = 'Server unreachable. Please make sure the server is running and try again.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify & Register'; }
+    });
+}
+
+function openResultPanel() {}
+function toggleChatbot(e) {
+    if (e) e.stopPropagation();
+    const p = document.getElementById('chatbotPopup');
+    if (p) p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+document.addEventListener('click', function(e) {
+    const p = document.getElementById('chatbotPopup');
+    const icon = document.querySelector('.chatbot-icon');
+    if (p && p.style.display === 'block' && icon && !p.contains(e.target) && !icon.contains(e.target)) {
+        p.style.display = 'none';
+    }
+});
+window.addEventListener('scroll', function() {
+    const p = document.getElementById('chatbotPopup');
+    if (p) p.style.display = 'none';
+});
+</script>
+
+<!-- Chatbot -->
+<div class="chatbot-icon" onclick="toggleChatbot(event)"><i class="fas fa-robot"></i></div>
+<div class="chatbot-popup" id="chatbotPopup"><iframe src="AI chatbot.html" style="width:100%;height:100%;border:none;"></iframe></div>
+<style>
+.chatbot-icon{position:fixed;bottom:20px;right:20px;width:60px;height:60px;background:#00ff88;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.3);z-index:999;}
+.chatbot-popup{position:fixed;bottom:90px;right:20px;width:360px;height:520px;display:none;border-radius:15px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:999;}
+</style>
+<script src="mobile-view.js"></script>
+</body>
+</html>
